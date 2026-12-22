@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+.vite-temp/
+
+# Environment variables & secrets (keep *.example tracked)
+.env
+.env.*
+!.env.example
+
+# Logs & temporary files
+*.log
+logs/
+*.sqlite
+*.db
+.DS_Store
+Thumbs.db
