@@ -1,0 +1,228 @@
+# BÁO CÁO ĐỀ XUẤT GIẢI PHÁP (PROPOSAL)
+## **SovGate AI** — *Sovereign Policy & Digital Credential Engine*
+### Nền tảng Chuyển hóa Văn bản Quy chế thành Trợ lý Tiền kiểm Thủ tục AI có Chủ quyền & Xác thực Số QR trên Hệ sinh thái VNPT AI
+
+> **Cuộc thi:** VNPT AI Hackathon — *Sovereign Intelligence, NOW!* (**Track 1: The Dreamer**)  
+> **Lĩnh vực ứng dụng trọng điểm:** Giáo dục (`vnEdu`) & Cơ quan Nhà nước / Hành chính công Một cửa (`VNPT-iGate`)  
+> **Đội thi:** **AgentX Prime**  
+> **Thành viên thực hiện:**  
+> - **Cao Hữu Nhân** *(Lớp 22DTHE4 — ĐH HUTECH)* — Trưởng nhóm · Kiến trúc sư Tác tử AI & Hệ thống (`huuxnhan.dev@gmail.com` · `0377913722`)  
+> - **Trần Đức Tài** *(Ngành Công nghệ phần mềm · Lớp 23DTHD5 — ĐH HUTECH · 07/12/2005)* — Kỹ sư Backend, Động cơ Quy chế & Sổ cái Kiểm toán (`taichinhpro123@gmail.com` · `0359876711`)  
+> - **Trần Tấn Đạt** *(ĐH HUTECH · Ngành Học máy và Ứng dụng · 26/09/2005)* — Kỹ sư AI/ML, Tích hợp Hệ sinh thái VNPT AI & Nghiệp vụ Đa đơn vị (`trantandatt.26@gmail.com` · `0387271815`)  
+> **Phiên bản tài liệu:** 1.0 (Hồ sơ Vòng 1 — *Heat It Up*, Tháng 12/2026)  
+
+---
+
+## 1. Tóm tắt điều hành (Executive Summary)
+
+> **Tuyên ngôn sản phẩm:** **SovGate AI** là nền tảng **AI Policy Engine & Digital Credential có chủ quyền**, giúp các **Trường Đại học/Cao đẳng** và **Bộ phận Một cửa Hành chính công** chuyển hóa văn bản quy chế (PDF/văn bản ban hành) thành **Trợ lý Tiền kiểm Thủ tục AI đa phương thức tuân thủ 100% quy chế** và **phát hành Giấy xác nhận số xác thực QR (`VNPT SmartCA Ready`) chỉ trong 60 giây** — chạy hoàn toàn trên hạ tầng **VNPT AI** tại Việt Nam và sẵn sàng cắm trực tiếp vào hệ sinh thái **`vnEdu`** và **`VNPT-iGate`**.
+
+Trong làn sóng ứng dụng Trí tuệ nhân tạo vào Giáo dục và Hành chính công, các tổ chức đối mặt với 3 rào cản chết người: **(1)** Dùng LLM/RAG thuần túy dễ ảo giác, cắt thiếu điều khoản ngoại lệ và tự ý duyệt sai quy chế; **(2)** Quy chế mỗi trường/địa phương mỗi khác và thay đổi liên tục theo học kỳ, khiến phần mềm code cứng `if/else` không thể nhân rộng; **(3)** Đẩy dữ liệu nhạy cảm (CCCD, học phí, hồ sơ cư trú) lên API nước ngoài vi phạm nghiêm trọng yêu cầu chủ quyền dữ liệu và **Nghị định 13/2023/NĐ-CP**.
+
+**SovGate AI** giải quyết tận gốc cả 3 rào cản bằng 4 trụ cột công nghệ đột phá:
+1. **PDF-to-Policy Copilot (`VNPT SmartReader` + `VNPT GenAI`):** Tải lên file PDF quy chế $\rightarrow$ tự động bóc tách và sinh chuỗi mốc kiểm tra (`RuleNodes` hỗ trợ tổ hợp `AND/OR`) kèm trích dẫn Điều/Khoản nguồn $\rightarrow$ kiểm tra tự động qua **Policy Linter (3 ca đối kháng)** rồi xuất bản trong 60 giây mà không cần IT sửa code.
+2. **Sovereign Bounded Autonomy & Tuân thủ Nghị định 13:** Tách biệt hoàn toàn **VNPT GenAI** (chỉ làm trích xuất ý định/slot trên text đã ẩn danh qua **Reversible PII Token Vault**) khỏi **Dynamic Policy Executor** (xác định 100% ở Backend); hủy ảnh OCR/audio gốc ngay sau bóc tách; cô lập dữ liệu 3 lớp theo `tenantId`; từ chối chính thức luôn do con người xác nhận (Nguyên tắc `D2`).
+3. **Vận hành Thực chiến & Two-Layer Audit SHA-256:** Hỗ trợ 3 trạng thái kiểm tra (`PASS` / `FAIL` / `WAITING_SOURCE` + **Incident Recovery** gom lỗi nguồn để không từ chối oan), lưu lịch sử kiểm tra bất biến (`Append-only CaseCheck`) và chuỗi băm 2 lớp **`sha256-jcs-salted-v1`** phân biệt rạch ròi **`VALID` / `EXPIRED (PII Purged)` / `TAMPERED`**.
+4. **Khép kín Vòng đời Số (`VNPT SmartCA Ready`):** Tự động gửi email thông báo chuẩn không lộ PII và cấp **Giấy xác nhận số gắn mã QR công khai** trỏ tới `recordHash`, cho phép bên thứ ba (Ngân hàng, Bệnh viện thực tập, Đại sứ quán) kiểm chứng thật/giả mà không lộ dữ liệu cá nhân.
+
+### Minh bạch kế thừa & Bước nhảy vọt công nghệ
+Đội thi kế thừa kinh nghiệm xây dựng khung giao tiếp và kiểm toán từ đồ án nguyên mẫu trước đây (`EduRef`), đồng thời tái kiến trúc và phát triển mới toàn diện cho **VNPT AI Hackathon**:
+
+| Tiêu chí | Nguyên mẫu đơn trường trước đây | **SovGate AI** (*VNPT AI Hackathon*) |
+|---|---|---|
+| **Phạm vi đơn vị** | Đóng cứng 5 biểu mẫu cho riêng 1 trường đại học. | **Multi-Tenant 100%:** Hỗ trợ mọi đơn vị với biểu mẫu & quy chế riêng biệt (minh chứng sẵn trên 3 đơn vị khác hẳn nhau: ĐH Công nghệ, ĐH Y Dược, UBND Phường). |
+| **Chủ quyền AI & PII** | Gọi API LLM nước ngoài; chưa có lớp ẩn danh PII đa tenant. | **100% Hệ sinh thái VNPT AI** tại Việt Nam + **Reversible PII Token Vault** + Hủy ảnh OCR/audio gốc + **Two-Layer SHA-256 (`VALID / EXPIRED / TAMPERED`)**. |
+| **Cập nhật quy chế** | Hardcode `if/else` trong mã nguồn (đổi quy chế tốn 1–2 tuần nhờ IT). | **PDF-to-Policy Copilot + 4-Tab Policy Studio:** Upload PDF $\rightarrow$ sinh RuleNodes (`AND/OR`) $\rightarrow$ Policy Linter & Dry-Run $\rightarrow$ Publish `v1.x` & Rollback 1-Click trong 60 giây. |
+| **Trải nghiệm tương tác** | Chỉ nhập text – trả text thuần túy. | **Multi-Modal Chat 3 chế độ:** Natural Text + **Inline Automation TextField & 1-Click Action Card** (`<100ms`, không qua LLM) + **VNPT SmartVoice** (STT/TTS Kiosk). |
+| **Đầu ra & Thương mại hóa** | Dừng ở trạng thái duyệt nội bộ cho 1 trường. | Khép kín **NotificationAdapter + Giấy xác nhận số QR (`VNPT SmartCA Ready`)**; định vị Plug-in cho **`vnEdu`** và **`VNPT-iGate`**. |
+
+---
+
+## 2. Đặt vấn đề: Nỗi đau thực tế trong Giáo dục & Hành chính công Một cửa
+
+Qua khảo sát thực tế quy trình hành chính tại trường đại học (trên **36.994 lượt biểu mẫu/năm học** cho hơn 40.000 sinh viên) và quy trình tiếp nhận hồ sơ tại Bộ phận Một cửa cấp Phường/Xã, đội nhận diện **3 nút thắt mang tính hệ thống**:
+
+```mermaid
+flowchart TD
+    Pain{"3 NÚT THẮT CHÍ MẠNG TRONG TIẾP NHẬN THỦ TỤC"}
+    Pain --> P1["1. Nghịch lý Thẩm định & Quá tải Thủ công<br/>- Nới lỏng -> Lọt sai phạm pháp lý (NVQS, vay vốn, cư trú).<br/>- Siết chặt -> Cán bộ mở 2-3 phần mềm đối soát, ùn ứ 3-5 ngày.<br/>- Lỗi đồng bộ học phí/nguồn -> Từ chối oan hàng chục hồ sơ."]
+    Pain --> P2["2. Quy chế Phân mảnh & Code Cứng Không Nhân Rộng Được<br/>- Mỗi trường (4 năm vs 6 năm Y Dược), mỗi địa phương 1 biểu mẫu riêng.<br/>- Đổi quy chế theo học kỳ/thông tư mới -> Tốn 1-2 tuần nhờ IT sửa code."]
+    Pain --> P3["3. Rủi ro Ảo giác & Chủ quyền Dữ liệu (Nghị định 13)<br/>- Chatbot RAG thuần cắt thiếu điều khoản ngoại lệ, dễ bị Prompt Injection.<br/>- Gửi CCCD, biên lai, hồ sơ lên LLM nước ngoài vi phạm bảo vệ PII."]
+```
+
+- **Người dân / Sinh viên** không biết chọn biểu mẫu nào, nộp thiếu trường hoặc sai chuẩn địa giới hành chính 3 cấp sau sáp nhập, chờ 3–5 ngày mới nhận câu trả lời chung chung *"Không hợp lệ"* mà không rõ vi phạm Điều/Khoản nào.
+- **Cán bộ Phòng CTSV / Bộ phận Một cửa** bị chôn vùi trong >70% hồ sơ thường quy lặp đi lặp lại, đồng thời không có công cụ gom xử lý khi nguồn dữ liệu (học phí/ERP) bị gián đoạn tạm thời.
+- **Lãnh đạo đơn vị & Thanh tra** không có cơ chế giải trình minh bạch khi quy chế thay đổi qua từng học kỳ và khó cân bằng giữa lưu dấu vết kiểm toán với quy định xóa dữ liệu cá nhân theo kỳ hạn của Nghị định 13/2023/NĐ-CP.
+
+---
+
+## 3. Giải pháp `SovGate AI`: Kiến trúc 4 Tầng & 6 Mảnh ghép Công nghệ
+
+### 3.1. Sơ đồ Kiến trúc Tổng thể (Server-Side Orchestration)
+
+Khác với các chatbot phụ thuộc mù quáng vào khả năng Function Calling của LLM, **SovGate AI** đặt **Backend làm trung tâm điều phối xác định**:
+
+```mermaid
+flowchart TB
+    subgraph STUDIO["1. ADMIN POLICY STUDIO (4 Tab Đồng bộ)"]
+        PDF["PDF-to-Policy Copilot<br/>Upload PDF Quy chế -> VNPT SmartReader + VNPT GenAI<br/>Sinh DRAFT RuleNodes kèm trích dẫn Điều/Khoản"]
+        T1["Tab 1: Đơn vị (3 Tenant) & Thủ tục (Dynamic Form)"]
+        T2["Tab 2: Policy Pipeline (AND/OR) + Policy Linter + Dry-Run"]
+        T3["Tab 3: Hàng chờ Hồ sơ + Incident Recovery + CaseCheck Timeline"]
+        T4["Tab 4: Phiên bản (v1.x) + Two-Layer SHA-256 + QR Verify"]
+    end
+
+    subgraph SOVEREIGN["2. SOVEREIGN DATA & GOVERNANCE (Nghị định 13/2023/NĐ-CP)"]
+        VAULT["Reversible PII Token Vault (RAM)<br/>Thay CCCD/SĐT bằng [PII_*] trước khi gọi LLM -> Giải mã tại Backend"]
+        OCR["Ephemeral OCR & Audio<br/>VNPT SmartReader / eKYC OCR / SmartVoice -> Hủy file gốc ngay sau xử lý"]
+        ISO["Strict Tenant Isolation 3 Lớp (DB · RAM · Audit)"]
+        AUDIT["Two-Layer SHA-256 Audit Ledger (piiPayloadHash + recordHash)"]
+    end
+
+    subgraph RUNTIME["3. SERVER-SIDE ORCHESTRATION & MULTI-MODAL UX"]
+        UI["Cổng Người dùng: Text · Inline Action Card (<100ms) · SmartVoice"]
+        LLM["VNPT GenAI (Chỉ làm Intent/Slot JSON Schema & Diễn đạt)"]
+        EXEC["DynamicPolicyExecutor (Deterministic AND/OR + 3 Trạng thái)"]
+        GUARD["Global Guardrails Khóa Cứng (ClientInputGuard + Non-Bypassable)"]
+    end
+
+    subgraph OUTPUT["4. KHÉP KÍN VÒNG ĐỜI & HỆ SINH THÁI VNPT"]
+        CONN["Pluggable Fact Connector (REST · CSV · vnEdu · VNPT-iGate)"]
+        NOTIFY["NotificationAdapter (SMTP Demo -> VNPT Mail / Zalo ZNS)"]
+        CRED["Digital Credential + QR Verify (VNPT SmartCA Ready)"]
+    end
+
+    PDF --> T2
+    T1 & T2 -->|"Policy Linter Passed"| T4
+    UI --> VAULT & OCR
+    VAULT --> LLM --> GUARD
+    UI -->|"1-Click Direct Action"| GUARD
+    CONN --> EXEC
+    GUARD --> EXEC --> AUDIT
+    T3 -->|"APPROVE / REJECT"| NOTIFY & CRED
+    CRED --> AUDIT
+```
+
+### 3.2. Chi tiết 6 Phân hệ Nâng cấp Cốt lõi
+
+1. **PDF-to-Policy Copilot & Policy Linter (`Phase 1`):**
+   - Admin tải lên file PDF/ảnh chụp Quyết định quy chế $\rightarrow$ **VNPT SmartReader** bóc tách văn bản có cấu trúc Điều/Khoản $\rightarrow$ **VNPT GenAI** tự đề xuất `requiredFields[]` + chuỗi `RuleNodes[]` dạng `DRAFT` kèm trích dẫn `sourceClause` (đối chiếu trực tiếp với đoạn văn gốc để cán bộ kiểm duyệt, tuyệt đối không tự Publish) và tự động gắn cảnh báo **`⚠️ External Reference Detected`** nếu văn bản có dẫn chiếu Thông tư/Nghị định bên ngoài.
+   - **Policy Linter & Adversarial Self-Test:** Trước khi bấm **Publish**, hệ thống tự động quét lỗi xung đột thứ tự (VD: cảnh báo đỏ nếu mốc `ASK_CLARIFICATION` nằm trên mốc `BLOCK_PRECHECK` cấm cứng, hoặc xóa nhầm field đang bị rule tham chiếu) và chạy **3 ca kiểm thử đối kháng** (SV bảo lưu xin lách, SV giả mạo dữ kiện từ client, SV vượt hạn đào tạo) $\rightarrow$ đạt 3/3 mới cấp huy hiệu **`✅ Sovereign Compliance Passed`**.
+2. **Multi-Tenant 100% & Dynamic Form bảo toàn phiên bản (`Phase 3`):**
+   - Gỡ bỏ hoàn toàn biểu mẫu và trường dữ liệu hardcode. Mọi bảng DB (`Tenant`, `TenantPolicyVersion`, `Petition`, `AuditLog`) và khóa RAM (`tenantId::userId::sessionId`) đều cô lập chặt theo `tenantId`.
+   - Giao diện sinh viên tự render `<DynamicProcedureForm />` theo `procedure.requiredFields`; Backend validate động bằng `cleanDynamicDraftInput()`.
+   - **Immutable Schema Rendering:** Khi mở lại hồ sơ `Petition` cũ, giao diện luôn render theo đúng schema `ARCHIVED` của `policyVersion` tại thời điểm nộp — không bao giờ vỡ form dù Admin đã nâng cấp quy chế sang `v1.2`.
+3. **Multi-Modal Interactive Chat 3 Chế độ (`Phase 4`):**
+   - **Chế độ 1 — Natural Chat (Text):** Gõ tự do tiếng Việt $\rightarrow$ đi qua `Reversible PII Token Vault` $\rightarrow$ `VNPT GenAI` trích xuất Intent/Slot đồng bộ bản nháp.
+   - **Chế độ 2 — Inline Automation TextField & 1-Click Action Cards (`<100ms`):** Thay vì bắt gõ lại, bong bóng chat tự render thẻ `QUICK_SELECT`, `INLINE_FIELDS` (kèm upload OCR) và `ACTION_BUTTONS` gọi thẳng `Direct Action Handler` **bỏ qua LLM** — nhanh tức thì, tiết kiệm token và triệt tiêu lỗi AI hiểu nhầm lúc xác nhận nộp.
+   - **Chế độ 3 — `VNPT SmartVoice` (STT/TTS Kiosk):** Nói tiếng Việt 3 miền tự điền Form (*Voice-to-Form*), kèm nút loa đọc hướng dẫn / *Accessibility Mode* cho người lớn tuổi tại Một cửa (tự hủy audio gốc ngay sau nhận diện và có Graceful Fallback).
+4. **Incident Recovery (`Version Pinning`), `Append-only CaseCheck` & Chuẩn hóa Việt Nam (`Phase 5`):**
+   - **3 Trạng thái & Incident Recovery:** Phân biệt `PASS` / `FAIL` / `WAITING_SOURCE`. Khi nguồn học phí/học vụ chậm đồng bộ, gom các hồ sơ cùng lỗi nguồn thành **1 `Incident`** tại Tab 3; khi nguồn phục hồi, cán bộ bấm **"Kiểm tra lại nhóm"** (ghim đúng `policyVersion` gốc — **Version Pinning** để không hồi tố bất lợi, không bắt sinh viên nộp lại và loại trừ các ca đã xử lý thủ công).
+   - **Append-only `CaseCheck` Timeline:** Mỗi lần kiểm tra lưu thành 1 bản ghi riêng gắn nguồn, thời điểm và `policyVersion` để giải trình tức thì.
+   - **Built-in Vietnam Rules:** Tích hợp chuẩn hóa địa giới hành chính 3 cấp sau sáp nhập (đối chiếu OCR CCCD) và tính ngày hẹn nhận kết quả tự động trừ cuối tuần & lễ Tết theo cấu hình từng Tenant.
+5. **NotificationAdapter Non-Blocking & Không lộ PII (`Phase 2`):**
+   - Tự động gửi email khi cán bộ bấm **`APPROVE`** (kèm mã hồ sơ, lịch hẹn, link xác thực QR) hoặc **`REJECT` chính thức** (kèm lý do & trích dẫn `sourceClause`), không phát sinh email cho trạng thái tiền kiểm `BLOCK_PRECHECK`.
+   - Chạy bất đồng bộ không làm treo luồng duyệt, chống gửi trùng (`Idempotency`), tuyệt đối không chứa CCCD/địa chỉ/số nợ; dùng SMTP App Password ở bản Demo và đổi cấu hình sang **VNPT Mail / SMTP nội bộ** ở Production không cần sửa code.
+6. **Sovereign Digital Credential & QR Audit Verification (`Phase 6 — VNPT SmartCA Ready`):**
+   - Sau nút `APPROVE`, tự động sinh **Giấy xác nhận số** theo `procedure.printTemplate` động của từng Tenant, nhúng mã QR công khai trỏ tới `GET /verify/:recordHash` (4 trạng thái chuẩn: `VALID` / `REVOKED` / `TAMPERED` / `NOT_FOUND`).
+   - Bảng `DigitalCredential` chỉ lưu `displayNameMasked` + `subjectMatchHash` (không lưu PII thô) nên ngay cả sau khi xóa PII theo Nghị định 13 (`EXPIRED`), bên thứ ba (Ngân hàng, Bệnh viện thực tập, Đại sứ quán) quét QR vẫn xác thực hợp lệ và đối chiếu khớp tên mà không lộ dữ liệu cá nhân; sẵn sàng cắm **VNPT SmartCA** ký số từ xa ở Production.
+
+---
+
+## 4. Khai thác Hệ sinh thái VNPT AI & Tuân thủ Nghị định 13/2023/NĐ-CP
+
+### 4.1. Ma trận Khai thác Hệ sinh thái VNPT AI (Thực chất, không gắn cho có)
+
+| Dịch vụ VNPT AI / VNPT | Vai trò cụ thể trong `SovGate AI` | Giá trị khác biệt |
+|---|---|---|
+| **VNPT GenAI (VNPT LLM)** | *(1)* Trích xuất Intent & Slot có ép JSON Schema trên text đã ẩn danh PII; *(2)* Chuyển văn bản quy chế sang `DRAFT RuleNodes` trong **PDF-to-Policy Copilot**; *(3)* Diễn đạt câu phản hồi tự nhiên. | 100% suy luận tại Việt Nam (Data Residency), hiểu sâu tiếng Việt hành chính & giáo dục. |
+| **VNPT SmartReader** | *(1)* Bóc tách file PDF/ảnh chụp Quyết định quy chế cho **PDF-to-Policy Copilot**; *(2)* Đọc biên lai học phí, giấy tờ minh chứng để cấp dữ kiện `Fact`. | Số hóa quy chế và minh chứng chính xác, rút thời gian nhập liệu từ vài tuần xuống 60 giây. |
+| **VNPT eKYC (OCR)** | Quét CCCD / Thẻ sinh viên để đối chiếu tự động **địa chỉ thường trú** theo địa giới mới (chống nhầm địa chỉ nhà trọ/KTX). | Bảo đảm dữ liệu chuẩn xác, hủy ảnh gốc ngay sau khi bóc tách. |
+| **VNPT SmartVoice** | **STT** cho tính năng *Voice-to-Form* và **TTS** cho chế độ *Kiosk / Accessibility* hỗ trợ người lớn tuổi, sinh viên khiếm thị. | Mở rộng tiếp cận dịch vụ công bằng giọng nói 3 miền tự nhiên. |
+| **VNPT SmartCA · `vnEdu` · `VNPT-iGate`** | `DigitalSignatureAdapter` sẵn sàng ký số từ xa (`SmartCA`) cho Giấy xác nhận QR; `Pluggable Fact Connector` cắm thẳng vào `vnEdu` & `VNPT-iGate`. | Khép kín chuỗi giá trị thương mại hóa trong chính hệ sinh thái VNPT. |
+
+### 4.2. Chuỗi băm Two-Layer SHA-256 giải quyết Nghị định 13/2023/NĐ-CP
+
+Để giải quyết mâu thuẫn kinh điển giữa **tính bất biến của Audit** và **quyền xóa dữ liệu cá nhân theo kỳ hạn của Nghị định 13**, `SovGate AI` áp dụng cơ chế băm 2 lớp:
+- **Lớp 1 (`piiPayloadHash`):** `SHA256(JCS(piiPayload) + "|" + randomSalt)` — dùng muối ngẫu nhiên lưu ngoài hash để chống dò ngược dữ liệu định danh.
+- **Lớp 2 (`recordHash`):** `SHA256(JCS({ tenantId, previousHash, sequence, actorId, action, policyVersion, beforeState, afterState, piiPayloadHash, retentionPolicyId, occurredAt }))`.
+- Khi đến hạn xóa PII, hệ thống chỉ xóa `piiPayload` và `randomSalt` (giữ nguyên `piiPayloadHash`), đồng thời **bắt buộc nối đuôi 1 block hệ thống `PII_PURGED_BY_RETENTION_JOB`** vào chuỗi Audit.
+- **Chống DBA tự Re-hash toàn bộ chuỗi (`Periodic Root Hash Anchoring`):** Cuối mỗi ngày hoặc sau mỗi đợt `Publish`, `headRecordHash` (Checkpoint) được ký bằng khóa riêng ngoài DB / **VNPT SmartCA** và neo ra vùng chỉ-ghi (WORM) độc lập. Nhờ đó, màn hình kiểm chứng tại Tab 4 đối chiếu cả nội chuỗi lẫn Anchored Checkpoint và phân biệt chính xác tuyệt đối 3 trạng thái:
+  - **`✅ VALID`:** Chuỗi `recordHash` khớp Anchored Checkpoint 100% và `piiPayload` còn nguyên vẹn.
+  - **`🕒 EXPIRED (PII Purged)`:** Chuỗi `recordHash` vẫn khớp Anchored Checkpoint 100%, `piiPayload` đã xóa **và có block `PII_PURGED_BY_RETENTION_JOB` hợp lệ** (trang QR vẫn đối chiếu khớp họ tên qua `subjectMatchHash`).
+  - **`🚨 TAMPERED`:** Bất kỳ sự sửa đổi, re-hash lén từ DBA hoặc xóa dữ liệu thiếu block hợp lệ nào.
+
+---
+
+## 5. Minh chứng Không Hardcode: 3 Đơn vị Mẫu & Kịch bản Demo 90 Giây
+
+### 5.1. Ba đơn vị mẫu (`Multi-Tenant`) khác biệt 100% chạy trên cùng 1 nền tảng
+
+| Tenant Slug | Đơn vị mẫu | Thủ tục tiêu biểu | Trường dữ liệu động riêng | Mốc Check đặc thù |
+|---|---|---|---|---|
+| `hutech` | **ĐH Công nghệ TP.HCM (HUTECH)** | Giấy xác nhận SV (Xe buýt / Visa / Vay vốn / Nợ môn) | `purpose`, `pickupCampus` (Sài Gòn / Thủ Đức), `debtCourses` | Bảo lưu/thôi học (`BLOCK_PRECHECK` cấm cứng), Quá **4 năm**, Chưa có TKB, Trùng biểu mẫu. |
+| `ump_hcm` | **ĐH Y Dược TP.HCM** *(Mẫu Giáo dục 6 năm)* | **Giấy giới thiệu Thực tập Lâm sàng Bệnh viện** | `hospitalName`, `clinicalDepartment`, `clinicalBatch`, `tuitionReceipt` (OCR) | Thời hạn đào tạo **6 năm**, Điều kiện ghép **`AND`**: Chưa đóng học phí **VÀ** chưa có đơn gia hạn $\rightarrow$ `ESCALATE_TO_STAFF`. |
+| `ward_one_stop` | **Bộ phận Một cửa UBND Phường** *(Mẫu Hành chính công)* | **Giấy xác nhận tình trạng hồ sơ / Thủ tục cư trú** | `cccdNumber` (VNPT eKYC OCR), `permanentAddress`, `wardZone`, `urgencyReason` | Đối chiếu địa chỉ thường trú từ OCR CCCD theo địa giới 3 cấp, chuyển cán bộ Tư pháp – Hộ tịch nếu thiếu bản gốc. |
+
+### 5.2. Kịch bản Demo 90 Giây Sân Khấu
+1. **Giây 0–25 (*PDF-to-Policy Copilot & Policy Linter*):** Chọn Tenant `ump_hcm` $\rightarrow$ tải lên PDF Quy chế 6 năm $\rightarrow$ **VNPT SmartReader + VNPT GenAI** tự sinh chuỗi `RuleNodes` kèm trích dẫn Điều/Khoản $\rightarrow$ chạy **Policy Linter (3 ca đối kháng)** hiện **`✅ Sovereign Compliance Passed`** $\rightarrow$ bấm **Publish `v1.1`**.
+2. **Giây 25–60 (*Multi-Modal Chat, OCR & Đổi Quy chế Tức thì*):** Mở Cổng Sinh viên (Form tự render động theo `v1.1`), tương tác qua **Inline Action Card / VNPT SmartVoice / VNPT OCR** (dữ liệu đi qua `Reversible PII Token Vault`). Thử ca vi phạm mốc cấm cứng (`BLOCK_PRECHECK`) bị chặn ngay; sau đó với hồ sơ hợp lệ, cán bộ mở Tab 3 xem `CaseCheck Timeline` và bấm **`APPROVE`** (tự động gửi Email + sinh Giấy xác nhận QR).
+3. **Giây 60–90 (*Quét QR & Kiểm chứng Two-Layer SHA-256*):** Quét mã QR trên Giấy xác nhận số (`/verify/:recordHash`) hiện **`✅ HỢP LỆ`** không lộ CCCD/SĐT; mở Tab 4 bấm **Kiểm chứng Two-Layer SHA-256** chứng minh đủ 3 trạng thái `VALID` / `EXPIRED (PII Purged)` / `TAMPERED`.
+
+---
+
+## 6. Chiến lược Thương mại hóa (Go-to-Market) & Tác động Định lượng
+
+### 6.1. Kênh phân phối chiến lược & Lợi thế cạnh tranh trong Hệ sinh thái VNPT
+Thay vì tự đi bán lẻ phần mềm đứng cô lập cho từng đơn vị, **SovGate AI** định vị làm **Plug-in AI Policy & Compliance Engine** cắm trực tiếp vào 2 nền tảng hàng đầu của VNPT thông qua **Pluggable Fact Connector** (hỗ trợ REST/Webhook, CSV/Excel) và tích hợp định danh **SSO (`VNPT ID` / `VNeID`)**:
+- **`vnEdu` (Khối Giáo dục):** Tiếp cận trực tiếp mạng lưới hàng chục nghìn cơ sở giáo dục và các trường ĐH/CĐ đang sử dụng hệ sinh thái VNPT.
+- **`VNPT-iGate` (Khối Hành chính công Một cửa):** Mở rộng sang Bộ phận Một cửa cấp Phường/Xã/Quận/Tỉnh, kết nối trực tiếp chữ ký số **VNPT SmartCA**.
+
+| Tiêu chí so sánh | Chatbot RAG thuần | Phần mềm BPM / Code cứng | **SovGate AI** |
+|---|---|---|---|
+| **Độ chính xác quy chế (`AND/OR`, ngoại lệ)** | Thấp (dễ cắt thiếu điều khoản & ảo giác) | Cao nhưng cứng nhắc | **100% xác định** (`DynamicPolicyExecutor`) |
+| **Thời gian cập nhật quy chế mới** | Nhanh nhưng không kiểm chứng được logic | 1–2 tuần nhờ IT sửa code | **~60 giây** (*PDF-to-Policy* + *Policy Linter*) |
+| **Chi phí vận hành LLM / hồ sơ** | Cao (mọi lượt đều gọi LLM + Vector DB) | 0đ AI nhưng thiếu tương tác tự nhiên | **Giảm 60–70% lượt gọi LLM** (Chế độ 2 bypass LLM) |
+| **Tuân thủ Nghị định 13 & Giải trình** | Dễ lộ PII trong chunk/prompt | Log DB thường, dễ bị sửa hồi tố | **PII Vault + Two-Layer SHA-256 + QR Verify** |
+
+### 6.2. Mô hình doanh thu, Unit Economics & Chỉ số tác động kỳ vọng (Target KPIs)
+- **Mô hình doanh thu:**
+  1. **SaaS Multi-Tenant:** Thuê bao theo đơn vị/năm + gói lưu lượng gọi API hệ sinh thái VNPT AI (phù hợp trường ĐH/CĐ tư thục, đơn vị vừa và nhỏ).
+  2. **On-Premise Sovereign License:** Bản quyền triển khai trên hạ tầng riêng (VNPT Cloud Private / máy chủ nội bộ) cho trường công lập lớn và cơ quan nhà nước yêu cầu chủ quyền dữ liệu tuyệt đối.
+- **Unit Economics tối ưu:** Nhờ Chế độ 2 (*Inline Automation TextField & 1-Click Action Card* `<100ms` đi thẳng `Direct Action Handler` bỏ qua LLM), mỗi hồ sơ chỉ tốn trung bình **1–2 lượt gọi `VNPT GenAI`** thay vì 5–7 lượt như chatbot thuần $\rightarrow$ **giảm 60–70% chi phí token/hồ sơ** khi vận hành ở quy mô hàng chục nghìn sinh viên/công dân.
+- **Chỉ số tác động mục tiêu:**
+  - **Cập nhật quy chế mới:** Rút ngắn từ **1–2 tuần nhờ IT sửa code** xuống còn **~60 giây** trên Policy Studio.
+  - **Tiết kiệm thời gian tiền kiểm:** Giảm **>70% thời gian tra cứu & lọc hồ sơ thường quy** của cán bộ.
+  - **An toàn pháp lý & trải nghiệm:** **0%** hồ sơ bị AI tự từ chối oan khi lỗi nguồn (`WAITING_SOURCE`), **0%** hồ sơ bị lọt sai quy chế ở các mốc `Non-Bypassable`, và **100%** quyết định có dấu vết đối chiếu SHA-256 + QR xác thực.
+
+---
+
+## 7. Kế hoạch Thực thi & Năng lực Đội thi `AgentX Prime`
+
+### 7.1. Lộ trình Triển khai 6 Phase (Nền tảng React/Vite + Express/Prisma + PostgreSQL)
+- **Phase 1 — Sovereign Core & PDF-to-Policy Copilot:** Đấu nối **VNPT AI Gateway** (`VNPT GenAI` + `VNPT SmartReader`), `Reversible PII Token Vault`, `DynamicPolicyExecutor` (`AND/OR`), **Policy Linter (3 ca đối kháng)** và giao diện **4-Tab Policy Studio**.
+- **Phase 2 — NotificationAdapter:** Tích hợp gửi Email bất đồng bộ không lộ PII cho `APPROVE` (kèm link QR) và `REJECT` chính thức (SMTP Demo $\rightarrow$ `VNPT Mail`).
+- **Phase 3 — Multi-Tenant & Dynamic Form:** Gỡ bỏ hoàn toàn hardcode, khóa cô lập `tenantId` 3 lớp, `<DynamicProcedureForm />` bảo toàn schema theo `policyVersion`, seed 3 đơn vị mẫu (`hutech`, `ump_hcm`, `ward_one_stop`).
+- **Phase 4 — Multi-Modal Interactive Chat:** Hoàn thiện 3 chế độ (Text + `Inline Automation TextField & 1-Click Action Card` `<100ms` + `VNPT SmartVoice` STT/TTS kèm Fallback).
+- **Phase 5 — Operational Trust & Two-Layer Audit:** Hoàn thiện `Incident Recovery`, `Append-only CaseCheck`, chuỗi băm `Two-Layer sha256-jcs-salted-v1` (`VALID` / `EXPIRED` / `TAMPERED`), `DEMO/LIVE Mode Band` & Built-in Vietnam Rules.
+- **Phase 6 — Digital Credential & QR Verification:** Sinh Giấy xác nhận số theo `printTemplate` từng Tenant, trang xác thực công khai `/verify/:recordHash`, luồng `REVOKE` và `DigitalSignatureAdapter` (`VNPT SmartCA Ready`).
+
+### 7.2. Phân công Nhân sự Đội thi `AgentX Prime`
+
+| Thành viên | Thông tin | Vai trò phụ trách chính |
+|---|---|---|
+| **Cao Hữu Nhân** | 22DTHE4 · ĐH HUTECH · `huuxnhan.dev@gmail.com` · `0377913722` | **Trưởng nhóm · Kiến trúc sư AI & Hệ thống:** Thiết kế Server-Side Orchestration, PDF-to-Policy Copilot, Multi-Modal Chat & UI 4-Tab Policy Studio. |
+| **Trần Đức Tài** | Ngành Công nghệ phần mềm · 23DTHD5 · ĐH HUTECH (07/12/2005) · `taichinhpro123@gmail.com` · `0359876711` | **Kỹ sư Backend & An ninh Dữ liệu:** Multi-Tenant Isolation, `DynamicPolicyExecutor`, `Reversible PII Vault`, Two-Layer Audit SHA-256, `NotificationAdapter` & Digital Credential QR. |
+| **Trần Tấn Đạt** | ĐH HUTECH · Ngành Học máy và Ứng dụng (26/09/2005) · `trantandatt.26@gmail.com` · `0387271815` | **Kỹ sư AI/ML & Tích hợp VNPT AI:** Đấu nối hệ sinh thái VNPT AI (`VNPT GenAI`, `SmartReader`, `eKYC OCR`, `SmartVoice`), xây dựng Policy Linter, kịch bản đối kháng và bộ quy chế 3 đơn vị mẫu. |
+
+---
+
+## 8. Kết luận
+
+**SovGate AI** không chỉ trả lời bài toán tự động hóa thủ tục hành chính bằng AI, mà giải quyết trực diện câu hỏi cốt lõi của kỷ nguyên **Sovereign Intelligence**: *"Làm thế nào để các Trường Đại học và Cơ quan Nhà nước Việt Nam làm chủ hoàn toàn AI theo đúng quy chế pháp lý, bảo vệ tuyệt đối dữ liệu công dân theo Nghị định 13 và nhân rộng nhanh chóng trên hạ tầng Make in Vietnam?"*
+
+Với kiến trúc 4 tầng đã được chuẩn hóa chặt chẽ, đội **AgentX Prime** cam kết hoàn thiện bản MVP chạy thật trên hệ sinh thái **VNPT AI**, sẵn sàng chứng minh trực tiếp toàn bộ luồng từ **PDF Quy chế $\rightarrow$ Trợ lý Tiền kiểm Đa phương thức $\rightarrow$ Giấy xác nhận số QR & Kiểm chứng Two-Layer SHA-256** tại Vòng 2 và Đêm Chung kết.
+
+---
+**ĐỘI THI AGENTX PRIME**  
+*SovGate AI — Sovereign Policy & Digital Credential Engine*
