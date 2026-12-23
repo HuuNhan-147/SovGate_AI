@@ -14,11 +14,12 @@ import NotificationService from '../services/NotificationService.js';
 /**
  * Kích hoạt gửi Email thông báo APPROVE / REJECT chạy nền (Non-Blocking — không ảnh hưởng response duyệt hồ sơ)
  */
-function triggerDecisionEmailNonBlocking({ requestId, decision, decisionReason = '', tenantCode = 'hutech' }) {
+function triggerDecisionEmailNonBlocking({ requestId, decision, decisionReason = '', tenantCode = null }) {
   Promise.resolve()
     .then(async () => {
-      const reqRecord = await prisma.studentRequest.findUnique({
-        where: { id: requestId },
+      // Khớp với AcademicWorkflowService.staffDecision: cho phép tra cứu bằng cả id lẫn requestCode
+      const reqRecord = await prisma.studentRequest.findFirst({
+        where: { OR: [{ id: requestId }, { requestCode: requestId }] },
         include: {
           student: { select: { fullName: true, email: true } },
           requestType: { select: { name: true, code: true } },
@@ -26,12 +27,31 @@ function triggerDecisionEmailNonBlocking({ requestId, decision, decisionReason =
       });
       if (!reqRecord?.student?.email) return;
 
+      const resolvedTenantCode =
+        tenantCode ||
+        reqRecord.inputData?.tenantCode ||
+        reqRecord.contextCapsule?.tenantCode ||
+        'hutech';
+
       const tenant = await prisma.tenant.findUnique({
-        where: { code: tenantCode },
+        where: { code: resolvedTenantCode },
         include: {
           policyVersions: { where: { status: 'ACTIVE' }, take: 1 },
         },
       });
+
+      const resolvedSourceClause =
+        reqRecord.contextCapsule?.sourceClause ||
+        reqRecord.contextCapsule?.rule ||
+        reqRecord.contextCapsule?.policyRule ||
+        reqRecord.escalationReason ||
+        '';
+
+      const resolvedPolicyVersion =
+        reqRecord.contextCapsule?.policyVersion ||
+        reqRecord.inputData?.policyVersion ||
+        tenant?.policyVersions?.[0]?.version ||
+        'v1.0';
 
       await NotificationService.dispatchDecisionEmail({
         requestId: reqRecord.id,
@@ -40,9 +60,9 @@ function triggerDecisionEmailNonBlocking({ requestId, decision, decisionReason =
         recipientEmail: reqRecord.student.email,
         studentName: reqRecord.student.fullName,
         procedureName: reqRecord.requestType?.name || 'Thủ tục hành chính số',
-        policyVersion: tenant?.policyVersions?.[0]?.version || 'v1.0',
+        policyVersion: resolvedPolicyVersion,
         decisionReason,
-        sourceClause: reqRecord.contextCapsule?.rule || reqRecord.contextCapsule?.policyRule || '',
+        sourceClause: resolvedSourceClause,
         auditHash: reqRecord.sha256Proof || '',
         tenant,
       });

@@ -241,10 +241,12 @@ router.post('/tenants/:tenantCode/test-email', authenticateToken, requireStaffOr
     });
     res.json({ success: true, data: result });
   } catch (err) {
-    const status = err.statusCode || 400;
+    // P0 Security: Không lộ raw lỗi SMTP/Nodemailer ra client — chỉ trả err.message cho lỗi validation 400/404 có chủ đích
+    const isClientError = err.statusCode === 400 || err.statusCode === 404;
+    const status = err.statusCode || 502;
     res.status(status).json({
       success: false,
-      message: status === 400 || status === 404 ? err.message : publicErrorMessage(err, 'POST /policy-studio/test-email'),
+      message: isClientError ? err.message : publicErrorMessage(err, 'POST /policy-studio/test-email'),
     });
   }
 });
