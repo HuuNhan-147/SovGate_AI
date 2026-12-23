@@ -10,6 +10,7 @@ import { TenantPolicyService } from '../services/TenantPolicyService.js';
 import { DynamicPolicyExecutor } from '../services/DynamicPolicyExecutor.js';
 import { cleanDynamicDraftInput, resolvePinnedProcedureSchema } from '../services/DynamicFormValidator.js';
 import { DynamicPromptCompiler } from '../services/DynamicPromptCompiler.js';
+import { UiWidgetBuilder } from '../services/UiWidgetBuilder.js';
 import AuditLogService from '../services/AuditLogService.js';
 import { publicErrorMessage } from '../services/ErrorShield.js';
 
@@ -284,6 +285,13 @@ router.post('/:tenantCode/precheck', authenticateToken, requireTenantAccess, asy
       policyVersion: activeVersion.version,
     });
 
+    const uiWidgets = UiWidgetBuilder.buildFromPrecheck({
+      evalResult,
+      procedure,
+      allProcedures: procedures,
+      contactUnit: tenant.contactUnit,
+    });
+
     res.json({
       success: true,
       data: {
@@ -291,6 +299,7 @@ router.post('/:tenantCode/precheck', authenticateToken, requireTenantAccess, asy
         tenantCode: tenant.code,
         cleanedFormData: cleaned,
         validationErrors: [],
+        uiWidgets,
       },
     });
   } catch (err) {
@@ -501,6 +510,194 @@ router.get('/:tenantCode/petitions', authenticateToken, requireTenantAccess, asy
     res.status(status).json({
       success: false,
       message: status === 404 ? err.message : publicErrorMessage(err, 'GET /tenants/petitions'),
+    });
+  }
+});
+
+/**
+ * POST /api/tenants/:tenantCode/cases/direct-action
+ * Phase 4 — Direct Action Handler (<100ms, BỎ QUA HOÀN TOÀN LLM)
+ * Xử lý trực tiếp: UPDATE_FIELDS | CONFIRM_SUBMIT | ESCALATE_WITH_REASON | SWITCH_PROCEDURE
+ */
+router.post('/:tenantCode/cases/direct-action', authenticateToken, requireTenantAccess, async (req, res) => {
+  const startMs = Date.now();
+  try {
+    const tenant = await TenantPolicyService.getTenantWithVersions(req.params.tenantCode);
+    const activeVersion = tenant.policyVersions.find((v) => v.status === 'ACTIVE') || tenant.policyVersions[0];
+    if (!activeVersion?.bundle) {
+      return res.status(404).json({ success: false, message: 'Đơn vị chưa có phiên bản quy chế ACTIVE.' });
+    }
+
+    const {
+      actionType = 'UPDATE_FIELDS',
+      procedureCode,
+      targetProcedureCode = null,
+      formData = {},
+      ocrVerificationTokens = {},
+      escalationReason = '',
+    } = req.body || {};
+
+    const procedures = Array.isArray(activeVersion.bundle.procedures) ? activeVersion.bundle.procedures : [];
+    const activeProcCode = actionType === 'SWITCH_PROCEDURE' && targetProcedureCode ? targetProcedureCode : procedureCode;
+    const procedure = activeProcCode ? procedures.find((p) => p.code === activeProcCode) : procedures[0];
+
+    if (!procedure) {
+      return res.status(404).json({ success: false, message: 'Không tìm thấy thủ tục yêu cầu.' });
+    }
+
+    const { cleaned, validationErrors } = cleanDynamicDraftInput(formData, procedure);
+    const verifiedOcr = verifyServerOcrTokens(ocrVerificationTokens, {
+      tenantCode: tenant.code,
+      userId: req.user?.id,
+    });
+    const serverFacts = await buildServerFactsForUser(req.user, verifiedOcr, tenant);
+
+    const evalResult = DynamicPolicyExecutor.evaluate({
+      bundle: { ...activeVersion.bundle, tenantName: tenant.name, contactUnit: tenant.contactUnit },
+      procedureCode: procedure.code,
+      serverFacts,
+      clientFormData: cleaned,
+      policyVersion: activeVersion.version,
+    });
+
+    // Nhánh SWITCH_PROCEDURE hoặc UPDATE_FIELDS: trả kết quả tiền kiểm + uiWidgets mới ngay lập tức (<100ms)
+    if (actionType === 'UPDATE_FIELDS' || actionType === 'SWITCH_PROCEDURE') {
+      const uiWidgets = UiWidgetBuilder.buildFromPrecheck({
+        evalResult,
+        procedure,
+        allProcedures: procedures,
+        contactUnit: tenant.contactUnit,
+      });
+
+      return res.json({
+        success: true,
+        data: {
+          actionType,
+          bypassedLlm: true,
+          durationMs: Date.now() - startMs,
+          tenantCode: tenant.code,
+          procedureCode: procedure.code,
+          procedureName: procedure.name,
+          cleanedFormData: cleaned,
+          validationErrors,
+          precheck: evalResult,
+          uiWidgets,
+        },
+      });
+    }
+
+    // Nhánh CONFIRM_SUBMIT hoặc ESCALATE_WITH_REASON: tạo hồ sơ thật trong DB (chống bypass BLOCK_PRECHECK)
+    if (actionType === 'CONFIRM_SUBMIT' || actionType === 'ESCALATE_WITH_REASON') {
+      if (evalResult.decision === 'BLOCK_PRECHECK' && evalResult.nonBypassable && actionType === 'CONFIRM_SUBMIT') {
+        return res.status(422).json({
+          success: false,
+          message: evalResult.message,
+          precheck: evalResult,
+        });
+      }
+      if (actionType === 'ESCALATE_WITH_REASON' && !String(escalationReason || '').trim()) {
+        return res.status(400).json({
+          success: false,
+          message: 'Vui lòng nhập lý do ngắn gọn để chuyển cán bộ xem xét.',
+        });
+      }
+
+      let student = req.user?.studentCode
+        ? await prisma.student.findUnique({ where: { studentCode: req.user.studentCode } })
+        : null;
+      if (!student && ['STAFF', 'DEAN', 'ADMIN'].includes(req.user?.role)) {
+        student = await prisma.student.findFirst({ where: { tenantCode: tenant.code }, orderBy: { createdAt: 'asc' } });
+      }
+      if (!student) {
+        return res.status(400).json({ success: false, message: `Chưa có hồ sơ người nộp thuộc đơn vị [${tenant.code}].` });
+      }
+
+      const reqType =
+        (await prisma.requestType.findFirst({ where: { code: 'STUDENT_CONFIRMATION' } })) ||
+        (await prisma.requestType.findFirst());
+      if (!reqType) {
+        return res.status(400).json({ success: false, message: 'Chưa có danh mục RequestType cơ sở.' });
+      }
+
+      const prefix = tenant.code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+      const requestCode = `${prefix}-${Date.now().toString().slice(-6)}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+      const finalReason =
+        actionType === 'ESCALATE_WITH_REASON'
+          ? String(escalationReason).trim().slice(0, 1000)
+          : evalResult.message;
+
+      const created = await AuditLogService.runWorkflowTransaction(async (tx) => {
+        const record = await tx.studentRequest.create({
+          data: {
+            tenantCode: tenant.code,
+            policyVersion: activeVersion.version,
+            requestCode,
+            studentId: student.id,
+            requestTypeId: reqType.id,
+            status: 'ESCALATED',
+            decision: actionType === 'ESCALATE_WITH_REASON' ? 'ESCALATE_TO_STAFF' : evalResult.decision,
+            escalationReason: finalReason,
+            inputData: {
+              ...cleaned,
+              tenantCode: tenant.code,
+              procedureCode: procedure.code,
+              procedureName: procedure.name,
+              policyVersion: activeVersion.version,
+            },
+            contextCapsule: {
+              tenantCode: tenant.code,
+              tenantName: tenant.name,
+              procedureCode: procedure.code,
+              procedureName: procedure.name,
+              policyVersion: activeVersion.version,
+              sourceClause: evalResult.sourceClause || 'Direct Action Handler',
+              precheckDecision: evalResult.decision,
+              reason: finalReason,
+              bypassedLlm: true,
+            },
+          },
+        });
+
+        const auditLog = await AuditLogService._executeRecordLog(
+          {
+            tenantCode: tenant.code,
+            requestId: record.id,
+            actorType: req.user?.role === 'STUDENT' ? 'STUDENT' : 'STAFF',
+            actorId: req.user?.id || null,
+            action: `DIRECT_ACTION_${actionType}`,
+            decision: record.decision,
+            reason: `[${tenant.code}] ${actionType} (${procedure.code} - ${activeVersion.version})`,
+            inputSnapshot: { tenantCode: tenant.code, requestCode, actionType, bypassedLlm: true },
+          },
+          tx
+        );
+
+        await tx.studentRequest.update({
+          where: { id: record.id },
+          data: { sha256Proof: auditLog.sha256Hash },
+        });
+
+        return { ...record, sha256Proof: auditLog.sha256Hash };
+      });
+
+      return res.status(201).json({
+        success: true,
+        data: {
+          actionType,
+          bypassedLlm: true,
+          durationMs: Date.now() - startMs,
+          petition: created,
+          precheck: evalResult,
+        },
+      });
+    }
+
+    return res.status(400).json({ success: false, message: `Hành động "${actionType}" không được hỗ trợ.` });
+  } catch (err) {
+    const status = err.statusCode || 400;
+    res.status(status).json({
+      success: false,
+      message: status === 404 ? err.message : publicErrorMessage(err, 'POST /tenants/cases/direct-action'),
     });
   }
 });
