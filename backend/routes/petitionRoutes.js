@@ -9,6 +9,48 @@ import { stripServerAuthoritativeFields, sanitizeDocumentUrl } from '../services
 import { isDemoRoleSwitchEnabled } from '../controllers/authController.js';
 import { rateLimit } from '../middlewares/rateLimit.js';
 import Sprint2Service from '../services/Sprint2Service.js';
+import NotificationService from '../services/NotificationService.js';
+
+/**
+ * Kích hoạt gửi Email thông báo APPROVE / REJECT chạy nền (Non-Blocking — không ảnh hưởng response duyệt hồ sơ)
+ */
+function triggerDecisionEmailNonBlocking({ requestId, decision, decisionReason = '', tenantCode = 'hutech' }) {
+  Promise.resolve()
+    .then(async () => {
+      const reqRecord = await prisma.studentRequest.findUnique({
+        where: { id: requestId },
+        include: {
+          student: { select: { fullName: true, email: true } },
+          requestType: { select: { name: true, code: true } },
+        },
+      });
+      if (!reqRecord?.student?.email) return;
+
+      const tenant = await prisma.tenant.findUnique({
+        where: { code: tenantCode },
+        include: {
+          policyVersions: { where: { status: 'ACTIVE' }, take: 1 },
+        },
+      });
+
+      await NotificationService.dispatchDecisionEmail({
+        requestId: reqRecord.id,
+        caseCode: reqRecord.requestCode,
+        decision,
+        recipientEmail: reqRecord.student.email,
+        studentName: reqRecord.student.fullName,
+        procedureName: reqRecord.requestType?.name || 'Thủ tục hành chính số',
+        policyVersion: tenant?.policyVersions?.[0]?.version || 'v1.0',
+        decisionReason,
+        sourceClause: reqRecord.contextCapsule?.rule || reqRecord.contextCapsule?.policyRule || '',
+        auditHash: reqRecord.sha256Proof || '',
+        tenant,
+      });
+    })
+    .catch((err) => {
+      console.warn('⚠️ [petitionRoutes] Non-blocking email dispatch error:', err.message);
+    });
+}
 
 const router = express.Router();
 
@@ -311,7 +353,14 @@ router.post('/:id/approve', authenticateToken, requireStaffOrDean, async (req, r
       staffName,
     });
 
-    if (result.success) await publishPetitionStatus(req.params.id);
+    if (result.success) {
+      await publishPetitionStatus(req.params.id);
+      triggerDecisionEmailNonBlocking({
+        requestId: req.params.id,
+        decision: 'APPROVE',
+        decisionReason: note || 'Hồ sơ đã được cán bộ phê duyệt.',
+      });
+    }
     res.json(result);
   } catch (error) {
     respondServerError(req, res, error);
@@ -341,7 +390,14 @@ router.post('/:id/reject', authenticateToken, requireStaffOrDean, async (req, re
       staffName,
     });
 
-    if (result.success) await publishPetitionStatus(req.params.id);
+    if (result.success) {
+      await publishPetitionStatus(req.params.id);
+      triggerDecisionEmailNonBlocking({
+        requestId: req.params.id,
+        decision: 'REJECT',
+        decisionReason: reason,
+      });
+    }
     res.json(result);
   } catch (error) {
     respondServerError(req, res, error);
