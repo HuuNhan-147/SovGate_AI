@@ -18,3 +18,13 @@ logs/
 *.db
 .DS_Store
 Thumbs.db
+
+# Extra local artifacts and key material
+coverage/
+.venv/
+__pycache__/
+.idea/
+.vs/
+*.pem
+*.key
+secrets/
