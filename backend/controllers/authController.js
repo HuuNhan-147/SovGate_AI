@@ -35,12 +35,14 @@ export function isDemoRoleSwitchEnabled(env = process.env) {
 }
 
 function buildStudentSession(student, jwtSecret) {
+  const tenantCode = student.tenantCode || 'hutech';
   const token = jwt.sign(
     {
       id: student.id,
       studentCode: student.studentCode,
       fullName: student.fullName,
       role: 'STUDENT',
+      tenantCode,
       department: student.department?.name,
     },
     jwtSecret,
@@ -56,6 +58,7 @@ function buildStudentSession(student, jwtSecret) {
       fullName: student.fullName,
       email: student.email,
       role: 'STUDENT',
+      tenantCode,
       status: student.status,
       tuitionDebt: Number(student.tuitionDebt),
       gpa: Number(student.gpa),
@@ -65,12 +68,14 @@ function buildStudentSession(student, jwtSecret) {
 }
 
 function buildStaffSession(user, jwtSecret) {
+  const tenantCode = user.tenantCode || 'hutech';
   const token = jwt.sign(
     {
       id: user.id,
       username: user.username,
       fullName: user.fullName,
       role: user.role,
+      tenantCode,
     },
     jwtSecret,
     { expiresIn: '7d' }
@@ -85,6 +90,7 @@ function buildStaffSession(user, jwtSecret) {
       fullName: user.fullName,
       email: user.email,
       role: user.role,
+      tenantCode,
     },
   };
 }

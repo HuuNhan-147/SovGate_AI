@@ -63,6 +63,7 @@ model Department {
 // 2. Students (Sinh viên)
 model Student {
   id           String         @id @default(cuid())
+  tenantCode   String         @default("hutech")
   studentCode  String         @unique // MSSV, e.g. "2110001"
   fullName     String
   email        String         @unique
@@ -83,11 +84,13 @@ model Student {
   requests     StudentRequest[]
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
+  @@index([tenantCode])
 }
 
 // 3. Users (Cán bộ PĐT, Trưởng khoa, Admin)
 model User {
   id               String           @id @default(cuid())
+  tenantCode       String           @default("hutech")
   username         String           @unique
   passwordHash     String
   fullName         String
@@ -98,6 +101,7 @@ model User {
   auditLogs        AuditLog[]
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
+  @@index([tenantCode])
 }
 
 // 4. RequestTypes (Loại thủ tục hành chính)
@@ -160,6 +164,8 @@ model AuthorityRule {
 // 8. StudentRequests (Hồ sơ đơn phiếu trung tâm)
 model StudentRequest {
   id                String            @id @default(cuid())
+  tenantCode        String            @default("hutech")
+  policyVersion     String?
   requestCode       String            @unique // Mã đơn XNSV-XXXXXX chuẩn HUTECH
   studentId         String
   student           Student           @relation(fields: [studentId], references: [id])
@@ -183,11 +189,13 @@ model StudentRequest {
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
   @@index([studentId, requestTypeId, verificationRunId, status])
+  @@index([tenantCode, status, createdAt])
 }
 
 // Preparation is durable and does not consume a certificate quota.
 model PetitionDraft {
   id                 String   @id @default(cuid())
+  tenantCode         String   @default("hutech")
   studentCode        String
   formCode           String
   state              String   @default("COLLECTING")
@@ -200,6 +208,7 @@ model PetitionDraft {
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
   @@index([studentCode, state, updatedAt])
+  @@index([tenantCode, studentCode, updatedAt])
 }
 
 // 9. RequestDocuments (Chứng từ đính kèm)
@@ -219,6 +228,7 @@ model RequestDocument {
 // 10. AuditLogs (Nhật ký kiểm toán bất biến SHA-256)
 model AuditLog {
   id               String          @id @default(cuid())
+  tenantCode       String          @default("hutech")
   requestId        String?
   request          StudentRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
   actorType        ActorType       @default(AI_AGENT)
@@ -239,6 +249,7 @@ model AuditLog {
   previousHash     String?         // Mã băm của bản ghi trước đó
   decisionTimeMs   Int?            // Thời gian xử lý tính bằng mili-giây
   createdAt        DateTime        @default(now())
+  @@index([tenantCode, createdAt])
 }
 
 model EscalationThresholdPolicy {
