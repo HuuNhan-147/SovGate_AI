@@ -1,0 +1,17 @@
+changelog:
+  exclude:
+    labels:
+      - skip-changelog
+  categories:
+    - title: Features
+      labels:
+        - type:feature
+    - title: Bug fixes
+      labels:
+        - type:bug
+    - title: Tasks
+      labels:
+        - type:task
+    - title: Other
+      labels:
+        - "*"

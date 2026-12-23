@@ -47,3 +47,19 @@ SovGate_AI/
    npm install
    npm run dev
    ```
+
+---
+
+## 4. Nhóm & Quy trình nhánh (GitFlow)
+
+| Thành viên | GitHub | Nhánh cá nhân |
+|---|---|---|
+| Tài | @taitestgame | `develop-tai` |
+| Nhân | @HuuNhan-147 | `develop-nhan` |
+| Đạt | @DatTran26 | `develop-dat` |
+
+`feature/<tên>/<mô-tả>` → PR → `develop` → `release/x.y.z` → `main`. Chi tiết: [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+## License
+
+[Apache-2.0](./LICENSE)
