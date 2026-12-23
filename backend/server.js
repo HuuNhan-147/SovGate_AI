@@ -14,6 +14,7 @@ import petitionRoutes from './routes/petitionRoutes.js';
 import auditRoutes from './routes/auditRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import sprint2Routes from './routes/sprint2Routes.js';
+import policyStudioRoutes from './routes/policyStudioRoutes.js';
 import { runAgent } from './modules/ai-agent/index.js';
 import { agentTerminalLogger } from './modules/ai-agent/core/AgentTerminalLogger.js';
 import { scopeSessionId } from './modules/ai-agent/memory/sessionScope.js';
@@ -97,6 +98,7 @@ app.use('/api/drafts', draftRoutes);
 app.use('/api/petitions', petitionRoutes);
 app.use('/api/audit', auditRoutes);
 app.use('/api/sprint2', sprint2Routes);
+app.use('/api/policy-studio', policyStudioRoutes);
 
 // Health check endpoint
 app.get('/health', async (req, res) => {
@@ -104,7 +106,7 @@ app.get('/health', async (req, res) => {
     const studentCount = await prisma.student.count();
     res.json({
       status: 'healthy',
-      service: 'EduRef AI Backend',
+      service: 'SovGate AI Backend (VNPT AI Hackathon)',
       database: 'Supabase PostgreSQL (Prisma)',
       totalStudents: studentCount,
       timestamp: new Date().toISOString(),
@@ -274,7 +276,7 @@ io.on('connection', (socket) => {
 warnIfInsecureJwtSecret();
 server.listen(PORT, () => {
   console.log(`=======================================================`);
-  console.log(`🚀 EduRef AI Backend đang chạy tại: http://localhost:${PORT}`);
+  console.log(`🚀 SovGate AI Backend đang chạy tại: http://localhost:${PORT}`);
   console.log(`📡 Socket.IO sẵn sàng đón nhận kết nối`);
   console.log(`🗄️  Cơ sở dữ liệu: Supabase PostgreSQL qua Prisma`);
   console.log(`=======================================================`);
