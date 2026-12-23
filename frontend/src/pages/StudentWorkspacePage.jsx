@@ -15,6 +15,7 @@ import getSocket from '../services/socket';
 
 import PetitionSupplementForm from '../components/forms/PetitionSupplementForm';
 import DynamicProcedureForm from '../components/forms/DynamicProcedureForm';
+import VoiceControlBar from '../components/chat/VoiceControlBar';
 import { supplementDecisionState } from '../config/petitionSupplement';
 import { completeAgentMessage, agentDecisionState, matchesAgentResponse } from '../config/agentOutcome';
 
@@ -81,6 +82,7 @@ export default function StudentWorkspacePage({
 
   // Chế độ làm việc bên Cổng Sinh viên: 'CHAT' (Trợ lý trò chuyện) | 'DYNAMIC_FORM' (Nộp hồ sơ Quy chế động Đa đơn vị)
   const [workspaceMode, setWorkspaceMode] = useState('CHAT');
+  const [kioskVoiceMode, setKioskVoiceMode] = useState(false);
 
   // Tab điều hướng phụ trên Mobile (khi màn hình < 1280px): 'CHAT' | 'PROCEDURES' | 'DECISION'
   const [mobileTab, setMobileTab] = useState('CHAT');
@@ -1103,6 +1105,13 @@ export default function StudentWorkspacePage({
 
         {/* Thân Cột 2: Bảng Điều Khiển Tác Vụ Tự Động */}
         <div className="flex-1 p-5 sm:p-6 overflow-y-auto space-y-4">
+          {/* Phase 4: Thanh Giọng nói VNPT SmartVoice & Chế độ Kiosk */}
+          <VoiceControlBar
+            lastReplyText={[...messages].reverse().find((m) => m.sender === 'agent' && m.text)?.text || ''}
+            kioskMode={kioskVoiceMode}
+            onToggleKioskMode={setKioskVoiceMode}
+            onTranscriptReady={(spokenText) => handleSendMessage(spokenText)}
+          />
           
           {/* PHÂN VÙNG 1: Thẻ Định Danh Sinh Viên Được Xác Thực */}
           <div className="p-3.5 rounded-xl border border-blue-200/80 bg-gradient-to-r from-blue-50/80 via-white to-slate-50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">

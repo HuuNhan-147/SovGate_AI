@@ -3,6 +3,8 @@
 
 import { useState, useEffect } from 'react';
 import api from '../../services/api';
+import MessageWidgetRenderer from '../chat/MessageWidgetRenderer';
+import VoiceControlBar from '../chat/VoiceControlBar';
 
 const TENANT_OPTIONS = [
   { code: 'hutech', title: 'Đại học Công nghệ TP.HCM (HUTECH)', subtitle: 'Chuẩn 4 năm — Phòng Công tác Sinh viên' },
@@ -64,6 +66,7 @@ export default function DynamicProcedureForm({ onSubmitted, onViewPetitions }) {
   const [precheckResult, setPrecheckResult] = useState(null);
   const [submitReceipt, setSubmitReceipt] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
+  const [kioskMode, setKioskMode] = useState(false);
 
   const buildDefaultValues = (proc) => {
     const defaults = {};
@@ -250,6 +253,19 @@ export default function DynamicProcedureForm({ onSubmitted, onViewPetitions }) {
           {loadingPolicy ? 'Đang cập nhật...' : 'Làm mới biểu mẫu'}
         </button>
       </div>
+
+      {/* Thanh điều khiển Giọng nói VNPT SmartVoice & Chế độ Kiosk (Không icon) */}
+      <VoiceControlBar
+        lastReplyText={precheckResult?.message || ''}
+        kioskMode={kioskMode}
+        onToggleKioskMode={setKioskMode}
+        onTranscriptReady={(spokenText) => {
+          const firstTextField = (currentProcedure?.requiredFields || []).find((f) => f.type === 'text');
+          if (firstTextField) {
+            handleFieldChange(firstTextField.key, spokenText);
+          }
+        }}
+      />
 
       {/* BƯỚC 1: CHỌN ĐƠN VỊ & THỦ TỤC */}
       <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
@@ -457,6 +473,35 @@ export default function DynamicProcedureForm({ onSubmitted, onViewPetitions }) {
                 </div>
               ))}
             </div>
+          )}
+
+          {/* Phase 4: Inline Automation Card & 1-Click Action Handler (<100ms, bỏ qua LLM) */}
+          {Array.isArray(precheckResult.uiWidgets) && precheckResult.uiWidgets.length > 0 && !submitReceipt && (
+            <MessageWidgetRenderer
+              tenantCode={tenantCode}
+              procedureCode={currentProcedure?.code}
+              uiWidgets={precheckResult.uiWidgets}
+              currentFormValues={formValues}
+              ocrTokens={ocrTokens}
+              onOcrTokenIssued={(ocrKind, token) => {
+                setOcrTokens((prev) => ({
+                  ...prev,
+                  ...(ocrKind === 'cccd' ? { cccdToken: token } : { receiptToken: token }),
+                }));
+              }}
+              onSwitchProcedure={(targetCode) => handleSelectProcedure(targetCode)}
+              onDirectActionResult={(data, updatedInlineFields) => {
+                if (updatedInlineFields && Object.keys(updatedInlineFields).length > 0) {
+                  setFormValues((prev) => ({ ...prev, ...updatedInlineFields }));
+                }
+                if (data.petition) {
+                  setSubmitReceipt(data.petition);
+                  if (onSubmitted) onSubmitted(data.petition);
+                } else if (data.precheck) {
+                  setPrecheckResult({ ...data.precheck, uiWidgets: data.uiWidgets || [] });
+                }
+              }}
+            />
           )}
         </div>
       )}
