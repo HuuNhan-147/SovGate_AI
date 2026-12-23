@@ -7,6 +7,7 @@ import VerifyHarnessPage from './pages/VerifyHarnessPage';
 import AuditExplorerPage from './pages/AuditExplorerPage';
 import Sprint2Page from './pages/Sprint2Page';
 import MyPetitionsPage from './pages/MyPetitionsPage';
+import PolicyStudioPage from './pages/PolicyStudioPage';
 import DynamicPetitionModal from './components/forms/DynamicPetitionModal';
 import WelcomeOnboardingModal from './components/common/WelcomeOnboardingModal';
 import CustomProfileModal from './components/forms/CustomProfileModal';
@@ -25,6 +26,7 @@ export default function App() {
     try {
       const params = new URLSearchParams(window.location.search);
       if (params.get('tab') === 'verify') return 'VERIFY_HARNESS';
+      if (params.get('tab') === 'policy-studio') return 'POLICY_STUDIO';
     } catch {
       // Bỏ qua lỗi URL nếu có
     }
@@ -172,10 +174,14 @@ export default function App() {
     const account = DEMO_ACCOUNTS[newAccountKey];
     if (account) {
       if (account.type === 'STAFF' || account.type === 'DEAN') {
-        setActiveTab('STAFF_ESCALATION');
+        if (activeTab !== 'POLICY_STUDIO') {
+          setActiveTab('STAFF_ESCALATION');
+        }
         showToast(`Đã chuyển sang vai trò: ${account.name} (${account.role})`, 'info');
       } else {
-        setActiveTab('STUDENT_ASSISTANT');
+        if (activeTab !== 'POLICY_STUDIO') {
+          setActiveTab('STUDENT_ASSISTANT');
+        }
         showToast(`Đã chuyển sang góc nhìn Sinh viên: ${account.name} (${account.code})`, 'info');
       }
     }
@@ -188,11 +194,11 @@ export default function App() {
           <div className="mx-auto mb-4 h-12 w-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shadow-md text-amber-300">
             <ShieldCheck className="h-7 w-7" />
           </div>
-          <h1 className="text-base font-bold text-white tracking-wide">EduRef AI · Cổng Dịch Vụ Học Vụ Tự Hành</h1>
+          <h1 className="text-base font-bold text-white tracking-wide">SovGate AI · Sovereign Policy &amp; Digital Credential Engine</h1>
           {authStatus === 'loading' ? (
             <div className="mt-3 flex items-center justify-center gap-2 text-xs text-blue-200">
               <span className="w-2 h-2 rounded-full bg-blue-300 animate-ping"></span>
-              <span>Đang kết nối cổng dịch vụ học vụ tự hành…</span>
+              <span>Đang kết nối SovGate AI · Nền tảng Quy chế &amp; Hành chính số…</span>
             </div>
           ) : (
             <>
@@ -292,6 +298,16 @@ export default function App() {
             <div className="flex-1 h-full overflow-y-auto w-full">
               <StaffEscalationPage
                 currentAccountKey={currentAccountKey}
+              />
+            </div>
+          )}
+
+          {activeTab === 'POLICY_STUDIO' && (
+            <div className="flex-1 h-full overflow-y-auto w-full">
+              <PolicyStudioPage
+                currentAccountKey={currentAccountKey}
+                onSwitchTab={setActiveTab}
+                onSwitchRole={handleRoleChange}
               />
             </div>
           )}

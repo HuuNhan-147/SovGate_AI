@@ -79,10 +79,10 @@ export default function WelcomeOnboardingModal({
         <div className="bg-[#0B3B82] p-5 sm:p-6 text-white text-left">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-blue-100 text-[11px] font-semibold mb-2.5 backdrop-blur-xs border border-white/20">
             <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span>EduRef AI · Trợ Lý Học Vụ Tự Hành HUTECH</span>
+            <span>SovGate AI · Sovereign Policy &amp; Digital Credential Engine</span>
           </div>
           <h2 className="text-lg sm:text-xl font-bold leading-snug">
-            Chào bạn đến với Cổng Thẩm Định Học Vụ Số!
+            Chào bạn đến với Nền tảng Tiền kiểm Quy chế Số SovGate AI!
           </h2>
           <p className="text-xs sm:text-sm text-blue-100/90 mt-1 leading-relaxed">
             Hệ thống tự chuẩn bị <strong>Giấy xác nhận sinh viên</strong> từ dữ liệu đã có. Bạn chỉ bổ sung phần còn thiếu và xác nhận nộp; hồ sơ ngoại lệ được chuyển cán bộ.
