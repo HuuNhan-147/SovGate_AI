@@ -7,9 +7,12 @@ import { FACT_CATALOG, ALLOWED_OPERATORS, PRECHECK_DECISIONS } from '../services
 import { PolicyLinterService } from '../services/PolicyLinterService.js';
 import { PdfToPolicyService } from '../services/PdfToPolicyService.js';
 import { TenantPolicyService } from '../services/TenantPolicyService.js';
+import { NotificationService } from '../services/NotificationService.js';
+import { rateLimit } from '../middlewares/rateLimit.js';
 import { publicErrorMessage } from '../services/ErrorShield.js';
 
 const router = express.Router();
+const testEmailLimiter = rateLimit({ name: 'policy-studio-test-email', max: 5, windowMs: 60_000 });
 
 // 1. Lấy danh sách Whitelist FACT_CATALOG, Toán tử & 5 trạng thái tiền kiểm
 router.get('/fact-catalog', authenticateToken, (_req, res) => {
@@ -222,6 +225,28 @@ router.post('/tenants/:tenantCode/rollback', authenticateToken, requireStaffOrDe
     res.status(err.statusCode || 400).json({
       success: false,
       message: isBusinessValidation ? err.message : publicErrorMessage(err, 'POST /policy-studio/rollback'),
+    });
+  }
+});
+
+// 11. Gửi thử Email cấu hình SMTP (Phase 2 — Tab 1 Policy Studio)
+router.post('/tenants/:tenantCode/test-email', authenticateToken, requireStaffOrDean, testEmailLimiter, async (req, res) => {
+  try {
+    const tenant = await TenantPolicyService.getTenantWithVersions(req.params.tenantCode);
+    const { toEmail, sampleDecision = 'APPROVE' } = req.body || {};
+    const result = await NotificationService.sendTestEmail({
+      toEmail,
+      tenant,
+      sampleDecision: sampleDecision === 'REJECT' ? 'REJECT' : 'APPROVE',
+    });
+    res.json({ success: true, data: result });
+  } catch (err) {
+    // P0 Security: Không lộ raw lỗi SMTP/Nodemailer ra client — chỉ trả err.message cho lỗi validation 400/404 có chủ đích
+    const isClientError = err.statusCode === 400 || err.statusCode === 404;
+    const status = err.statusCode || 502;
+    res.status(status).json({
+      success: false,
+      message: isClientError ? err.message : publicErrorMessage(err, 'POST /policy-studio/test-email'),
     });
   }
 });
