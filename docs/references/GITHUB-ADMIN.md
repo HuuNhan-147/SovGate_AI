@@ -1,15 +1,25 @@
 # Việc cần quyền admin (Nhân, @HuuNhan-147)
 
-## 1. Bảo vệ `main` và `develop` (chặn xóa và force-push)
+## 1. Khóa `main`, bảo vệ `develop`
+
+`main` chỉ nhận thay đổi qua PR có 1 người duyệt và check `hygiene` pass; chặn xóa và force-push; không ai được bỏ qua. Rule nằm ở `.github/rulesets/lock-main.json`.
+
+Cách 1, trên web: Settings → Rules → Rulesets → New ruleset → Import a ruleset, chọn file trên.
+
+Cách 2, chạy từ gốc repo:
 
 ```bash
-for br in main develop; do
+gh api --method POST repos/HuuNhan-147/SovGate_AI/rulesets --input .github/rulesets/lock-main.json
+```
+
+`develop` chỉ chặn xóa và force-push:
+
+```bash
 gh api --method POST repos/HuuNhan-147/SovGate_AI/rulesets --input - <<JSON
-{"name":"wpc-protect-$br","target":"branch","enforcement":"active",
- "conditions":{"ref_name":{"include":["refs/heads/$br"],"exclude":[]}},
+{"name":"wpc-protect-develop","target":"branch","enforcement":"active",
+ "conditions":{"ref_name":{"include":["refs/heads/develop"],"exclude":[]}},
  "rules":[{"type":"deletion"},{"type":"non_fast_forward"}]}
 JSON
-done
 ```
 
 ## 2. Secret scanning, push protection, báo cáo lỗ hổng riêng tư
