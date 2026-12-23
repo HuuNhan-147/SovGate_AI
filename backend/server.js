@@ -15,6 +15,7 @@ import auditRoutes from './routes/auditRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import sprint2Routes from './routes/sprint2Routes.js';
 import policyStudioRoutes from './routes/policyStudioRoutes.js';
+import tenantRuntimeRoutes from './routes/tenantRuntimeRoutes.js';
 import { runAgent } from './modules/ai-agent/index.js';
 import { agentTerminalLogger } from './modules/ai-agent/core/AgentTerminalLogger.js';
 import { scopeSessionId } from './modules/ai-agent/memory/sessionScope.js';
@@ -99,6 +100,7 @@ app.use('/api/petitions', petitionRoutes);
 app.use('/api/audit', auditRoutes);
 app.use('/api/sprint2', sprint2Routes);
 app.use('/api/policy-studio', policyStudioRoutes);
+app.use('/api/tenants', tenantRuntimeRoutes);
 
 // Health check endpoint
 app.get('/health', async (req, res) => {
@@ -185,13 +187,38 @@ io.on('connection', (socket) => {
         throw new Error('Không xác định được danh tính hợp lệ của phiên Socket.IO.');
       }
 
+      // Xác thực phạm vi đơn vị (Strict Tenant Isolation trên luồng Chat Socket.IO)
+      const requestedTenant = data?.tenantCode ? String(data.tenantCode).trim().toLowerCase() : null;
+      const userTenant = String(userContext.tenantCode || socket.user?.tenantCode || 'hutech').trim().toLowerCase();
+      const allowedTenants = Array.isArray(socket.user?.allowedTenants)
+        ? socket.user.allowedTenants.map((t) => String(t).trim().toLowerCase())
+        : [];
+      let effectiveTenantCode = userTenant;
+      if (requestedTenant) {
+        const canSwitch =
+          userContext.role === 'ADMIN' ||
+          requestedTenant === userTenant ||
+          allowedTenants.includes('*') ||
+          allowedTenants.includes(requestedTenant);
+        if (!canSwitch) {
+          socket.emit('agent_error', {
+            clientRequestId: data.clientRequestId,
+            sessionId,
+            error: `Từ chối truy cập chéo đơn vị: Tài khoản [${userTenant}] không được phép trò chuyện trên ngữ cảnh đơn vị [${requestedTenant}].`,
+          });
+          return;
+        }
+        effectiveTenantCode = requestedTenant;
+      }
+
       // 2. Gọi AI Agent với callback streaming từng chunk text kèm attachments & abort signal
       const result = await runAgent({
         message,
-        currentUser: userContext,
+        currentUser: { ...userContext, tenantCode: effectiveTenantCode },
         socket,
-        // Gắn chủ sở hữu vào sessionId để ConversationMemory không bị dùng chung giữa người dùng
-        sessionId: scopeSessionId(userContext, sessionId),
+        // Cô lập RAM 3 lớp: tenantCode::owner::sessionId
+        sessionId: scopeSessionId(userContext, sessionId, effectiveTenantCode),
+        tenantCode: effectiveTenantCode,
         attachments,
         inputData,
         requestedModel: targetModel,
