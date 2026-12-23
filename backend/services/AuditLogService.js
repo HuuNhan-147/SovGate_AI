@@ -80,9 +80,10 @@ class AuditLogService {
   }
 
   /**
-   * Hàm thực thi ghi log tuần tự từng block
+   * Hàm thực thi ghi log tuần tự từng block (cô lập chuỗi băm SHA-256 theo từng tenantCode)
    */
   static async _executeRecordLog({
+    tenantCode = 'hutech',
     requestId = null,
     actorType = 'AI_AGENT',
     actorId = null,
@@ -98,10 +99,12 @@ class AuditLogService {
     decisionTimeMs = 0,
   }, db = prisma) {
     try {
+      const normalizedTenantCode = String(tenantCode || inputSnapshot?.tenantCode || inputSnapshot?.tenantId || 'hutech').trim().toLowerCase() || 'hutech';
       const sanitizedSnapshot = JSON.parse(JSON.stringify(inputSnapshot || {}));
 
-      // 1. Lấy bản ghi kiểm toán gần nhất để lấy previousHash
+      // 1. Lấy bản ghi kiểm toán gần nhất TRONG CÙNG TENANT để nối chuỗi previousHash độc lập
       const lastLog = await db.auditLog.findFirst({
+        where: { tenantCode: normalizedTenantCode },
         orderBy: { createdAt: 'desc' },
         select: { sha256Hash: true, createdAt: true },
       });
@@ -123,9 +126,10 @@ class AuditLogService {
         timestamp,
       });
 
-      // 3. Lưu vào PostgreSQL qua Prisma
+      // 3. Lưu vào PostgreSQL qua Prisma (kèm tenantCode chính xác)
       const newLog = await db.auditLog.create({
         data: {
+          tenantCode: normalizedTenantCode,
           requestId,
           actorType,
           actorId,
@@ -155,10 +159,11 @@ class AuditLogService {
   /**
    * Lấy danh sách audit log kèm thông tin đơn và policy
    */
-  static async getLogs({ limit = 50, action = null, studentId = null } = {}) {
+  static async getLogs({ limit = 50, action = null, studentId = null, tenantCode = null } = {}) {
     try {
       const where = {};
       if (action) where.action = action;
+      if (tenantCode) where.tenantCode = String(tenantCode).trim().toLowerCase();
       // Giới hạn phạm vi theo chủ hồ sơ: inputSnapshot chứa CCCD/SĐT/địa chỉ nên
       // sinh viên chỉ được xem nhật ký của chính mình.
       if (studentId) where.request = { studentId };
@@ -231,12 +236,14 @@ class AuditLogService {
   }
 
   /**
-   * Kiểm tra tính toàn vẹn của TOÀN BỘ CHUỖI KHỐI từ Genesis Block đến hiện tại
+   * Kiểm tra tính toàn vẹn của TOÀN BỘ CHUỖI KHỐI (cô lập theo từng tenantCode)
    * Phục vụ chứng minh trách nhiệm giải trình tuyệt đối trước Ban Giám Khảo
    */
-  static async verifyEntireChain() {
+  static async verifyEntireChain({ tenantCode = null } = {}) {
     try {
+      const where = tenantCode ? { tenantCode: String(tenantCode).trim().toLowerCase() } : {};
       const logs = await prisma.auditLog.findMany({
+        where,
         orderBy: { createdAt: 'asc' },
       });
 
@@ -244,23 +251,28 @@ class AuditLogService {
         return {
           chainValid: true,
           totalBlocks: 0,
+          tenantCode: tenantCode || null,
           message: 'Chưa có bản ghi kiểm toán nào.',
           verifiedAt: new Date().toISOString(),
         };
       }
 
-      let previousExpectedHash = 'GENESIS_HASH_EDUREF_2026';
+      // Mỗi tenant duy trì chuỗi previousHash độc lập bắt đầu từ GENESIS_HASH_EDUREF_2026
+      const expectedPrevByTenant = new Map();
 
       for (let i = 0; i < logs.length; i++) {
         const log = logs[i];
+        const tCode = log.tenantCode || 'hutech';
+        const previousExpectedHash = expectedPrevByTenant.get(tCode) || 'GENESIS_HASH_EDUREF_2026';
 
-        // 1. Kiểm tra liên kết chuỗi (Chain link)
+        // 1. Kiểm tra liên kết chuỗi (Chain link trong cùng tenant)
         if (log.previousHash !== previousExpectedHash) {
           return {
             chainValid: false,
+            tenantCode: tCode,
             brokenBlockIndex: i,
             brokenBlockId: log.id,
-            reason: `Đứt gãy liên kết chuỗi tại Block #${i + 1}: previousHash không khớp với hash của khối trước đó!`,
+            reason: `Đứt gãy liên kết chuỗi tại Block #${i + 1} (tenant=${tCode}): previousHash không khớp với hash của khối trước đó!`,
             verifiedAt: new Date().toISOString(),
           };
         }
@@ -279,22 +291,24 @@ class AuditLogService {
         if (recalculatedHash !== log.sha256Hash) {
           return {
             chainValid: false,
+            tenantCode: tCode,
             brokenBlockIndex: i,
             brokenBlockId: log.id,
-            reason: `Dữ liệu tại Block #${i + 1} đã bị sửa đổi trái phép (Nội dung không khớp với chữ ký SHA-256)!`,
+            reason: `Dữ liệu tại Block #${i + 1} (tenant=${tCode}) đã bị sửa đổi trái phép (Nội dung không khớp với chữ ký SHA-256)!`,
             verifiedAt: new Date().toISOString(),
           };
         }
 
-        previousExpectedHash = log.sha256Hash;
+        expectedPrevByTenant.set(tCode, log.sha256Hash);
       }
 
       return {
         chainValid: true,
         totalBlocks: logs.length,
+        tenantsVerified: Array.from(expectedPrevByTenant.keys()),
         genesisHash: 'GENESIS_HASH_EDUREF_2026',
         latestHash: logs[logs.length - 1].sha256Hash,
-        message: `Toàn bộ ${logs.length} khối trong chuỗi kiểm toán SHA-256 hoàn toàn bất biến, toàn vẹn 100%.`,
+        message: `Toàn bộ ${logs.length} khối trong chuỗi kiểm toán SHA-256 (${expectedPrevByTenant.size} đơn vị) hoàn toàn bất biến, toàn vẹn 100%.`,
         verifiedAt: new Date().toISOString(),
       };
     } catch (error) {

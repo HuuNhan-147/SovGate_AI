@@ -143,6 +143,7 @@ export class TenantPolicyService {
 
       await AuditLogService._executeRecordLog(
         {
+          tenantCode: tenant.code,
           actorType: user?.role === 'DEAN' ? 'DEAN' : user?.role === 'ADMIN' ? 'ADMIN' : 'STAFF',
           actorId: user?.id || null,
           userId: user?.id || null,
@@ -289,6 +290,7 @@ export class TenantPolicyService {
 
       await AuditLogService._executeRecordLog(
         {
+          tenantCode: tenant.code,
           actorType: user?.role === 'DEAN' ? 'DEAN' : user?.role === 'ADMIN' ? 'ADMIN' : 'STAFF',
           actorId: user?.id || null,
           userId: user?.id || null,
@@ -354,6 +356,7 @@ export class TenantPolicyService {
 
       await AuditLogService._executeRecordLog(
         {
+          tenantCode: tenant.code,
           actorType: user?.role === 'DEAN' ? 'DEAN' : user?.role === 'ADMIN' ? 'ADMIN' : 'STAFF',
           actorId: user?.id || null,
           userId: user?.id || null,

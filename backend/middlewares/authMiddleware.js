@@ -62,8 +62,61 @@ export const requireRoles = (...allowedRoles) => {
  */
 export const requireStaffOrDean = requireRoles('STAFF', 'DEAN', 'ADMIN');
 
+/**
+ * Chốt chặn cô lập Multi-Tenant nghiêm ngặt (Strict Tenant Isolation — Nghị định 13/2023/NĐ-CP)
+ * Chặn tuyệt đối truy cập Cross-Tenant IDOR/BOLA trên các endpoint /api/tenants/:tenantCode/*
+ */
+export const requireTenantAccess = (req, res, next) => {
+  const requestedTenant = String(req.params?.tenantCode || '').trim().toLowerCase();
+  if (!requestedTenant) {
+    return res.status(400).json({
+      success: false,
+      message: 'Thiếu mã đơn vị (tenantCode) hợp lệ trong đường dẫn.',
+    });
+  }
+
+  const user = req.user;
+  if (!user) {
+    return res.status(401).json({
+      success: false,
+      message: 'Yêu cầu xác thực trước khi truy cập dữ liệu đơn vị.',
+    });
+  }
+
+  // Platform ADMIN được phép quản trị đa đơn vị
+  if (user.role === 'ADMIN') {
+    req.tenantCode = requestedTenant;
+    return next();
+  }
+
+  const userTenant = user.tenantCode ? String(user.tenantCode).trim().toLowerCase() : null;
+  const allowedTenants = Array.isArray(user.allowedTenants)
+    ? user.allowedTenants.map((t) => String(t).trim().toLowerCase())
+    : [];
+
+  const hasAccess =
+    (userTenant && userTenant === requestedTenant) ||
+    allowedTenants.includes('*') ||
+    allowedTenants.includes(requestedTenant);
+
+  if (!hasAccess) {
+    console.warn(
+      `🚨 [SecurityBoundary][Cross-Tenant] Chặn truy cập trái phép: user=${user.username || user.studentCode || user.id} (role=${user.role}, tenant=${userTenant || 'UNKNOWN'}) cố gắng truy cập tenant=${requestedTenant} tại ${req.method} ${req.originalUrl}`
+    );
+    return res.status(403).json({
+      success: false,
+      code: 'CROSS_TENANT_FORBIDDEN',
+      message: `Từ chối truy cập chéo đơn vị (Nghị định 13): Tài khoản thuộc đơn vị [${userTenant || 'không xác định'}] không được phép truy cập tài nguyên của đơn vị [${requestedTenant}].`,
+    });
+  }
+
+  req.tenantCode = requestedTenant;
+  return next();
+};
+
 export default {
   authenticateToken,
   requireRoles,
   requireStaffOrDean,
+  requireTenantAccess,
 };
