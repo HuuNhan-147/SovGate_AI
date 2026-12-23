@@ -85,7 +85,9 @@ test('holdout overlap in either policy, altered data, author labels, or a replay
 });
 
 test('repository 100-case import preserves every source row but is not promoted into independent evidence', () => {
-  const file = new URL('../../../docs/datasets/SPRINT2_100_CASES_CANDIDATE.json', import.meta.url);
+  const flatFile = new URL('../../docs/datasets/SPRINT2_100_CASES_CANDIDATE.json', import.meta.url);
+  const legacyFile = new URL('../../../docs/datasets/SPRINT2_100_CASES_CANDIDATE.json', import.meta.url);
+  const file = fs.existsSync(flatFile) ? flatFile : legacyFile;
   const dataset = JSON.parse(fs.readFileSync(file, 'utf8'));
   assert.equal(dataset.cases.length, 100); assert.equal(new Set(dataset.cases.map((c) => c.id)).size, 100);
   assert.equal(dataset.origin, 'INTERNAL'); assert.ok(datasetIssues(dataset).includes('ORIGIN_NOT_INDEPENDENT'));
