@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ShieldCheck, ChevronDown, Check, MessageSquare, FileText, AlertOctagon, CheckCircle, HelpCircle, UserPlus } from "lucide-react";
+import { ShieldCheck, ChevronDown, Check, MessageSquare, FileText, AlertOctagon, CheckCircle, HelpCircle, UserPlus, Sliders } from "lucide-react";
 import { DEMO_ACCOUNTS } from '../../services/api';
 import { toDisplayText } from '../../config/displayText';
 
@@ -33,9 +33,9 @@ export default function TopNavbar({
       icon: FileText,
     },
     {
-      id: 'VERIFY_HARNESS',
-      label: 'Verify Đề A',
-      icon: CheckCircle,
+      id: 'POLICY_STUDIO',
+      label: 'Policy Studio',
+      icon: Sliders,
     },
     {
       id: 'AUDIT_EXPLORER',
@@ -45,11 +45,10 @@ export default function TopNavbar({
   ];
 
   const staffNavItems = [
-    { id: 'SPRINT_2', label: 'Sprint 2', icon: CheckCircle },
     {
-      id: 'VERIFY_HARNESS',
-      label: 'Verify Đề A',
-      icon: CheckCircle,
+      id: 'POLICY_STUDIO',
+      label: 'Policy Studio',
+      icon: Sliders,
     },
     {
       id: 'STAFF_ESCALATION',
@@ -89,13 +88,13 @@ export default function TopNavbar({
 
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-bold text-base tracking-tight text-white drop-shadow-xs">EduRef AI</span>
+              <span className="font-bold text-base tracking-tight text-white drop-shadow-xs">SovGate AI</span>
               <span className="px-1.5 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-rose-600 text-white shadow-2xs">
-                VNG · Đề A
+                VNPT AI · Track 1
               </span>
             </div>
             <p className="text-[11px] text-blue-200 font-medium hidden lg:block">
-              Cổng Dịch Vụ Học Vụ Tự Hành
+              Sovereign Policy &amp; Digital Credential Engine
             </p>
           </div>
         </div>
