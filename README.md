@@ -58,7 +58,7 @@ SovGate_AI/
 | Nhân | @HuuNhan-147 | `develop-nhan` |
 | Đạt | @DatTran26 | `develop-dat` |
 
-`develop-<tên>` → PR → `develop` → `release/x.y.z` → `main`. Chi tiết: [CONTRIBUTING.md](./CONTRIBUTING.md).
+`feature/<tên>/<mô-tả>` → PR → `develop` → `release/x.y.z` → `main`. Chi tiết: [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## License
 

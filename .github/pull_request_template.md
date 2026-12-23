@@ -2,7 +2,7 @@
 
 ## Branch
 
-- Source:
+- Source: `<type>/<member>/<slug>`
 - Target: `develop` (personal/feature) or `main` (release/hotfix only)
 
 ## Checks

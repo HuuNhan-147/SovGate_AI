@@ -2,7 +2,7 @@
 
 - Default branch: `main` (production). Integration branch: `develop` (GitFlow).
 - Members: Tài `develop-tai`, Nhân `develop-nhan`, Đạt `develop-dat`.
-- Work on your own branch or `feature/<slug>` from `develop`, then open a PR into `develop`.
+- Each feature gets its own branch `<type>/<member>/<slug>` from `develop`, e.g. `feature/dat/p2-email-notification`, then a PR into `develop`. Full rule: [AGENTS.md](AGENTS.md).
 - Do not push or PR personal branches into `main`.
 - Cut `release/x.y.z` from `develop` when shipping. Branch `hotfix/<slug>` from `main`.
 - Do not commit `.env` or secrets.
@@ -13,9 +13,8 @@
 
 ```bash
 git fetch origin
-git switch develop-<tên>
-git merge origin/develop
+git switch -c feature/<tên>/<mô-tả> origin/develop
 # làm việc, commit
-git push
+git push -u origin HEAD
 gh pr create --base develop
 ```

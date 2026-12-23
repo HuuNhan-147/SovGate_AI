@@ -21,4 +21,4 @@ body:
     id: branch
     attributes:
       label: Branch
-      placeholder: develop-tai, develop-nhan, develop-dat, feature/...
+      placeholder: feature/dat/p2-email-notification
