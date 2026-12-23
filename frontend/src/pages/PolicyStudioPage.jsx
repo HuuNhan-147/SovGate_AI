@@ -171,6 +171,8 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
     workingHours: '07:30 - 16:30 (T2 - T6)',
     emailNotificationEnabled: true,
   });
+  const [testEmailTo, setTestEmailTo] = useState('');
+  const [testEmailDecision, setTestEmailDecision] = useState('APPROVE');
 
   const [petitions, setPetitions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -459,6 +461,27 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
       }
     } catch (err) {
       notify(err.response?.data?.message || 'Rollback thất bại (cần quyền STAFF/DEAN).', 'error');
+    } finally {
+      setBusyAction('');
+    }
+  };
+
+  const handleSendTestEmail = async () => {
+    if (!testEmailTo.trim()) {
+      notify('Vui lòng nhập địa chỉ email nhận thử trước khi gửi.', 'error');
+      return;
+    }
+    setBusyAction('test_email');
+    try {
+      const res = await api.post(`/policy-studio/tenants/${selectedTenantCode}/test-email`, {
+        toEmail: testEmailTo.trim(),
+        sampleDecision: testEmailDecision,
+      });
+      if (res.data?.success) {
+        notify(`📧 Đã gửi thử email mẫu [${testEmailDecision}] tới ${res.data.data.to} thành công!`, 'success');
+      }
+    } catch (err) {
+      notify(err.response?.data?.message || 'Gửi thử email thất bại (kiểm tra cấu hình SMTP hoặc quyền STAFF/DEAN).', 'error');
     } finally {
       setBusyAction('');
     }
@@ -753,6 +776,35 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
             >
               {busyAction === 'tenant_meta' ? 'Đang lưu thông tin...' : 'Lưu thông tin Đơn vị'}
             </button>
+
+            {/* Phase 2: Gửi thử Email cấu hình SMTP */}
+            <div className="pt-3 border-t border-slate-100 space-y-2">
+              <div className="text-[11px] font-bold text-slate-700">Kiểm thử Email SMTP (NotificationAdapter)</div>
+              <div className="flex gap-1.5">
+                <input
+                  type="email"
+                  value={testEmailTo}
+                  onChange={(e) => setTestEmailTo(e.target.value)}
+                  placeholder="Email nhận thử (VD: sv@gmail.com)"
+                  className="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                />
+                <select
+                  value={testEmailDecision}
+                  onChange={(e) => setTestEmailDecision(e.target.value)}
+                  className="rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-semibold"
+                >
+                  <option value="APPROVE">APPROVE</option>
+                  <option value="REJECT">REJECT</option>
+                </select>
+              </div>
+              <button
+                onClick={handleSendTestEmail}
+                disabled={!isStaff || busyAction === 'test_email'}
+                className="w-full py-1.5 rounded-lg border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-bold disabled:opacity-40 cursor-pointer"
+              >
+                {busyAction === 'test_email' ? 'Đang gửi email...' : '📧 Gửi thử Email cấu hình'}
+              </button>
+            </div>
             <div className="pt-2 border-t border-slate-100">
               <div className="text-xs font-bold text-slate-700 mb-2">Danh sách Thủ tục ({bundle.procedures?.length || 0})</div>
               <div className="space-y-1.5">
