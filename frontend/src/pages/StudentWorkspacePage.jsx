@@ -14,6 +14,7 @@ import api, { DEMO_ACCOUNTS } from '../services/api';
 import getSocket from '../services/socket';
 
 import PetitionSupplementForm from '../components/forms/PetitionSupplementForm';
+import DynamicProcedureForm from '../components/forms/DynamicProcedureForm';
 import { supplementDecisionState } from '../config/petitionSupplement';
 import { completeAgentMessage, agentDecisionState, matchesAgentResponse } from '../config/agentOutcome';
 
@@ -77,6 +78,9 @@ export default function StudentWorkspacePage({
   const workflow = usePetitionWorkflow(currentAccount.code, currentAccount.role === 'STUDENT');
   const activeDraft = isOpenWorkflow(workflow.draft) ? workflow.draft : null;
   const workflowCardRef = useRef(null);
+
+  // Chế độ làm việc bên Cổng Sinh viên: 'CHAT' (Trợ lý trò chuyện) | 'DYNAMIC_FORM' (Nộp hồ sơ Quy chế động Đa đơn vị)
+  const [workspaceMode, setWorkspaceMode] = useState('CHAT');
 
   // Tab điều hướng phụ trên Mobile (khi màn hình < 1280px): 'CHAT' | 'PROCEDURES' | 'DECISION'
   const [mobileTab, setMobileTab] = useState('CHAT');
@@ -625,7 +629,46 @@ export default function StudentWorkspacePage({
   };
 
   return (
-    <div className="flex-1 flex flex-col xl:flex-row overflow-hidden bg-[#F0F4F9]">
+    <div className="flex-1 flex flex-col overflow-hidden bg-[#F0F4F9]">
+      {/* Thanh chuyển chế độ gọn gàng (Không icon, nhìn là hiểu) */}
+      <div className="bg-white border-b border-slate-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setWorkspaceMode('CHAT')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+              workspaceMode === 'CHAT'
+                ? 'bg-[#0B3B82] text-white'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            }`}
+          >
+            Trò chuyện với Trợ lý AI
+          </button>
+          <button
+            type="button"
+            onClick={() => setWorkspaceMode('DYNAMIC_FORM')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+              workspaceMode === 'DYNAMIC_FORM'
+                ? 'bg-[#0B3B82] text-white'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            }`}
+          >
+            Nộp hồ sơ trực tuyến
+          </button>
+        </div>
+        <div className="text-[11px] text-slate-500">
+          {workspaceMode === 'DYNAMIC_FORM'
+            ? 'Điền biểu mẫu và kiểm tra điều kiện trực tiếp theo quy chế hiện hành của đơn vị'
+            : 'Hỗ trợ hỏi đáp, bóc tách thông tin và điền đơn tự động'}
+        </div>
+      </div>
+
+      {workspaceMode === 'DYNAMIC_FORM' ? (
+        <div className="flex-1 overflow-y-auto">
+          <DynamicProcedureForm onViewPetitions={() => onSwitchTab?.('MY_PETITIONS')} />
+        </div>
+      ) : (
+      <div className="flex-1 flex flex-col xl:flex-row overflow-hidden bg-[#F0F4F9]">
       
       {/* ========================================================================= */}
       {/* THANH ĐIỀU HƯỚNG PHỤ TRÊN MOBILE (Chỉ hiển thị trên màn hình < 1280px / xl:hidden) */}
@@ -1482,6 +1525,8 @@ export default function StudentWorkspacePage({
 
       </div>
 
+      </div>
+      )}
     </div>
   );
 }

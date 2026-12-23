@@ -153,6 +153,7 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
   const [bundle, setBundle] = useState(null);
   const [selectedProcIndex, setSelectedProcIndex] = useState(0);
   const [selectedNodeId, setSelectedNodeId] = useState(null);
+  const [selectedQueuePetition, setSelectedQueuePetition] = useState(null);
 
   const [lintReport, setLintReport] = useState(null);
   const [dryRunPresetId, setDryRunPresetId] = useState('valid');
@@ -173,6 +174,7 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
   });
   const [testEmailTo, setTestEmailTo] = useState('');
   const [testEmailDecision, setTestEmailDecision] = useState('APPROVE');
+  const [testEmailStatus, setTestEmailStatus] = useState(null); // { ok, text, messageId }
 
   const [petitions, setPetitions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -239,21 +241,24 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
     }
   };
 
-  const loadQueuePetitions = async () => {
+  const loadQueuePetitions = async (code = selectedTenantCode) => {
     try {
-      const res = await api.get('/petitions');
+      const res = await api.get(`/tenants/${code}/petitions`);
       if (res.data?.success) {
         setPetitions(res.data.data || []);
       }
     } catch {
-      // Ignore if student role doesn't have full staff view
+      setPetitions([]);
     }
   };
 
   useEffect(() => {
     loadInitialData();
-    loadQueuePetitions();
   }, [currentAccountKey]);
+
+  useEffect(() => {
+    loadQueuePetitions(selectedTenantCode);
+  }, [selectedTenantCode, currentAccountKey]);
 
   const handleSelectTenant = async (code) => {
     setSelectedTenantCode(code);
@@ -466,22 +471,31 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
     }
   };
 
-  const handleSendTestEmail = async () => {
-    if (!testEmailTo.trim()) {
-      notify('Vui lòng nhập địa chỉ email nhận thử trước khi gửi.', 'error');
+  const handleSendTestEmail = async (e) => {
+    if (e?.preventDefault) e.preventDefault();
+    const target = testEmailTo.trim();
+    if (!target || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target)) {
+      const msg = 'Vui lòng nhập địa chỉ email hợp lệ trước khi gửi thử.';
+      setTestEmailStatus({ ok: false, text: msg });
+      notify(msg, 'error');
       return;
     }
     setBusyAction('test_email');
+    setTestEmailStatus(null);
     try {
       const res = await api.post(`/policy-studio/tenants/${selectedTenantCode}/test-email`, {
-        toEmail: testEmailTo.trim(),
+        toEmail: target,
         sampleDecision: testEmailDecision,
       });
       if (res.data?.success) {
-        notify(`📧 Đã gửi thử email mẫu [${testEmailDecision}] tới ${res.data.data.to} thành công!`, 'success');
+        const msg = `Đã gửi mẫu [${testEmailDecision}] của ${tenantDetail?.name || selectedTenantCode} tới ${res.data.data.to}`;
+        setTestEmailStatus({ ok: true, text: msg, messageId: res.data.data.messageId });
+        notify(`📧 ${msg}`, 'success');
       }
     } catch (err) {
-      notify(err.response?.data?.message || 'Gửi thử email thất bại (kiểm tra cấu hình SMTP hoặc quyền STAFF/DEAN).', 'error');
+      const msg = err.response?.data?.message || 'Gửi thử email thất bại (kiểm tra cấu hình SMTP hoặc quyền STAFF/DEAN).';
+      setTestEmailStatus({ ok: false, text: msg });
+      notify(msg, 'error');
     } finally {
       setBusyAction('');
     }
@@ -778,8 +792,10 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
             </button>
 
             {/* Phase 2: Gửi thử Email cấu hình SMTP */}
-            <div className="pt-3 border-t border-slate-100 space-y-2">
-              <div className="text-[11px] font-bold text-slate-700">Kiểm thử Email SMTP (NotificationAdapter)</div>
+            <form onSubmit={handleSendTestEmail} className="pt-3 border-t border-slate-100 space-y-2">
+              <div className="text-[11px] font-bold text-slate-700">
+                Kiểm thử Email SMTP — mẫu [{tenantDetail?.name || selectedTenantCode}]
+              </div>
               <div className="flex gap-1.5">
                 <input
                   type="email"
@@ -798,13 +814,32 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
                 </select>
               </div>
               <button
-                onClick={handleSendTestEmail}
+                type="submit"
                 disabled={!isStaff || busyAction === 'test_email'}
                 className="w-full py-1.5 rounded-lg border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-bold disabled:opacity-40 cursor-pointer"
               >
                 {busyAction === 'test_email' ? 'Đang gửi email...' : '📧 Gửi thử Email cấu hình'}
               </button>
-            </div>
+              {!tenantSettings.emailNotificationEnabled && (
+                <div className="text-[10px] text-slate-500">
+                  * Nút gửi thử luôn chạy để kiểm tra kết nối SMTP, độc lập với công tắc gửi tự động phía trên.
+                </div>
+              )}
+              {testEmailStatus && (
+                <div
+                  className={`p-2 rounded-lg text-[11px] border ${
+                    testEmailStatus.ok
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      : 'bg-rose-50 text-rose-800 border-rose-200'
+                  }`}
+                >
+                  <div className="font-semibold">{testEmailStatus.ok ? '✅ ' : '❌ '}{testEmailStatus.text}</div>
+                  {testEmailStatus.messageId && (
+                    <div className="text-[10px] font-mono opacity-80 truncate">MessageID: {testEmailStatus.messageId}</div>
+                  )}
+                </div>
+              )}
+            </form>
             <div className="pt-2 border-t border-slate-100">
               <div className="text-xs font-bold text-slate-700 mb-2">Danh sách Thủ tục ({bundle.procedures?.length || 0})</div>
               <div className="space-y-1.5">
@@ -1357,7 +1392,8 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
             </div>
             <div className="flex gap-2">
               <button
-                onClick={loadQueuePetitions}
+                type="button"
+                onClick={() => loadQueuePetitions(selectedTenantCode)}
                 className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold flex items-center gap-1 hover:bg-slate-50 cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" /> Tải lại
@@ -1373,18 +1409,14 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
             </div>
           </div>
 
-          {selectedTenantCode !== 'hutech' ? (
-            <div className="text-center py-8 text-xs text-slate-600 bg-blue-50/60 border border-dashed border-blue-200 rounded-xl space-y-1">
-              <div className="font-bold text-blue-900">
-                Hàng chờ riêng của đơn vị [{selectedTenantCode}] hiện chưa có hồ sơ phát sinh
+          {petitions.length === 0 ? (
+            <div className="text-center py-8 text-xs text-slate-600 bg-slate-50 border border-dashed border-slate-200 rounded-xl space-y-1">
+              <div className="font-bold text-slate-800">
+                Hàng chờ của đơn vị [{selectedTenantCode}] hiện chưa có hồ sơ nào
               </div>
               <p className="text-[11px] text-slate-500">
-                Dữ liệu hồ sơ được cô lập nghiêm ngặt theo từng đơn vị (Strict Tenant Isolation) — không hiển thị lẫn hồ sơ của HUTECH sang đơn vị khác.
+                Dữ liệu được truy vấn cô lập theo đúng mã đơn vị từ cơ sở dữ liệu (Strict Tenant Isolation).
               </p>
-            </div>
-          ) : petitions.length === 0 ? (
-            <div className="text-center py-8 text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
-              Chưa có hồ sơ nào trong hàng chờ (hoặc chuyển sang vai trò Cán bộ PĐT để xem toàn bộ hồ sơ).
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -1392,28 +1424,149 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px]">
                     <th className="py-2 px-3">Mã hồ sơ</th>
-                    <th className="py-2 px-3">Sinh viên</th>
+                    <th className="py-2 px-3">Người nộp</th>
                     <th className="py-2 px-3">Thủ tục</th>
+                    <th className="py-2 px-3">Phiên bản quy chế</th>
                     <th className="py-2 px-3">Trạng thái</th>
-                    <th className="py-2 px-3">Quyết định AI</th>
+                    <th className="py-2 px-3">Quyết định tiền kiểm</th>
+                    <th className="py-2 px-3 text-right">Chi tiết</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {petitions.slice(0, 12).map((p) => (
-                    <tr key={p.id} className="hover:bg-slate-50">
+                  {petitions.slice(0, 15).map((p) => (
+                    <tr
+                      key={p.id}
+                      onClick={() => setSelectedQueuePetition(p)}
+                      className="hover:bg-blue-50/50 cursor-pointer transition-colors"
+                    >
                       <td className="py-2.5 px-3 font-mono font-bold text-blue-700">{p.requestCode}</td>
                       <td className="py-2.5 px-3">{p.student?.fullName || p.studentId}</td>
-                      <td className="py-2.5 px-3">{p.requestType?.name || 'Xác nhận'}</td>
+                      <td className="py-2.5 px-3">{p.procedureName || p.requestType?.name || 'Thủ tục'}</td>
+                      <td className="py-2.5 px-3 font-mono text-[11px] text-slate-600">{p.pinnedPolicyVersion || p.policyVersion || 'v1.0'}</td>
                       <td className="py-2.5 px-3">
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
                           {p.status}
                         </span>
                       </td>
                       <td className="py-2.5 px-3 font-mono text-[11px] text-slate-600">{p.decision || '—'}</td>
+                      <td className="py-2.5 px-3 text-right">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedQueuePetition(p);
+                          }}
+                          className="px-2.5 py-1 rounded-md border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 text-[11px] font-semibold cursor-pointer"
+                        >
+                          Xem hồ sơ
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+            </div>
+          )}
+
+          {/* MODAL XEM CHI TIẾT HỒ SƠ THEO PINNED SCHEMA (IMMUTABLE SCHEMA RENDERING) */}
+          {selectedQueuePetition && (
+            <div
+              className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4"
+              onClick={() => setSelectedQueuePetition(null)}
+            >
+              <div
+                className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3 bg-slate-50">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className="text-sm font-bold text-slate-900">
+                        Chi tiết hồ sơ {selectedQueuePetition.requestCode}
+                      </h4>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-100 text-blue-800 border border-blue-200">
+                        Immutable Schema: {selectedQueuePetition.pinnedPolicyVersion || selectedQueuePetition.policyVersion || 'v1.0'}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600 mt-1">
+                      {selectedQueuePetition.procedureName || selectedQueuePetition.requestType?.name || 'Thủ tục'} — Người nộp:{' '}
+                      <span className="font-semibold text-slate-800">
+                        {selectedQueuePetition.student?.fullName || selectedQueuePetition.studentId}
+                      </span>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedQueuePetition(null)}
+                    className="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer"
+                  >
+                    Đóng
+                  </button>
+                </div>
+
+                <div className="p-5 overflow-y-auto space-y-4 text-xs">
+                  <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-200 text-blue-900">
+                    Biểu mẫu này được dựng lại từ đúng cấu trúc trường dữ liệu của phiên bản quy chế{' '}
+                    <span className="font-mono font-bold">
+                      {selectedQueuePetition.pinnedPolicyVersion || selectedQueuePetition.policyVersion || 'v1.0'}
+                    </span>{' '}
+                    tại thời điểm nộp (chống vỡ dữ liệu khi đơn vị xuất bản phiên bản mới).
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      Dữ liệu người nộp theo trường đã ghim ({selectedQueuePetition.pinnedRequiredFields?.length || 0} trường)
+                    </div>
+                    {Array.isArray(selectedQueuePetition.pinnedRequiredFields) &&
+                    selectedQueuePetition.pinnedRequiredFields.length > 0 ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {selectedQueuePetition.pinnedRequiredFields.map((field) => {
+                          const rawVal = selectedQueuePetition.inputData?.[field.key];
+                          let displayVal = '—';
+                          if (rawVal !== undefined && rawVal !== null && rawVal !== '') {
+                            if (typeof rawVal === 'object') {
+                              displayVal = rawVal.fileName
+                                ? `${rawVal.fileName}${rawVal.extractedSummary ? ` (${rawVal.extractedSummary})` : ''}`
+                                : JSON.stringify(rawVal);
+                            } else {
+                              displayVal = String(rawVal);
+                            }
+                          }
+                          return (
+                            <div key={field.key} className="p-3 rounded-xl border border-slate-200 bg-slate-50/60">
+                              <div className="text-[11px] font-semibold text-slate-500">
+                                {field.label}{' '}
+                                <span className="font-mono text-[10px] text-slate-400">({field.key})</span>
+                              </div>
+                              <div className="text-xs font-semibold text-slate-900 mt-1 break-words">{displayVal}</div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <pre className="p-3 rounded-xl bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-700 overflow-x-auto">
+                        {JSON.stringify(selectedQueuePetition.inputData || {}, null, 2)}
+                      </pre>
+                    )}
+                  </div>
+
+                  {selectedQueuePetition.escalationReason && (
+                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+                      <div className="font-bold text-[11px] uppercase mb-0.5">Kết quả tiền kiểm & Căn cứ</div>
+                      <div>{selectedQueuePetition.escalationReason}</div>
+                    </div>
+                  )}
+
+                  {selectedQueuePetition.sha256Proof && (
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                      <div className="text-[11px] font-bold text-slate-600">Chữ ký kiểm toán bất biến SHA-256</div>
+                      <div className="font-mono text-[11px] text-slate-700 break-all mt-1">
+                        {selectedQueuePetition.sha256Proof}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
           )}
         </div>
