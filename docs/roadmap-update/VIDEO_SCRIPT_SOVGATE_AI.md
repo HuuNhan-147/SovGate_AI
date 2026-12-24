@@ -44,7 +44,7 @@
 
 ### CẢNH 5 (2:30 – 3:00) · ĐA ĐƠN VỊ (ƯU TIÊN ĐẠI HỌC · MỞ RỘNG MỘT CỬA) & ĐẦU RA SỐ QR
 - **Hình ảnh (Slide 5):** `video-assets/scene4_multimodal_pii.svg` + nhãn **`DEMO SANDBOX · 3 KỊCH BẢN TỔNG HỢP`**.
-  - Chữ trên slide: `Ưu tiên 1: Giáo dục Đại học (ĐH Công nghệ · ĐH Y Dược)` · `Mở rộng: Tiền kiểm Một cửa (NĐ 309/2026)` · `Thẻ thao tác <100ms` · `SmartVoice Kiosk (tùy chọn)` · `QR Tra cứu (Adapter dự kiến VNPT SmartCA)`.
+  - Chữ trên slide: `Ưu tiên 1: Giáo dục Đại học (ĐH Công nghệ · ĐH Y Dược)` · `Mở rộng: Tiền kiểm Một cửa (NĐ 309/2026)` · `Thẻ thao tác <100ms` · `SmartVoice Kiosk (tùy chọn)` · `QR Tra cứu đối chiếu bản ghi (Dự kiến tích hợp VNPT SmartCA)`.
 - **Lời thuyết minh:**
   > "Chúng tôi chọn **Giáo dục Đại học** làm thị trường thí điểm đầu tiên với các cấu hình chương trình khác nhau như Đại học Công nghệ và Đại học Y Dược, đồng thời chứng minh khả năng mở rộng sang hỗ trợ tiền kiểm hồ sơ Một cửa theo **Nghị định 309 năm 2026**. Người dùng có thể bấm thẻ thao tác bỏ qua mô hình ngôn ngữ hoặc dùng ki-ốt giọng nói tùy chọn. Khi cán bộ phê duyệt, hệ thống gửi thông báo tối thiểu hóa dữ liệu cá nhân và cấp mã QR tra cứu công khai, sẵn sàng adapter tích hợp ký số **VNPT SmartCA**."
 
@@ -80,7 +80,7 @@ Slide 4 — Kiến trúc tin cậy: AI đọc, Luật quyết, Cán bộ duyệt
 
 Slide 5 — Định vị Thị trường & Đầu ra số (DEMO SANDBOX): Ưu tiên 1: Giáo dục Đại học (ĐH Công nghệ · ĐH Y Dược) · Mở rộng: Tiền kiểm Một cửa (NĐ 309/2026) | Thẻ thao tác <100ms · SmartVoice Kiosk (tùy chọn) | QR Tra cứu công khai (Adapter dự kiến VNPT SmartCA).
 
-Slide 6 — Sổ cái 2 Lớp & Kết quả Đo cục bộ Vòng 1: Two-Layer Salted SHA-256 bảo toàn nhật ký kiểm toán khi xóa payload PII (VALID | EXPIRED | TAMPERED) | Kiểm thử cục bộ trên dữ liệu tổng hợp (chưa phải API VNPT thật): PII Vault 60/60 · Executor 100/100 · Time-Machine 30/30 · 35/35 tests PASS.
+Slide 6 — Sổ cái 2 Lớp & Kết quả Đo cục bộ Vòng 1: Two-Layer Salted SHA-256 phát hiện sửa đổi nhật ký kiểm toán khi xóa payload PII (VALID | EXPIRED | TAMPERED) | Kiểm thử cục bộ trên dữ liệu tổng hợp (chưa phải API VNPT thật): PII Vault 60/60 · Executor 100/100 · Time-Machine 30/30 · 35/35 tests PASS.
 
 Slide 7 — Kế hoạch Vòng 2 & Thí điểm 12 Tuần: Vòng 2 (30/12 – 02/01): Gắn Live API VNPT SmartReader & VNPT GenAI + đo F1 Điều/Khoản & Recall ngoại lệ | Thí điểm 12 tuần: 1 Phòng CTSV ĐH (định hướng plug-in vnEdu) → Mở rộng VNPT-iGate | SovGate AI — AgentX Prime.
 ```
