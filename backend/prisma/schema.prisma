@@ -366,3 +366,78 @@ model TenantPolicyVersion {
   @@unique([tenantId, version])
   @@index([tenantId, status])
 }
+
+// =========================================================================
+// SOVGATE AI — PHASE 5: OPERATIONAL RESILIENCE & TWO-LAYER SOVEREIGN AUDIT
+// =========================================================================
+
+model CaseCheck {
+  id             String   @id @default(cuid())
+  tenantCode     String   @default("hutech")
+  requestId      String
+  checkIndex     Int
+  policyVersion  String
+  factSource     String   @default("ERP_ADAPTER") // ERP_ADAPTER | VNPT_OCR | INCIDENT_RECOVERY
+  evaluatedNodes Json     // Danh sách mốc RuleNode đã chạy (PASS / FAIL / WAITING_SOURCE)
+  resultDecision String
+  fetchedAt      DateTime @default(now())
+  @@unique([requestId, checkIndex])
+  @@index([tenantCode, requestId, checkIndex])
+}
+
+model Incident {
+  id                 String    @id @default(cuid())
+  tenantCode         String    @default("hutech")
+  sourceKey          String    // e.g. "ERP_TUITION_GATEWAY", "VNPT_EKYC_OCR"
+  errorSignature     String    // e.g. "TIMEOUT", "OFFLINE"
+  status             String    @default("OPEN") // OPEN | RESOLVED
+  affectedRequestIds Json      // Array of StudentRequest.id
+  summary            String?
+  resolvedBy         String?
+  resolvedAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  @@index([tenantCode, status, createdAt])
+}
+
+model SovereignAuditEntry {
+  id                String             @id @default(cuid())
+  tenantCode        String             @default("hutech")
+  sequence          Int
+  previousHash      String
+  actorId           String?
+  action            String             // DYNAMIC_PETITION_SUBMITTED | POLICY_PUBLISH | PII_PURGED_BY_RETENTION_JOB
+  policyVersion     String             @default("v1.0")
+  beforeState       Json?
+  afterState        Json?
+  piiPayloadHash    String             // Layer 1: SHA256(JCS(piiPayload) + "|" + randomSalt)
+  retentionPolicyId String             @default("ND13_7D")
+  targetAuditId     String?            // Dùng cho block PII_PURGED_BY_RETENTION_JOB tham chiếu bản ghi gốc
+  recordHash        String             @unique // Layer 2: SHA256(JCS(envelope))
+  occurredAt        DateTime           @default(now())
+  piiRetention      PiiRetentionStore?
+  @@unique([tenantCode, sequence])
+  @@index([tenantCode, sequence])
+}
+
+model PiiRetentionStore {
+  id              String              @id @default(cuid())
+  auditEntryId    String              @unique
+  auditEntry      SovereignAuditEntry @relation(fields: [auditEntryId], references: [id], onDelete: Cascade)
+  piiPayload      Json?               // Bị xóa về null khi hết hạn Nghị định 13
+  randomSalt      String?             // Bị xóa cùng piiPayload
+  retentionStatus String              @default("ACTIVE") // ACTIVE | PURGED_BY_POLICY
+  purgedAt        DateTime?
+  createdAt       DateTime            @default(now())
+}
+
+model AuditRootAnchor {
+  id             String   @id @default(cuid())
+  tenantCode     String   @default("hutech")
+  headSequence   Int
+  headRecordHash String
+  hmacSignature  String   // Ký bằng AUDIT_ANCHOR_SECRET tách khỏi dữ liệu chuỗi
+  anchoredBy     String?
+  anchoredAt     DateTime @default(now())
+  @@index([tenantCode, headSequence])
+}

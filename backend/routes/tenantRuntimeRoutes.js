@@ -6,15 +6,72 @@ import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import prisma from '../config/prisma.js';
 import { authenticateToken, requireTenantAccess } from '../middlewares/authMiddleware.js';
+import { rateLimit } from '../middlewares/rateLimit.js';
 import { TenantPolicyService } from '../services/TenantPolicyService.js';
 import { DynamicPolicyExecutor } from '../services/DynamicPolicyExecutor.js';
 import { cleanDynamicDraftInput, resolvePinnedProcedureSchema } from '../services/DynamicFormValidator.js';
 import { DynamicPromptCompiler } from '../services/DynamicPromptCompiler.js';
 import { UiWidgetBuilder } from '../services/UiWidgetBuilder.js';
+import { IncidentRecoveryService } from '../services/IncidentRecoveryService.js';
+import { SovereignAuditService } from '../services/SovereignAuditService.js';
 import AuditLogService from '../services/AuditLogService.js';
 import { publicErrorMessage } from '../services/ErrorShield.js';
 
 const router = express.Router();
+const runtimeWriteLimiter = rateLimit({ name: 'tenant-runtime-write', max: 20, windowMs: 60_000 });
+
+/**
+ * Chốt chặn bảo mật P0 cho Direct Action Handler:
+ * - Chặn tuyệt đối nếu có validationErrors ở nhánh tạo hồ sơ.
+ * - CONFIRM_SUBMIT chỉ được phép khi evalResult.decision === 'PRECHECK_PASSED'.
+ * - ESCALATE_WITH_REASON bị chặn tuyệt đối khi gặp rule cấm cứng (BLOCK_PRECHECK + nonBypassable: true) và bắt buộc có lý do.
+ */
+export function validateDirectActionGuard({ actionType, evalResult, validationErrors = [], escalationReason = '' }) {
+  if (actionType === 'CONFIRM_SUBMIT') {
+    if (validationErrors.length > 0) {
+      return {
+        allowed: false,
+        statusCode: 400,
+        message: validationErrors.map((e) => e.message).join(' '),
+      };
+    }
+    if (evalResult?.decision !== 'PRECHECK_PASSED') {
+      return {
+        allowed: false,
+        statusCode: 422,
+        message: evalResult?.message || 'Hồ sơ chưa đạt điều kiện PRECHECK_PASSED để xác nhận nộp trực tiếp.',
+      };
+    }
+    return { allowed: true };
+  }
+
+  if (actionType === 'ESCALATE_WITH_REASON') {
+    if (validationErrors.length > 0) {
+      return {
+        allowed: false,
+        statusCode: 400,
+        message: validationErrors.map((e) => e.message).join(' '),
+      };
+    }
+    if (evalResult?.decision === 'BLOCK_PRECHECK' && evalResult?.nonBypassable === true) {
+      return {
+        allowed: false,
+        statusCode: 422,
+        message: evalResult.message || 'Hồ sơ thuộc điều kiện cấm cứng (Non-Bypassable), không thể chuyển tiếp tự động.',
+      };
+    }
+    if (!String(escalationReason || '').trim()) {
+      return {
+        allowed: false,
+        statusCode: 400,
+        message: 'Vui lòng nhập lý do ngắn gọn để chuyển cán bộ xem xét.',
+      };
+    }
+    return { allowed: true };
+  }
+
+  return { allowed: true };
+}
 
 function getOcrSigningSecret() {
   const secret = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' ? null : 'eduref_local_demo_secret_change_me');
@@ -255,17 +312,28 @@ router.post('/:tenantCode/precheck', authenticateToken, requireTenantAccess, asy
 
     const { cleaned, validationErrors } = cleanDynamicDraftInput(formData, procedure);
     if (validationErrors.length > 0) {
+      const invalidEval = {
+        decision: 'ASK_CLARIFICATION',
+        policyVersion: activeVersion.version,
+        procedureCode: procedure.code,
+        message: validationErrors.map((e) => e.message).join(' '),
+        missingRequiredFields: validationErrors.map((e) => ({ key: e.key, label: e.label })),
+        trace: [],
+      };
+      const uiWidgets = UiWidgetBuilder.buildFromPrecheck({
+        evalResult: invalidEval,
+        procedure,
+        allProcedures: procedures,
+        contactUnit: tenant.contactUnit,
+      });
       return res.json({
         success: true,
         data: {
-          decision: 'ASK_CLARIFICATION',
-          policyVersion: activeVersion.version,
-          procedureCode: procedure.code,
-          message: validationErrors.map((e) => e.message).join(' '),
+          ...invalidEval,
+          tenantCode: tenant.code,
           validationErrors,
           cleanedFormData: cleaned,
-          trace: [],
-          missingRequiredFields: validationErrors.map((e) => ({ key: e.key, label: e.label })),
+          uiWidgets,
         },
       });
     }
@@ -315,7 +383,7 @@ router.post('/:tenantCode/precheck', authenticateToken, requireTenantAccess, asy
  * POST /api/tenants/:tenantCode/submit
  * Nộp hồ sơ động gắn chặt tenantCode + policyVersion (Version Pinning) + Audit SHA-256
  */
-router.post('/:tenantCode/submit', authenticateToken, requireTenantAccess, async (req, res) => {
+router.post('/:tenantCode/submit', authenticateToken, requireTenantAccess, runtimeWriteLimiter, async (req, res) => {
   try {
     const tenant = await TenantPolicyService.getTenantWithVersions(req.params.tenantCode);
     const activeVersion = tenant.policyVersions.find((v) => v.status === 'ACTIVE') || tenant.policyVersions[0];
@@ -452,6 +520,26 @@ router.post('/:tenantCode/submit', authenticateToken, requireTenantAccess, async
       return { ...record, sha256Proof: auditLog.sha256Hash };
     });
 
+    // Phase 5: Ghi Append-only CaseCheck #1 & Two-Layer Sovereign Audit Entry (non-blocking)
+    Promise.allSettled([
+      IncidentRecoveryService.recordCaseCheck({
+        tenantCode: tenant.code,
+        requestId: created.id,
+        policyVersion: activeVersion.version,
+        factSource: 'ERP_ADAPTER',
+        evaluatedNodes: evalResult.trace || [],
+        resultDecision: evalResult.decision,
+      }),
+      SovereignAuditService.appendEntry({
+        tenantCode: tenant.code,
+        actorId: req.user?.id || null,
+        action: 'DYNAMIC_PETITION_SUBMITTED',
+        policyVersion: activeVersion.version,
+        afterState: { requestCode, decision: evalResult.decision },
+        piiPayload: cleaned,
+      }),
+    ]).catch(() => {});
+
     res.status(201).json({
       success: true,
       data: {
@@ -519,7 +607,7 @@ router.get('/:tenantCode/petitions', authenticateToken, requireTenantAccess, asy
  * Phase 4 — Direct Action Handler (<100ms, BỎ QUA HOÀN TOÀN LLM)
  * Xử lý trực tiếp: UPDATE_FIELDS | CONFIRM_SUBMIT | ESCALATE_WITH_REASON | SWITCH_PROCEDURE
  */
-router.post('/:tenantCode/cases/direct-action', authenticateToken, requireTenantAccess, async (req, res) => {
+router.post('/:tenantCode/cases/direct-action', authenticateToken, requireTenantAccess, runtimeWriteLimiter, async (req, res) => {
   const startMs = Date.now();
   try {
     const tenant = await TenantPolicyService.getTenantWithVersions(req.params.tenantCode);
@@ -546,6 +634,40 @@ router.post('/:tenantCode/cases/direct-action', authenticateToken, requireTenant
     }
 
     const { cleaned, validationErrors } = cleanDynamicDraftInput(formData, procedure);
+
+    // P0: Chặn validationErrors ngay trước khi chạy evaluate cho nhánh UPDATE_FIELDS / SWITCH_PROCEDURE
+    if (validationErrors.length > 0 && (actionType === 'UPDATE_FIELDS' || actionType === 'SWITCH_PROCEDURE')) {
+      const invalidEval = {
+        decision: 'ASK_CLARIFICATION',
+        policyVersion: activeVersion.version,
+        procedureCode: procedure.code,
+        message: validationErrors.map((e) => e.message).join(' '),
+        missingRequiredFields: validationErrors.map((e) => ({ key: e.key, label: e.label })),
+        trace: [],
+      };
+      const uiWidgets = UiWidgetBuilder.buildFromPrecheck({
+        evalResult: invalidEval,
+        procedure,
+        allProcedures: procedures,
+        contactUnit: tenant.contactUnit,
+      });
+      return res.json({
+        success: true,
+        data: {
+          actionType,
+          bypassedLlm: true,
+          durationMs: Date.now() - startMs,
+          tenantCode: tenant.code,
+          procedureCode: procedure.code,
+          procedureName: procedure.name,
+          cleanedFormData: cleaned,
+          validationErrors,
+          precheck: invalidEval,
+          uiWidgets,
+        },
+      });
+    }
+
     const verifiedOcr = verifyServerOcrTokens(ocrVerificationTokens, {
       tenantCode: tenant.code,
       userId: req.user?.id,
@@ -579,26 +701,27 @@ router.post('/:tenantCode/cases/direct-action', authenticateToken, requireTenant
           procedureCode: procedure.code,
           procedureName: procedure.name,
           cleanedFormData: cleaned,
-          validationErrors,
+          validationErrors: [],
           precheck: evalResult,
           uiWidgets,
         },
       });
     }
 
-    // Nhánh CONFIRM_SUBMIT hoặc ESCALATE_WITH_REASON: tạo hồ sơ thật trong DB (chống bypass BLOCK_PRECHECK)
+    // Nhánh CONFIRM_SUBMIT hoặc ESCALATE_WITH_REASON: đi qua chốt chặn bảo mật P0 validateDirectActionGuard
     if (actionType === 'CONFIRM_SUBMIT' || actionType === 'ESCALATE_WITH_REASON') {
-      if (evalResult.decision === 'BLOCK_PRECHECK' && evalResult.nonBypassable && actionType === 'CONFIRM_SUBMIT') {
-        return res.status(422).json({
+      const guard = validateDirectActionGuard({
+        actionType,
+        evalResult,
+        validationErrors,
+        escalationReason,
+      });
+      if (!guard.allowed) {
+        return res.status(guard.statusCode).json({
           success: false,
-          message: evalResult.message,
+          message: guard.message,
+          validationErrors,
           precheck: evalResult,
-        });
-      }
-      if (actionType === 'ESCALATE_WITH_REASON' && !String(escalationReason || '').trim()) {
-        return res.status(400).json({
-          success: false,
-          message: 'Vui lòng nhập lý do ngắn gọn để chuyển cán bộ xem xét.',
         });
       }
 
@@ -653,6 +776,7 @@ router.post('/:tenantCode/cases/direct-action', authenticateToken, requireTenant
               sourceClause: evalResult.sourceClause || 'Direct Action Handler',
               precheckDecision: evalResult.decision,
               reason: finalReason,
+              trace: evalResult.trace,
               bypassedLlm: true,
             },
           },
