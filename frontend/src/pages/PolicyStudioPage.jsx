@@ -21,6 +21,8 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import api from '../services/api';
+import IncidentRecoveryPanel, { CaseCheckTimeline } from '../components/studio/IncidentRecoveryPanel';
+import SovereignAuditPanel from '../components/studio/SovereignAuditPanel';
 
 const DECISION_STYLES = {
   PRECHECK_PASSED: {
@@ -1382,6 +1384,13 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
       {/* TAB 3: HÀNG CHỜ HỒ SƠ, INCIDENT RECOVERY & CASECHECK TIMELINE         */}
       {/* ===================================================================== */}
       {studioTab === 'QUEUE' && (
+        <div className="space-y-4">
+          <IncidentRecoveryPanel
+            tenantCode={selectedTenantCode}
+            isStaff={isStaff}
+            onRecovered={() => loadQueuePetitions(selectedTenantCode)}
+          />
+
         <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -1565,10 +1574,17 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
                       </div>
                     </div>
                   )}
+
+                  {/* Phase 5: Append-only CaseCheck Timeline */}
+                  <CaseCheckTimeline
+                    tenantCode={selectedTenantCode}
+                    requestId={selectedQueuePetition.id}
+                  />
                 </div>
               </div>
             </div>
           )}
+        </div>
         </div>
       )}
 
@@ -1576,6 +1592,8 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
       {/* TAB 4: PHIÊN BẢN QUY CHẾ, ROLLBACK 1-CLICK & AUDIT SHA-256            */}
       {/* ===================================================================== */}
       {studioTab === 'VERSIONS' && (
+        <div className="space-y-4">
+        <SovereignAuditPanel tenantCode={selectedTenantCode} isStaff={isStaff} />
         <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -1637,6 +1655,7 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
               </div>
             ))}
           </div>
+        </div>
         </div>
       )}
 

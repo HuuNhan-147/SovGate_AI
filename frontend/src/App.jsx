@@ -250,6 +250,16 @@ export default function App() {
         onOpenOnboarding={() => setOnboardingOpen(true)}
       />
 
+      {/* Phase 5: Dải Mode Band toàn cục phân tách rõ môi trường thử nghiệm và vận hành thật */}
+      <div className="bg-amber-50 border-b border-amber-200 px-4 py-1 text-[11px] text-amber-950 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <span className="font-bold tracking-wide">
+          CHẾ ĐỘ DEMO SANDBOX · DỮ LIỆU GIẢ LẬP
+        </span>
+        <span className="text-amber-800">
+          Nguyên tắc D2: AI chỉ tiền kiểm, quyết định phê duyệt/từ chối chính thức thuộc về Cán bộ · Sẵn sàng chuyển LIVE khi gắn API Key VNPT AI
+        </span>
+      </div>
+
       {/* 2. Phần thân: Toàn bộ 100% chiều rộng màn hình cho nội dung chính */}
       <div className="flex-1 flex overflow-hidden">
         
