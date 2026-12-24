@@ -8,12 +8,17 @@ import { PolicyLinterService } from '../services/PolicyLinterService.js';
 import { PdfToPolicyService } from '../services/PdfToPolicyService.js';
 import { TenantPolicyService } from '../services/TenantPolicyService.js';
 import { NotificationService } from '../services/NotificationService.js';
+import {
+  PolicyImpactSimulatorService,
+  applySafeTransitionMitigation,
+} from '../services/PolicyImpactSimulatorService.js';
 import { rateLimit } from '../middlewares/rateLimit.js';
 import { publicErrorMessage } from '../services/ErrorShield.js';
 
 const router = express.Router();
 const testEmailLimiter = rateLimit({ name: 'policy-studio-test-email', max: 5, windowMs: 60_000 });
 const pdfCopilotLimiter = rateLimit({ name: 'policy-studio-pdf-copilot', max: 10, windowMs: 60_000 });
+const impactSimLimiter = rateLimit({ name: 'policy-studio-impact-sim', max: 20, windowMs: 60_000 });
 
 // 1. Lấy danh sách Whitelist FACT_CATALOG, Toán tử & 5 trạng thái tiền kiểm
 router.get('/fact-catalog', authenticateToken, (_req, res) => {
@@ -253,6 +258,71 @@ router.post('/tenants/:tenantCode/test-email', authenticateToken, requireStaffOr
     res.status(status).json({
       success: false,
       message: isClientError ? err.message : publicErrorMessage(err, 'POST /policy-studio/test-email'),
+    });
+  }
+});
+
+// 12. Phase 7 — Policy Time-Machine: Mô phỏng Tác động Quy chế Dự thảo trên dữ liệu lịch sử (Read-Only, Zero-PII)
+router.post('/tenants/:tenantCode/simulate-impact', authenticateToken, requireStaffOrDean, requireTenantAccess, impactSimLimiter, async (req, res) => {
+  try {
+    const { bundle, procedureCode = null } = req.body || {};
+    if (bundle) {
+      const limitErr = validateBundlePayloadLimits(bundle);
+      if (limitErr) return res.status(400).json({ success: false, message: limitErr });
+    }
+    const report = await PolicyImpactSimulatorService.simulateTenantDraft({
+      tenantCode: req.tenantCode,
+      draftBundle: bundle,
+      procedureCode,
+    });
+    res.json({ success: true, data: report });
+  } catch (err) {
+    const status = err.statusCode || 400;
+    res.status(status).json({
+      success: false,
+      message: status === 404 || status === 400 ? err.message : publicErrorMessage(err, 'POST /policy-studio/simulate-impact'),
+    });
+  }
+});
+
+// 13. Phase 7 — Áp dụng Chuyển tiếp An toàn (1-Click Mitigation) vào bản dự thảo & chạy lại mô phỏng tức thì
+router.post('/tenants/:tenantCode/apply-mitigation', authenticateToken, requireStaffOrDean, requireTenantAccess, impactSimLimiter, async (req, res) => {
+  try {
+    const { bundle, procedureCode = null, ruleId } = req.body || {};
+    const limitErr = validateBundlePayloadLimits(bundle);
+    if (limitErr) return res.status(400).json({ success: false, message: limitErr });
+    if (!ruleId) {
+      return res.status(400).json({ success: false, message: 'Thiếu ruleId để áp dụng chuyển tiếp an toàn.' });
+    }
+
+    const { updatedBundle, modifiedRuleId, modifiedRuleLabel } = applySafeTransitionMitigation({
+      draftBundle: bundle,
+      procedureCode,
+      ruleId,
+    });
+
+    const newReport = await PolicyImpactSimulatorService.simulateTenantDraft({
+      tenantCode: req.tenantCode,
+      draftBundle: updatedBundle,
+      procedureCode,
+    });
+
+    res.json({
+      success: true,
+      data: {
+        updatedBundle,
+        modifiedRuleId,
+        modifiedRuleLabel,
+        report: newReport,
+      },
+    });
+  } catch (err) {
+    const status = err.statusCode || 400;
+    res.status(status).json({
+      success: false,
+      message: [400, 404, 422].includes(status)
+        ? err.message
+        : publicErrorMessage(err, 'POST /policy-studio/apply-mitigation'),
     });
   }
 });

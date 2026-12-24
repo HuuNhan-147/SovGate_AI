@@ -24,6 +24,7 @@ import api from '../services/api';
 import IncidentRecoveryPanel, { CaseCheckTimeline } from '../components/studio/IncidentRecoveryPanel';
 import SovereignAuditPanel from '../components/studio/SovereignAuditPanel';
 import CredentialRegistryPanel from '../components/studio/CredentialRegistryPanel';
+import PolicyImpactModal from '../components/studio/PolicyImpactModal';
 
 const DECISION_STYLES = {
   PRECHECK_PASSED: {
@@ -167,6 +168,55 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
   const [pdfFileInfo, setPdfFileInfo] = useState(null); // { name, base64 }
   const [pdfResult, setPdfResult] = useState(null);
   const [pdfLoading, setPdfLoading] = useState(false);
+
+  // Phase 7: Policy Time-Machine & Impact Simulator Modal state
+  const [impactModalOpen, setImpactModalOpen] = useState(false);
+  const [impactLoading, setImpactLoading] = useState(false);
+  const [impactReport, setImpactReport] = useState(null);
+  const [impactError, setImpactError] = useState('');
+  const [applyingRuleId, setApplyingRuleId] = useState('');
+
+  const handleSimulateImpact = async () => {
+    if (!bundle) return;
+    setImpactModalOpen(true);
+    setImpactLoading(true);
+    setImpactError('');
+    try {
+      const res = await api.post(`/policy-studio/tenants/${selectedTenantCode}/simulate-impact`, {
+        bundle,
+        procedureCode: currentProcedure?.code || null,
+      });
+      if (res.data?.success) {
+        setImpactReport(res.data.data);
+      }
+    } catch (err) {
+      setImpactError(err.response?.data?.message || 'Không thể chạy mô phỏng tác động quy chế.');
+    } finally {
+      setImpactLoading(false);
+    }
+  };
+
+  const handleApplySafeMitigation = async (ruleId) => {
+    if (!bundle || !ruleId) return;
+    setApplyingRuleId(ruleId);
+    setImpactError('');
+    try {
+      const res = await api.post(`/policy-studio/tenants/${selectedTenantCode}/apply-mitigation`, {
+        bundle,
+        procedureCode: currentProcedure?.code || null,
+        ruleId,
+      });
+      if (res.data?.success) {
+        setBundle(res.data.data.updatedBundle);
+        setImpactReport(res.data.data.report);
+        setLintReport(null);
+      }
+    } catch (err) {
+      setImpactError(err.response?.data?.message || 'Không thể áp dụng phương án chuyển tiếp an toàn.');
+    } finally {
+      setApplyingRuleId('');
+    }
+  };
 
   // Giữ chuỗi thô đang gõ cho ô Giá trị ngưỡng (fix bug mất dấu phẩy ',' và dấu chấm '.')
   const [rawValueDrafts, setRawValueDrafts] = useState({});
@@ -1282,18 +1332,28 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
               </div>
             </div>
 
-            {/* Policy Linter & 3 Ca Đối Kháng */}
+            {/* Policy Linter & 3 Ca Đối Kháng + Phase 7 Impact Simulator */}
             <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="text-xs font-bold text-slate-900">Policy Linter (3 Ca Đối Kháng)</div>
-                <button
-                  onClick={handleRunLinter}
-                  disabled={busyAction === 'lint'}
-                  className="px-2.5 py-1 rounded-lg bg-[#0B3B82] hover:bg-blue-900 text-white text-[11px] font-bold cursor-pointer flex items-center gap-1"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>{busyAction === 'lint' ? 'Đang quét...' : 'Kiểm tra An toàn'}</span>
-                </button>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-bold text-slate-900">Policy Linter &amp; Mô phỏng Tác động</div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleSimulateImpact}
+                    disabled={!isStaff || impactLoading}
+                    className="px-2.5 py-1 rounded-lg border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-900 text-[11px] font-bold cursor-pointer disabled:opacity-40"
+                  >
+                    Mô phỏng Tác động
+                  </button>
+                  <button
+                    onClick={handleRunLinter}
+                    disabled={busyAction === 'lint'}
+                    className="px-2.5 py-1 rounded-lg bg-[#0B3B82] hover:bg-blue-900 text-white text-[11px] font-bold cursor-pointer flex items-center gap-1"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>{busyAction === 'lint' ? 'Đang quét...' : 'Kiểm tra An toàn'}</span>
+                  </button>
+                </div>
               </div>
 
               {lintReport ? (
@@ -1790,6 +1850,17 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
           </div>
         </div>
       )}
+      {/* Phase 7: Policy Time-Machine & Impact Simulator Modal */}
+      <PolicyImpactModal
+        isOpen={impactModalOpen}
+        loading={impactLoading}
+        applyingRuleId={applyingRuleId}
+        report={impactReport}
+        error={impactError}
+        onClose={() => setImpactModalOpen(false)}
+        onApplyMitigation={handleApplySafeMitigation}
+        onProceedPublish={handlePublish}
+      />
     </div>
   );
 }

@@ -45,13 +45,13 @@
 
 ## 4. Kịch bản Demo 90 Giây Sân Khấu (Core Showcase)
 
-1. **Giây 0–25 (PDF-to-Policy Copilot & Policy Linter):** Chọn Tenant `ump_hcm` (ĐH Y Dược — 6 năm), upload file PDF Quy chế $\rightarrow$ **VNPT SmartReader + VNPT GenAI** tự sinh `RuleNodes` kèm trích dẫn Điều/Khoản $\rightarrow$ chạy **Policy Linter** bật huy hiệu **`✅ Sovereign Compliance Passed`** $\rightarrow$ bấm **Publish `v1.1`**.
-2. **Giây 25–60 (Multi-Modal Chat, OCR & Đổi Quy chế Tức thì):** Ở Cổng Sinh viên (Form tự render động), tương tác qua **Inline Action Card / VNPT SmartVoice / VNPT OCR** (ẩn danh PII qua Token Vault). Thử ca vi phạm mốc cấm cứng (`BLOCK_PRECHECK`) bị chặn ngay; sau đó chuyển sang hồ sơ hợp lệ, cán bộ xem `CaseCheck Timeline` ở Tab 3 và bấm **`APPROVE`** (kích hoạt Email SMTP + sinh Giấy xác nhận QR).
-3. **Giây 60–90 (Quét QR & Two-Layer Audit SHA-256):** Mở **Giấy xác nhận số** và quét mã QR `/verify/:recordHash` hiện **`✅ VALID`** (không lộ CCCD/SĐT, hỗ trợ đối chiếu `subjectMatchHash`); chuyển sang Tab 4 bấm **Kiểm chứng Two-Layer SHA-256** chứng minh đủ 3 trạng thái `VALID` / `EXPIRED (PII Purged)` / `TAMPERED`.
+1. **Giây 0–30 (PDF-to-Policy Copilot → Policy Time-Machine → Policy Linter):** Chọn Tenant `ump_hcm` (ĐH Y Dược — 6 năm), nạp PDF Quy chế mới $\rightarrow$ **VNPT SmartReader + VNPT GenAI** tự sinh `RuleNodes` kèm trích dẫn Điều/Khoản $\rightarrow$ bấm **"Mô phỏng Tác động" (`Policy Time-Machine`)** thấy ngay cảnh báo `Đạt → Chặn` + bản tham mưu Zero-PII $\rightarrow$ bấm **"Áp dụng Chuyển tiếp An toàn (1-Click)"** giảm chặn oan về `0` $\rightarrow$ chạy **Policy Linter** bật huy hiệu **`Sovereign Compliance Passed`** $\rightarrow$ bấm **Publish `v1.1`**.
+2. **Giây 30–65 (Multi-Modal Dynamic Form, Direct Action `<100ms` & Phê duyệt):** Ở Cổng Người dùng (Form tự render động), tương tác qua **Inline Action Card `<100ms` / VNPT SmartVoice Kiosk** (ẩn danh PII qua Token Vault). Thử ca vi phạm mốc cấm cứng (`BLOCK_PRECHECK`) bị chặn ngay; với hồ sơ hợp lệ, cán bộ xem `CaseCheck Timeline` / `Incident Recovery` ở Tab 3 và bấm **`APPROVE`** (kích hoạt Email SMTP + sinh Giấy xác nhận QR).
+3. **Giây 65–90 (Quét QR & Two-Layer Audit SHA-256):** Mở **Giấy xác nhận số** và trang công khai `/verify/:recordHash` hiện **`VALID`** (không lộ CCCD/SĐT, đối chiếu `subjectMatchHash`); chuyển sang Tab 4 bấm **Kiểm chứng Two-Layer SHA-256** chứng minh đủ 3 trạng thái `VALID` / `EXPIRED (PII Purged)` / `TAMPERED`.
 
 ---
 
-## 5. Bộ Tài liệu Kiến trúc & Hồ sơ Dự thi (Đồng bộ 6 Phase)
+## 5. Bộ Tài liệu Kiến trúc & Hồ sơ Dự thi (Đồng bộ 7 Phase · 35/35 Tests PASS)
 
 - [PROPOSAL_SOVGATE_AI.md](./PROPOSAL_SOVGATE_AI.md) — **Báo cáo Đề xuất Giải pháp (Proposal Vòng 1 — *Heat It Up*)** hoàn chỉnh của đội **AgentX Prime** cho dự án **SovGate AI** (*Sovereign Policy & Digital Credential Engine*).
 - [phase1-update.md](./phase1-update.md) — Kiến trúc 4 tầng, **PDF-to-Policy Copilot** (`⚠️ External Reference Detected`), **Policy Linter (3 ca đối kháng)**, `Reversible PII Token Vault`, `AND/OR` Rule Engine & UI **4 Tab Policy Studio**.
@@ -60,3 +60,4 @@
 - [phase4-update.md](./phase4-update.md) — **Multi-Modal Interactive Chat**: 3 chế độ song song (Natural Chat + `Reversible PII Vault` · Inline Automation TextField & 1-Click Action Card `<100ms` · `VNPT SmartVoice` STT/TTS Kiosk kèm Fallback an toàn).
 - [phase5-update.md](./phase5-update.md) — 5 Năng lực Vận hành & Chủ quyền Dữ liệu: `Incident Recovery` (`Version Pinning`), `Append-only CaseCheck`, **Two-Layer Audit `sha256-jcs-salted-v1` + Periodic Root Hash Anchoring** (`VALID` / `EXPIRED` / `TAMPERED`), `DEMO/LIVE Mode Band` & Built-in Vietnam Rules.
 - [phase6-update.md](./phase6-update.md) — **Sovereign Digital Credential & QR Audit Verification (`VNPT SmartCA Ready`):** Tự sinh Giấy xác nhận số theo `procedure.printTemplate`, xác thực QR 4 trạng thái (`VALID / REVOKED / TAMPERED / NOT_FOUND`) với `displayNameMasked` + `subjectMatchHash` và cơ chế `REVOKE` tức thì.
+- [phase7-update.md](./phase7-update.md) — **Policy Time-Machine & Impact Simulator (Killer Feature):** Chạy mô phỏng đối chiếu (Counterfactual Shadow Replay `< 1 giây`, Read-Only, Zero-PII) giữa quy chế `ACTIVE` và bản `DRAFT` mới từ PDF, trả về Ma trận Đảo chiều Phán quyết, Bản Tham mưu Chính sách VNPT GenAI và nút **Áp dụng Chuyển tiếp An toàn (1-Click)** có khóa cứng mốc luật bắt buộc.
