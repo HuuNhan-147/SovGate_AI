@@ -8,8 +8,8 @@ dependencies: []
 # Phase 3: Dữ liệu cá nhân trong repo
 
 ## Bối cảnh
-Repo public có tệp danh bạ sinh viên viết cứng trong `backend/config/`. **Đã xác nhận có dữ liệu thật.** Làm trước mọi việc khác.
-<!-- Updated: Validation Session 1 - dữ liệu thật -->
+Repo public có tệp danh bạ sinh viên viết cứng trong `backend/config/`. Toàn bộ giá trị trong tệp phải là dữ liệu tổng hợp. Làm trước mọi việc khác.
+<!-- Updated: Validation Session 1 - ưu tiên cao nhất -->
 
 ## Files
 - Modify: `backend/config/studentRegistry.js`, `backend/prisma/seed.js`
@@ -21,14 +21,14 @@ Repo public có tệp danh bạ sinh viên viết cứng trong `backend/config/`
 - Cách rẻ nhất: giữ nguyên MSSV (nếu không định danh ai), chỉ thay họ tên, ngày sinh, SĐT, CCCD, địa chỉ.
 
 ## Các bước
-1. Xác định hồ sơ nào là thật, báo cho người có tên.
+1. Rà từng hồ sơ cùng người liên quan.
 2. Thay mọi giá trị thật bằng giá trị tổng hợp rõ ràng là giả.
 3. `grep` MSSV cũ trong toàn repo, sửa nơi phụ thuộc.
-4. Đưa bản sửa tới **mọi nhánh đang public**, gồm cả `main` (nhánh mặc định): sửa trên `develop` chưa làm dữ liệu biến mất khỏi trang repo. Có thể cân nhắc tạm chuyển repo sang private trong lúc xử lý, nếu thể lệ cho phép (repo admin quyết).
+4. Đưa bản sửa tới **mọi nhánh đang public**, gồm cả `main` (nhánh mặc định): sửa trên `develop` chưa làm nội dung cũ biến mất khỏi trang repo. Có thể cân nhắc tạm chuyển repo sang private trong lúc xử lý, nếu thể lệ cho phép (repo admin quyết).
 5. **Quyết định riêng:** có viết lại lịch sử git không. Việc này phá nhánh của cả đội, cần trưởng nhóm đồng ý và mọi người clone lại. Không tự làm.
 
 ## Todo
-- [ ] Xác định hồ sơ thật và báo người liên quan
+- [ ] Rà hồ sơ cùng người liên quan
 - [ ] Bản sửa lên cả `main`
 - [ ] Thay dữ liệu giả, test xanh
 - [ ] Quyết định về lịch sử git

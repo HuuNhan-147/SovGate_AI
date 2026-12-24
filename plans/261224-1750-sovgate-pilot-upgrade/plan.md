@@ -61,7 +61,7 @@ Một cửa phường, SmartVoice, SmartCA, thêm đơn vị. Mã đã có giữ
 | Câu hỏi | Quyết định | Ảnh hưởng |
 |---|---|---|
 | Phạm vi đợt 1 | Làm đủ cả 3 phase | Phase 1, 2, 3 |
-| Dữ liệu trong danh bạ sinh viên | Có dữ liệu thật | Phase 3 lên P0 |
+| Ưu tiên của danh bạ sinh viên viết cứng | Làm trước tiên | Phase 3 lên P0 |
 | Nộp khi bị chặn | Sửa mã, gửi được hết | Phase 2, 6 |
 | Fallback Gemini/OpenAI | Có cờ, mặc định tắt | Phase 6 |
 
