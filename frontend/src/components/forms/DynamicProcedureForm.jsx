@@ -232,7 +232,15 @@ export default function DynamicProcedureForm({ onSubmitted, onViewPetitions }) {
   };
 
   const decisionMeta = precheckResult ? DECISION_LABELS[precheckResult.decision] || DECISION_LABELS.ESCALATE_TO_STAFF : null;
-  const canSubmit = precheckResult && ['PRECHECK_PASSED', 'ESCALATE_TO_STAFF', 'WAITING_SOURCE'].includes(precheckResult.decision);
+  const hasDirectConfirmAction = Boolean(
+    precheckResult?.uiWidgets?.some(
+      (w) => w.type === 'ACTION_BUTTONS' && Array.isArray(w.actions) && w.actions.some((a) => a.id === 'CONFIRM_SUBMIT')
+    )
+  );
+  const canSubmit =
+    precheckResult &&
+    !hasDirectConfirmAction &&
+    ['PRECHECK_PASSED', 'ESCALATE_TO_STAFF', 'WAITING_SOURCE'].includes(precheckResult.decision);
 
   return (
     <div className="max-w-5xl mx-auto w-full p-4 sm:p-6 space-y-5 overflow-y-auto">
@@ -493,6 +501,11 @@ export default function DynamicProcedureForm({ onSubmitted, onViewPetitions }) {
               onDirectActionResult={(data, updatedInlineFields) => {
                 if (updatedInlineFields && Object.keys(updatedInlineFields).length > 0) {
                   setFormValues((prev) => ({ ...prev, ...updatedInlineFields }));
+                }
+                if (Array.isArray(data.validationErrors) && data.validationErrors.length > 0) {
+                  setFieldErrors(mapErrorsFromPrecheck(data));
+                } else {
+                  setFieldErrors({});
                 }
                 if (data.petition) {
                   setSubmitReceipt(data.petition);

@@ -2,7 +2,7 @@
 // Phase 4 — Render động uiWidgets[] (QUICK_SELECT, INLINE_FIELDS, ACTION_BUTTONS)
 // Thiết kế tối giản, nhìn là hiểu, KHÔNG dùng icon/emoji. Gọi thẳng Direct Action Handler (<100ms, bỏ qua LLM).
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import api from '../../services/api';
 
 export default function MessageWidgetRenderer({
@@ -20,6 +20,14 @@ export default function MessageWidgetRenderer({
   const [escalateReason, setEscalateReason] = useState('');
   const [busyAction, setBusyAction] = useState('');
   const [statusNote, setStatusNote] = useState(null);
+
+  // Reset giá trị inline cũ khi đổi thủ tục hoặc đơn vị để không ghi đè sang thủ tục mới
+  useEffect(() => {
+    setInlineValues({});
+    setShowEscalateBox(false);
+    setEscalateReason('');
+    setStatusNote(null);
+  }, [tenantCode, procedureCode]);
 
   if (!Array.isArray(uiWidgets) || uiWidgets.length === 0) return null;
 
@@ -71,7 +79,9 @@ export default function MessageWidgetRenderer({
         });
         setShowEscalateBox(false);
         setEscalateReason('');
-        if (onDirectActionResult) onDirectActionResult(data, inlineValues);
+        const committedInline = { ...inlineValues };
+        setInlineValues({});
+        if (onDirectActionResult) onDirectActionResult(data, committedInline);
       }
     } catch (err) {
       setStatusNote({

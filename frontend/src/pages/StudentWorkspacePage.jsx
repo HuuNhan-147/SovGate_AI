@@ -83,6 +83,7 @@ export default function StudentWorkspacePage({
   // Chế độ làm việc bên Cổng Sinh viên: 'CHAT' (Trợ lý trò chuyện) | 'DYNAMIC_FORM' (Nộp hồ sơ Quy chế động Đa đơn vị)
   const [workspaceMode, setWorkspaceMode] = useState('CHAT');
   const [kioskVoiceMode, setKioskVoiceMode] = useState(false);
+  const [lastVoiceTranscript, setLastVoiceTranscript] = useState('');
 
   // Tab điều hướng phụ trên Mobile (khi màn hình < 1280px): 'CHAT' | 'PROCEDURES' | 'DECISION'
   const [mobileTab, setMobileTab] = useState('CHAT');
@@ -1110,8 +1111,21 @@ export default function StudentWorkspacePage({
             lastReplyText={[...messages].reverse().find((m) => m.sender === 'agent' && m.text)?.text || ''}
             kioskMode={kioskVoiceMode}
             onToggleKioskMode={setKioskVoiceMode}
-            onTranscriptReady={(spokenText) => handleSendMessage(spokenText)}
+            onTranscriptReady={(spokenText) => {
+              setLastVoiceTranscript(spokenText);
+              handleSendMessage(spokenText);
+            }}
           />
+          {lastVoiceTranscript && (
+            <div className="p-3 rounded-xl border border-blue-200 bg-blue-50/70 text-xs text-slate-800 space-y-1">
+              <div className="font-semibold text-blue-900">Nội dung vừa nói: "{lastVoiceTranscript}"</div>
+              {[...messages].reverse().find((m) => m.sender === 'agent' && m.text)?.text && (
+                <div className="text-slate-700">
+                  Phản hồi mới nhất: {[...messages].reverse().find((m) => m.sender === 'agent' && m.text).text}
+                </div>
+              )}
+            </div>
+          )}
           
           {/* PHÂN VÙNG 1: Thẻ Định Danh Sinh Viên Được Xác Thực */}
           <div className="p-3.5 rounded-xl border border-blue-200/80 bg-gradient-to-r from-blue-50/80 via-white to-slate-50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
