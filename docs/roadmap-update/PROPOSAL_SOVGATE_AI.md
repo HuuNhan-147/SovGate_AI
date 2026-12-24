@@ -5,8 +5,8 @@
 > **Cuộc thi:** VNPT AI Hackathon — *Sovereign Intelligence, NOW!* (**Track 1: The Dreamer**)  
 > **Lĩnh vực ứng dụng trọng điểm:** Giáo dục (`vnEdu`) & Hỗ trợ Tiền kiểm Một cửa Hành chính công (`VNPT-iGate`)  
 > **Đội thi:** **AgentX Prime** (ĐH Công nghệ TP.HCM — HUTECH · 3 thành viên — chi tiết tại Mục 7.2)  
-> **Trạng thái sản phẩm:** **MVP 6/6 Phase đã triển khai chạy thật** (Supabase PostgreSQL · 33/33 Unit & Security Tests PASS · Frontend Production Build 0 errors)  
-> **Phiên bản tài liệu:** 2.0 (Hồ sơ Vòng 1 — *Heat It Up*, Tháng 12/2026)  
+> **Trạng thái sản phẩm:** **MVP 7/7 Phase đã triển khai chạy thật** (Supabase PostgreSQL · 35/35 Unit & Security Tests PASS · Frontend Production Build 0 errors)  
+> **Phiên bản tài liệu:** 2.1 (Hồ sơ Vòng 1 — *Heat It Up*, Tháng 12/2026)  
 
 ---
 
@@ -121,8 +121,11 @@ flowchart TB
    - Tự động gửi email khi cán bộ bấm **`APPROVE`** (kèm mã hồ sơ, lịch hẹn, link xác thực QR) hoặc **`REJECT` chính thức** (kèm lý do & trích dẫn `sourceClause`), không phát sinh email cho trạng thái tiền kiểm `BLOCK_PRECHECK`.
    - Chạy bất đồng bộ không làm treo luồng duyệt, chống gửi trùng (`Idempotency`), tuyệt đối không chứa CCCD/địa chỉ/số nợ; dùng SMTP App Password ở bản Demo và đổi cấu hình sang **VNPT Mail / SMTP nội bộ** ở Production không cần sửa code.
 6. **Sovereign Digital Credential & QR Audit Verification (`Phase 6 — VNPT SmartCA Ready`):**
-   - Sau nút `APPROVE`, tự động sinh **Giấy xác nhận số** theo `procedure.printTemplate` động của từng Tenant, nhúng mã QR công khai trỏ tới `GET /verify/:recordHash` (4 trạng thái chuẩn: `VALID` / `REVOKED` / `TAMPERED` / `NOT_FOUND`).
+   - Sau nút `APPROVE`, tự động sinh **Giấy xác nhận số** theo mẫu chuẩn đơn vị, nhúng mã QR công khai trỏ tới `GET /verify/:recordHash` (4 trạng thái chuẩn: `VALID` / `REVOKED` / `TAMPERED` / `NOT_FOUND`).
    - Bảng `DigitalCredential` chỉ lưu `displayNameMasked` + `subjectMatchHash` (không lưu PII thô) nên ngay cả sau khi xóa PII theo Nghị định 13 (`EXPIRED`), bên thứ ba (Ngân hàng, Bệnh viện thực tập, Đại sứ quán) quét QR vẫn xác thực hợp lệ và đối chiếu khớp tên mà không lộ dữ liệu cá nhân; sẵn sàng cắm **VNPT SmartCA** ký số từ xa ở Production.
+7. **Policy Time-Machine & Impact Simulator — Mô phỏng Tác động Quy chế trước khi Ban hành (`Phase 7 — Killer Feature`):**
+   - Giải quyết nỗi sợ lớn nhất của Hiệu trưởng / Lãnh đạo đơn vị trước khi ký ban hành file PDF quy chế mới: chạy **Counterfactual Shadow Replay (Read-Only `< 1 giây`)** so sánh song song Quy chế `ACTIVE` cũ và bản `DRAFT` mới trên tập hồ sơ lịch sử đã ẩn danh 100% PII.
+   - Trả về **Ma trận Đảo chiều Phán quyết** (`PASS → BLOCK`, biến động `%` tải việc Cán bộ, chỉ đích danh `sourceClause` gây nghẽn), **Bản Tham mưu Chính sách Zero-PII từ VNPT GenAI**, và nút **Áp dụng Chuyển tiếp An toàn (1-Click)** (tự động khóa cứng không bao giờ cho phép hạ cấp các mốc an toàn bắt buộc như trạng thái học vụ hoặc xác thực CCCD).
 
 ---
 
@@ -198,9 +201,9 @@ Thay vì tự đi bán lẻ phần mềm đứng cô lập cho từng đơn vị
 
 ## 7. Kế hoạch Thực thi & Năng lực Đội thi `AgentX Prime`
 
-### 7.1. Bằng chứng Thực thi Thực tế (Proof-of-Work 6/6 Phase) & Minh bạch Sandbox vs Production
+### 7.1. Bằng chứng Thực thi Thực tế (Proof-of-Work 7/7 Phase) & Minh bạch Sandbox vs Production
 
-Toàn bộ 6 Phase đã được đội **AgentX Prime** triển khai chạy thật trên nền tảng **Node.js (Express + Socket.IO + Prisma) + Supabase PostgreSQL + React (Vite + Tailwind)** với kết quả xác minh tự động: **33/33 Unit & Security Tests PASS** (`fail: 0`) và **Frontend Production Build 0 errors** (`1615 modules`).
+Toàn bộ 7 Phase đã được đội **AgentX Prime** triển khai chạy thật trên nền tảng **Node.js (Express + Socket.IO + Prisma) + Supabase PostgreSQL + React (Vite + Tailwind)** với kết quả xác minh tự động: **35/35 Unit & Security Tests PASS** (`fail: 0`) và **Frontend Production Build 0 errors**.
 
 | Hạng mục | Đã chạy thực tế trong MVP (Demo Sandbox) | Sẵn sàng cắm Live VNPT AI / Lộ trình Vòng 2 |
 |---|---|---|
@@ -222,7 +225,7 @@ Toàn bộ 6 Phase đã được đội **AgentX Prime** triển khai chạy th�
 
 **SovGate AI** không chỉ trả lời bài toán tự động hóa thủ tục hành chính bằng AI, mà giải quyết trực diện câu hỏi cốt lõi của kỷ nguyên **Sovereign Intelligence**: *"Làm thế nào để các Trường Đại học và Cơ quan Nhà nước Việt Nam làm chủ hoàn toàn AI theo đúng quy chế pháp lý, bảo vệ tuyệt đối dữ liệu công dân theo Nghị định 13 và nhân rộng nhanh chóng trên hạ tầng Make in Vietnam?"*
 
-Với kiến trúc 4 tầng và **toàn bộ 6 Phase đã triển khai thực tế (`33/33` test đạt, build sạch 0 lỗi)**, đội **AgentX Prime** sẵn sàng trình diễn trực tiếp trọn vẹn chuỗi giá trị từ **PDF Quy chế $\rightarrow$ Trợ lý Tiền kiểm Đa phương thức $\rightarrow$ Giấy xác nhận số QR & Kiểm chứng Two-Layer SHA-256** và chuyển sang chế độ **LIVE** ngay khi nhận bộ API Key hệ sinh thái **VNPT AI** tại Vòng 2.
+Với kiến trúc 4 tầng và **toàn bộ 7 Phase đã triển khai thực tế (`35/35` test đạt, build sạch 0 lỗi)**, đội **AgentX Prime** sẵn sàng trình diễn trực tiếp trọn vẹn chuỗi giá trị từ **PDF Quy chế $\rightarrow$ Policy Time-Machine Mô phỏng Tác động $\rightarrow$ Trợ lý Tiền kiểm Đa phương thức $\rightarrow$ Giấy xác nhận số QR & Kiểm chứng Two-Layer SHA-256** và chuyển sang chế độ **LIVE** ngay khi nhận bộ API Key hệ sinh thái **VNPT AI** tại Vòng 2.
 
 ---
 **ĐỘI THI AGENTX PRIME**  
