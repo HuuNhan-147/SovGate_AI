@@ -53,7 +53,7 @@ flowchart TD
 
 ---
 
-## 3. Giải pháp `SovGate AI`: Kiến trúc 4 Tầng & 6 Mảnh ghép Công nghệ
+## 3. Giải pháp `SovGate AI`: Kiến trúc 4 Tầng & 7 Mảnh ghép Công nghệ
 
 ### 3.1. Sơ đồ Kiến trúc Tổng thể (Server-Side Orchestration)
 
@@ -100,7 +100,7 @@ flowchart TB
     CRED --> AUDIT
 ```
 
-### 3.2. Chi tiết 6 Phân hệ Nâng cấp Cốt lõi
+### 3.2. Chi tiết 7 Phân hệ Nâng cấp Cốt lõi
 
 1. **PDF-to-Policy Copilot & Policy Linter (`Phase 1`):**
    - Admin tải lên file PDF/ảnh chụp Quyết định quy chế $\rightarrow$ **VNPT SmartReader** bóc tách văn bản có cấu trúc Điều/Khoản $\rightarrow$ **VNPT GenAI** tự đề xuất `requiredFields[]` + chuỗi `RuleNodes[]` dạng `DRAFT` kèm trích dẫn `sourceClause` (đối chiếu trực tiếp với đoạn văn gốc để cán bộ kiểm duyệt, tuyệt đối không tự Publish) và tự động gắn cảnh báo **`⚠️ External Reference Detected`** nếu văn bản có dẫn chiếu Thông tư/Nghị định bên ngoài.
@@ -165,9 +165,9 @@ flowchart TB
 | `ward_one_stop` | **Bộ phận Một cửa UBND Phường** *(Hỗ trợ Tiền kiểm trước VNPT-iGate)* | **Tiền kiểm Thành phần Hồ sơ Một cửa (Chứng thực / Bảo trợ Xã hội)** | `citizenPurpose`, `addressDetail`, `cccdImage` (VNPT eKYC OCR) | Bắt buộc đối chiếu CCCD gắn chip trước khi tiếp nhận (`BLOCK_PRECHECK` cấm cứng), cảnh báo vượt ngưỡng tiếp nhận (`>= 3` lần/kỳ $\rightarrow$ `ESCALATE_TO_STAFF`). *Lưu ý pháp lý: không tự sửa quy định của Bộ Công an/Bộ Tư pháp, chỉ tiền kiểm đủ thành phần hồ sơ trước khi đẩy lên VNPT-iGate.* |
 
 ### 5.2. Kịch bản Demo 90 Giây Sân Khấu
-1. **Giây 0–25 (*PDF-to-Policy Copilot & Policy Linter*):** Chọn Tenant `ump_hcm` $\rightarrow$ tải lên PDF Quy chế 6 năm $\rightarrow$ **VNPT SmartReader + VNPT GenAI** tự sinh chuỗi `RuleNodes` kèm trích dẫn Điều/Khoản $\rightarrow$ chạy **Policy Linter (3 ca đối kháng)** hiện **`✅ Sovereign Compliance Passed`** $\rightarrow$ bấm **Publish `v1.1`**.
-2. **Giây 25–60 (*Multi-Modal Chat, OCR & Đổi Quy chế Tức thì*):** Mở Cổng Sinh viên (Form tự render động theo `v1.1`), tương tác qua **Inline Action Card / VNPT SmartVoice / VNPT OCR** (dữ liệu đi qua `Reversible PII Token Vault`). Thử ca vi phạm mốc cấm cứng (`BLOCK_PRECHECK`) bị chặn ngay; sau đó với hồ sơ hợp lệ, cán bộ mở Tab 3 xem `CaseCheck Timeline` và bấm **`APPROVE`** (tự động gửi Email + sinh Giấy xác nhận QR).
-3. **Giây 60–90 (*Quét QR & Kiểm chứng Two-Layer SHA-256*):** Quét mã QR trên Giấy xác nhận số (`/verify/:recordHash`) hiện **`✅ HỢP LỆ`** không lộ CCCD/SĐT; mở Tab 4 bấm **Kiểm chứng Two-Layer SHA-256** chứng minh đủ 3 trạng thái `VALID` / `EXPIRED (PII Purged)` / `TAMPERED`.
+1. **Giây 0–30 (*PDF-to-Policy Copilot → Policy Time-Machine → Policy Linter*):** Chọn Tenant `ump_hcm` $\rightarrow$ tải lên PDF Quy chế mới (siết hạn đào tạo) $\rightarrow$ **VNPT SmartReader + VNPT GenAI** tự sinh chuỗi `RuleNodes` kèm trích dẫn Điều/Khoản $\rightarrow$ bấm **"Mô phỏng Tác động" (`Policy Time-Machine`)** thấy ngay cảnh báo số hồ sơ bị lật `Đạt → Chặn` và bản tham mưu Zero-PII $\rightarrow$ bấm **"Áp dụng Chuyển tiếp An toàn (1-Click)"** thấy rủi ro chặn oan tụt về `0` $\rightarrow$ chạy **Policy Linter (3 ca đối kháng)** hiện **`Sovereign Compliance Passed`** $\rightarrow$ bấm **Publish `v1.1`**.
+2. **Giây 30–65 (*Multi-Modal Dynamic Form, Direct Action `<100ms` & Phê duyệt*):** Mở Cổng Người dùng (Form tự render động theo `v1.1` cho 3 đơn vị mẫu), tương tác qua **Inline Action Card `<100ms` / VNPT SmartVoice Kiosk** (dữ liệu đi qua `Reversible PII Token Vault`). Thử ca vi phạm mốc cấm cứng (`BLOCK_PRECHECK`) bị chặn ngay; với hồ sơ hợp lệ, cán bộ mở Tab 3 xem `CaseCheck Timeline` / `Incident Recovery` và bấm **`APPROVE`** (tự động gửi Email không lộ PII + cấp Giấy xác nhận số QR).
+3. **Giây 65–90 (*Quét QR Công khai & Kiểm chứng Two-Layer SHA-256*):** Mở trang công khai `/verify/:recordHash` không cần đăng nhập hiện **`VĂN BẢN HỢP LỆ`** không lộ CCCD/SĐT kèm đối chiếu họ tên `MATCH` qua `subjectMatchHash`; mở Tab 4 chứng minh xóa PII đúng hạn Nghị định 13 chuyển sang **`EXPIRED`** mà chuỗi băm Two-Layer SHA-256 & Root Hash Anchor vẫn toàn vẹn 100%.
 
 ---
 
