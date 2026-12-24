@@ -344,7 +344,8 @@ test('P0 IncidentRecovery DB Columns: đọc đúng student.status và student.t
   });
 
   assert.equal(facts.student.academicStatus, 'RESERVED');
-  assert.equal(facts.finance.tuitionStatus, 'DEBT');
+  assert.equal(facts.finance.tuitionStatus, 'UNPAID');
   assert.equal(facts.finance.tuitionDebt, 5500000);
+  assert.equal(facts.ocr.cccdVerified, false);
   assert.equal(facts.history.approvedCount, 2);
 });

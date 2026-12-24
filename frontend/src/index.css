@@ -42,6 +42,10 @@
 }
 
 /* Phase 6: Chế độ In / Lưu PDF khổ A4 sạch cho Giấy xác nhận số (ẩn toàn bộ nền & thanh điều hướng) */
+@page {
+  size: A4;
+  margin: 12mm;
+}
 @media print {
   body * {
     visibility: hidden;

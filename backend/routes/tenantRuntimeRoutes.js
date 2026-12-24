@@ -228,8 +228,8 @@ router.post('/:tenantCode/ocr/verify', authenticateToken, requireTenantAccess, a
     }
 
     const ocrKind = /cccd/i.test(String(fieldKey)) ? 'cccd' : 'receipt';
-    const isLiveVnptOcr = Boolean(process.env.VNPT_EKYC_OCR_ENDPOINT?.trim() && process.env.VNPT_EKYC_API_KEY?.trim());
-    const ocrMode = isLiveVnptOcr ? 'VNPT_EKYC_LIVE' : 'DEMO_OCR_SIMULATION';
+    // Minh bạch 100%: endpoint này chưa gửi fileBase64 sang VNPT eKYC Live nên luôn gắn nhãn DEMO_OCR_SIMULATION
+    const ocrMode = 'DEMO_OCR_SIMULATION';
 
     const verificationToken = issueOcrVerificationToken({
       tenantCode: req.tenantCode,
@@ -247,9 +247,7 @@ router.post('/:tenantCode/ocr/verify', authenticateToken, requireTenantAccess, a
         fieldKey: String(fieldKey),
         fileName: cleanFileName,
         verificationToken,
-        extractedSummary: isLiveVnptOcr
-          ? `Đã đối chiếu tệp ${cleanFileName} qua VNPT eKYC OCR Live (Zero-Retention NĐ 13)`
-          : `[Chế độ Demo Sandbox] Đã cấp mã xác thực tệp ${cleanFileName} (sẵn sàng nối VNPT eKYC OCR Live, không lưu ảnh gốc)`,
+        extractedSummary: `[Chế độ Demo Sandbox] Đã cấp mã xác thực tệp ${cleanFileName} (sẵn sàng nối VNPT eKYC OCR Live, không lưu ảnh gốc)`,
       },
     });
   } catch (err) {
@@ -492,6 +490,8 @@ router.post('/:tenantCode/submit', authenticateToken, requireTenantAccess, runti
             policyVersion: activeVersion.version,
             sourceClause: evalResult.sourceClause || 'Quy chế hiện hành',
             precheckDecision: evalResult.decision,
+            ocrReceiptVerified: Boolean(verifiedOcr.receiptVerified),
+            ocrCccdVerified: Boolean(verifiedOcr.cccdVerified),
             reason: evalResult.message,
             trace: evalResult.trace,
           },
@@ -798,6 +798,8 @@ router.post('/:tenantCode/cases/direct-action', authenticateToken, requireTenant
               policyVersion: activeVersion.version,
               sourceClause: evalResult.sourceClause || 'Direct Action Handler',
               precheckDecision: evalResult.decision,
+              ocrReceiptVerified: Boolean(verifiedOcr.receiptVerified),
+              ocrCccdVerified: Boolean(verifiedOcr.cccdVerified),
               reason: finalReason,
               trace: evalResult.trace,
               bypassedLlm: true,

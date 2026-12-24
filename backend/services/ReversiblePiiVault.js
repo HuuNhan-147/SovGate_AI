@@ -202,8 +202,8 @@ export class ReversiblePiiVault {
   }
 }
 
-export function createPiiVault() {
-  return new ReversiblePiiVault();
+export function createPiiVault(options = {}) {
+  return new ReversiblePiiVault(options);
 }
 
 export default ReversiblePiiVault;

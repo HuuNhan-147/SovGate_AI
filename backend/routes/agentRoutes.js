@@ -1,4 +1,5 @@
 import express from 'express';
+import prisma from '../config/prisma.js';
 import { loadUserContext } from '../services/UserContextService.js';
 import { authenticateToken, requireStaffOrDean } from '../middlewares/authMiddleware.js';
 import { respondServerError } from '../services/ErrorShield.js';
@@ -58,7 +59,7 @@ router.get('/models', (req, res) => {
     const formattedOpenAI = openAiList.map((id) => ({ id, ...formatOpenAIMeta(id) }));
 
     const exposeCloudFallback = String(process.env.EXPOSE_CLOUD_FALLBACK_MODELS || '').toLowerCase() === 'true';
-    const vnptModelId = process.env.VNPT_AI_MODEL || 'vnpt-genai-standard';
+    const vnptModelId = process.env.VNPT_GENAI_MODEL || process.env.VNPT_AI_MODEL || 'vnpt-genai-standard';
 
     const result = [
       {
@@ -133,7 +134,7 @@ router.post('/chat', authenticateToken, chatLimiter, async (req, res) => {
 /**
  * POST /api/agent/verify-90s (Kích hoạt bộ chạy kiểm thử 5 Test Cases 90s cho BGK)
  */
-router.post('/verify-90s', authenticateToken, verifyLimiter, async (req, res) => {
+router.post('/verify-90s', authenticateToken, requireStaffOrDean, verifyLimiter, async (req, res) => {
   try {
     const result = await verifyTools.run_verify_90s();
     res.json(result);
@@ -142,7 +143,7 @@ router.post('/verify-90s', authenticateToken, verifyLimiter, async (req, res) =>
   }
 });
 
-router.post('/verify-general', authenticateToken, verifyLimiter, async (req, res) => {
+router.post('/verify-general', authenticateToken, requireStaffOrDean, verifyLimiter, async (req, res) => {
   try { res.json(await verifyTools.run_general_verify()); }
   catch (error) { respondServerError(req, res, error); }
 });
@@ -150,7 +151,7 @@ router.post('/verify-general', authenticateToken, verifyLimiter, async (req, res
 /**
  * POST /api/agent/verify-escalation (Bộ 5 ca Đề bài A: 3 tự động + 2 chuyển tiếp — chuẩn barem 90s)
  */
-router.post('/verify-escalation', authenticateToken, verifyLimiter, async (req, res) => {
+router.post('/verify-escalation', authenticateToken, requireStaffOrDean, verifyLimiter, async (req, res) => {
   try { res.json(await verifyTools.run_verify_escalation()); }
   catch (error) { respondServerError(req, res, error); }
 });
@@ -212,6 +213,16 @@ router.post('/rollback', authenticateToken, requireStaffOrDean, async (req, res)
       return res.status(400).json({ success: false, message: 'Thiếu requestCode hoặc requestId.' });
     }
 
+    if (req.user?.role !== 'ADMIN') {
+      const targetReq = await prisma.studentRequest.findFirst({
+        where: requestId ? { id: requestId } : { requestCode },
+        select: { tenantCode: true },
+      });
+      if (targetReq && String(targetReq.tenantCode || 'hutech').toLowerCase() !== String(req.user?.tenantCode || 'hutech').toLowerCase()) {
+        return res.status(403).json({ success: false, message: 'Không được phép hoàn tác hồ sơ thuộc đơn vị khác.' });
+      }
+    }
+
     const { default: AcademicWorkflowService } = await import('../services/AcademicWorkflowService.js');
     const result = await AcademicWorkflowService.rollbackRequest({
       requestCode,
@@ -234,6 +245,16 @@ router.post('/staff-confirm', authenticateToken, requireStaffOrDean, async (req,
     const { requestId, reviewerNote, approved = true } = req.body;
     if (!requestId) {
       return res.status(400).json({ success: false, message: 'Thiếu requestId.' });
+    }
+
+    if (req.user?.role !== 'ADMIN') {
+      const targetReq = await prisma.studentRequest.findFirst({
+        where: { OR: [{ id: requestId }, { requestCode: requestId }] },
+        select: { tenantCode: true },
+      });
+      if (targetReq && String(targetReq.tenantCode || 'hutech').toLowerCase() !== String(req.user?.tenantCode || 'hutech').toLowerCase()) {
+        return res.status(403).json({ success: false, message: 'Không được phép phê duyệt/từ chối hồ sơ thuộc đơn vị khác.' });
+      }
     }
 
     const result = await petitionTools.staff_confirm_request({

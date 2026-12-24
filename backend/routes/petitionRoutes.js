@@ -288,7 +288,9 @@ router.get('/types', async (req, res) => {
  */
 router.get('/students', authenticateToken, requireStaffOrDean, async (req, res) => {
   try {
+    const where = req.user?.role === 'ADMIN' ? {} : { tenantCode: String(req.user?.tenantCode || 'hutech').trim().toLowerCase() };
     const students = await prisma.student.findMany({
+      where,
       include: { department: true },
       orderBy: { studentCode: 'asc' },
     });
@@ -306,6 +308,9 @@ router.get('/students', authenticateToken, requireStaffOrDean, async (req, res) 
 router.get('/stats/metrics', authenticateToken, requireStaffOrDean, async (req, res) => {
   try {
     const business = { verificationRunId: null };
+    if (req.user?.role !== 'ADMIN') {
+      business.tenantCode = String(req.user?.tenantCode || 'hutech').trim().toLowerCase();
+    }
     const totalRequests = await prisma.studentRequest.count({ where: business });
     const approvedRequests = await prisma.studentRequest.count({ where: { ...business, status: 'APPROVED' } });
     const escalatedRequests = await prisma.studentRequest.count({ where: { ...business, status: 'ESCALATED' } });
@@ -652,6 +657,9 @@ router.post('/:id/request-supplement', authenticateToken, requireStaffOrDean, as
     const result = await Audit.runWorkflowTransaction(async db => {
       const request = await db.studentRequest.findUnique({ where: { id: req.params.id } });
       if (!request || request.status !== 'ESCALATED') return { success: false, message: 'Chỉ yêu cầu bổ sung hồ sơ đang chờ cán bộ.' };
+      if (req.user?.role !== 'ADMIN' && String(request.tenantCode || 'hutech').toLowerCase() !== String(req.user?.tenantCode || 'hutech').toLowerCase()) {
+        return { success: false, statusCode: 403, message: 'Không được phép thao tác trên hồ sơ của đơn vị khác.' };
+      }
       const question = String(req.body.reason || 'Cán bộ yêu cầu bổ sung thông tin đã chọn.').slice(0, 2000);
       await Audit.recordLogWithMutation({ requestId: request.id, actorType: req.user.role, actorId: req.user.id,
         action: 'STAFF_REQUEST_SUPPLEMENT', decision: 'ASK_CLARIFICATION', reason: question, inputSnapshot: { fields } }, async tx => {

@@ -13,6 +13,7 @@ import { publicErrorMessage } from '../services/ErrorShield.js';
 
 const router = express.Router();
 const testEmailLimiter = rateLimit({ name: 'policy-studio-test-email', max: 5, windowMs: 60_000 });
+const pdfCopilotLimiter = rateLimit({ name: 'policy-studio-pdf-copilot', max: 10, windowMs: 60_000 });
 
 // 1. Lấy danh sách Whitelist FACT_CATALOG, Toán tử & 5 trạng thái tiền kiểm
 router.get('/fact-catalog', authenticateToken, (_req, res) => {
@@ -30,14 +31,19 @@ router.get('/fact-catalog', authenticateToken, (_req, res) => {
 router.get('/tenants', authenticateToken, async (req, res) => {
   try {
     const isStaff = ['STAFF', 'DEAN', 'ADMIN'].includes(req.user?.role);
+    const isAdmin = req.user?.role === 'ADMIN';
+    const userTenant = String(req.user?.tenantCode || 'hutech').trim().toLowerCase();
     const tenants = await TenantPolicyService.listTenants();
-    const safeTenants = isStaff
-      ? tenants
-      : tenants.map((t) => ({
-          ...t,
-          draftVersion: null,
-          activeVersion: t.activeVersion ? { ...t.activeVersion, lintReport: null } : null,
-        }));
+    const safeTenants = tenants.map((t) => {
+      const canSeeDraft = isAdmin || (isStaff && String(t.code || '').toLowerCase() === userTenant);
+      return canSeeDraft
+        ? t
+        : {
+            ...t,
+            draftVersion: null,
+            activeVersion: t.activeVersion ? { ...t.activeVersion, lintReport: null } : null,
+          };
+    });
     res.json({ success: true, data: safeTenants });
   } catch (err) {
     res.status(500).json({ success: false, message: publicErrorMessage(err, 'GET /policy-studio/tenants') });
@@ -119,7 +125,7 @@ router.post('/tenants/:tenantCode/draft', authenticateToken, requireStaffOrDean,
 });
 
 // 6. Chạy Policy Linter + 3 Ca Kiểm thử Đối kháng (Tab 2)
-router.post('/tenants/:tenantCode/lint', authenticateToken, requireTenantAccess, async (req, res) => {
+router.post('/tenants/:tenantCode/lint', authenticateToken, requireStaffOrDean, requireTenantAccess, async (req, res) => {
   try {
     const tenant = await TenantPolicyService.getTenantWithVersions(req.params.tenantCode);
     const { bundle } = req.body || {};
@@ -141,7 +147,7 @@ router.post('/tenants/:tenantCode/lint', authenticateToken, requireTenantAccess,
 });
 
 // 7. Chạy Dry-Run Simulator (Tab 2)
-router.post('/tenants/:tenantCode/dry-run', authenticateToken, requireTenantAccess, async (req, res) => {
+router.post('/tenants/:tenantCode/dry-run', authenticateToken, requireStaffOrDean, requireTenantAccess, async (req, res) => {
   try {
     const { bundle, procedureCode, serverFacts, clientFormData } = req.body || {};
     if (bundle) {
@@ -165,7 +171,7 @@ router.post('/tenants/:tenantCode/dry-run', authenticateToken, requireTenantAcce
 });
 
 // 8. PDF-to-Policy Copilot (VNPT SmartReader + VNPT GenAI)
-router.post('/tenants/:tenantCode/pdf-to-policy', authenticateToken, requireStaffOrDean, requireTenantAccess, async (req, res) => {
+router.post('/tenants/:tenantCode/pdf-to-policy', authenticateToken, requireStaffOrDean, requireTenantAccess, pdfCopilotLimiter, async (req, res) => {
   try {
     const tenant = await TenantPolicyService.getTenantWithVersions(req.params.tenantCode);
     const { rawText, fileBase64, fileName } = req.body || {};

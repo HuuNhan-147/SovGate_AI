@@ -221,9 +221,9 @@ export const DEFAULT_TENANTS = [
       contactUnit: 'Bộ phận Tiếp nhận & Trả kết quả Một cửa',
       procedures: [
         {
-          code: 'WARD_RESIDENCE_CERT',
+          code: 'WARD_ONE_STOP_PRECHECK',
           name: 'Tiền kiểm Hồ sơ Một cửa (Chứng thực / Bảo trợ Xã hội)',
-          intentKeywords: ['chứng thực', 'bảo trợ xã hội', 'một cửa', 'phường', 'tiền kiểm hồ sơ', 'cư trú'],
+          intentKeywords: ['chứng thực', 'bảo trợ xã hội', 'một cửa', 'phường', 'tiền kiểm hồ sơ'],
           requiredFields: [
             { key: 'citizenPurpose', label: 'Loại hồ sơ / Nội dung đề nghị tiếp nhận', type: 'text', required: true },
             { key: 'addressDetail', label: 'Địa chỉ liên hệ tại địa phương', type: 'text', required: true },

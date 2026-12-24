@@ -185,11 +185,14 @@ export class IncidentRecoveryService {
     }
 
     const debtAmount = Number(student?.tuitionDebt || 0);
-    const derivedTuitionStatus = debtAmount > 0 ? 'DEBT' : 'PAID';
+    const derivedTuitionStatus = debtAmount > 0 ? 'UNPAID' : 'PAID';
+    const rawStatus = String(student?.status || 'ACTIVE').toUpperCase();
+    const mappedAcademicStatus =
+      rawStatus === 'DROPPED' ? 'DROPPED_OUT' : rawStatus === 'INACTIVE' ? 'RESERVED' : rawStatus;
 
     return {
       student: {
-        academicStatus: student?.status || 'ACTIVE',
+        academicStatus: mappedAcademicStatus,
         yearsEnrolled,
         enrolledCredits: 18,
       },
@@ -199,8 +202,8 @@ export class IncidentRecoveryService {
         tuitionDebt: debtAmount,
       },
       ocr: {
-        receiptVerified: Boolean(reqRecord.contextCapsule?.ocrReceiptVerified),
-        cccdVerified: Boolean(reqRecord.contextCapsule?.ocrCccdVerified ?? true),
+        receiptVerified: Boolean(reqRecord.contextCapsule?.ocrReceiptVerified ?? false),
+        cccdVerified: Boolean(reqRecord.contextCapsule?.ocrCccdVerified ?? false),
       },
       history: { approvedCount },
       source: { erpStatus: 'ONLINE' },

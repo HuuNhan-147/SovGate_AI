@@ -119,7 +119,7 @@ export default function StudentWorkspacePage({
           {
             id: `welcome_${Date.now()}`,
             sender: 'agent',
-            text: `Chào bạn **${currentAccount.name}** nhé! 👋\n\nMình là **EduRef AI** — Trợ lý học vụ số của trường.\n\nDữ liệu thử nghiệm đã được dọn sạch. Bạn có thể kiểm thử lại quy trình cấp giấy xác nhận ngay bây giờ nhé!`,
+            text: `Xin chào **${currentAccount.name}**.\n\nTôi là **SovGate AI** — Trợ lý Tiền kiểm Quy chế & Hành chính số.\n\nDữ liệu thử nghiệm đã được làm mới. Bạn có thể bắt đầu quy trình nộp hồ sơ ngay bây giờ.`,
             timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
           },
         ]);
@@ -949,17 +949,17 @@ export default function StudentWorkspacePage({
 
               {/* Menu Dropdown Popup */}
               {isModelDropdownOpen && (
-                <div className="absolute bottom-full mb-1.5 left-0 w-72 bg-white rounded-lg shadow-lg border border-slate-200 py-1 z-50 animate-in fade-in zoom-in-95 duration-75">
+                <div className="absolute top-full mt-1.5 left-0 w-72 bg-white rounded-lg shadow-lg border border-slate-200 py-1 z-50 animate-in fade-in zoom-in-95 duration-75">
                   <div className="px-2.5 py-1 border-b border-slate-100 flex items-center justify-between text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
                     <span className="flex items-center gap-1 text-slate-500">
                       <Cpu className="w-3 h-3 text-blue-600" />
-                      Mô hình AI
+                      Mô hình VNPT AI
                     </span>
-                    <span className="text-emerald-600 font-normal">Chống sập 503</span>
+                    <span className="text-emerald-600 font-normal">Sovereign-First</span>
                   </div>
 
                   <div className="p-1 space-y-0.5 max-h-72 overflow-y-auto">
-                    {modelsList.filter((m) => m.id === 'auto').map((m) => {
+                    {modelsList.filter((m) => m.id === 'auto' || m.provider === 'vnpt').map((m) => {
                       const isSelected = selectedModel === m.id;
                       return (
                         <button
@@ -1450,7 +1450,7 @@ export default function StudentWorkspacePage({
                     ) : (
                       <>
                         <Play className="w-3.5 h-3.5 fill-current" />
-                        <span>KÍCH HOẠT 4 CA TRỌNG YẾU (TIÊU CHÍ 2 · 12 ĐIỂM)</span>
+                        <span>CHẠY KIỂM THỬ 4 CA MẪU QUY CHẾ (SANDBOX)</span>
                       </>
                     )}
                   </button>
@@ -1508,7 +1508,7 @@ export default function StudentWorkspacePage({
                   ) : (
                     <>
                       <Play className="w-3.5 h-3.5 fill-current" />
-                      <span>KÍCH HOẠT 4 CA TRỌNG YẾU (TIÊU CHÍ 2 · 12 ĐIỂM)</span>
+                      <span>CHẠY KIỂM THỬ 4 CA MẪU QUY CHẾ (SANDBOX)</span>
                     </>
                   )}
                 </button>

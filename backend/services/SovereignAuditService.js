@@ -209,8 +209,13 @@ export function verifyTwoLayerChainPure({ tenantCode = 'hutech', entries = [], a
       headSequence: anchor.headSequence,
       headRecordHash: anchor.headRecordHash,
     });
+    const actualSigBuf = Buffer.from(String(anchor.hmacSignature || ''), 'utf8');
+    const expectedSigBuf = Buffer.from(expectedSig, 'utf8');
+    const sigMatches =
+      actualSigBuf.length === expectedSigBuf.length &&
+      crypto.timingSafeEqual(actualSigBuf, expectedSigBuf);
     const matchedEntry = sorted.find((e) => Number(e.sequence) === Number(anchor.headSequence));
-    if (expectedSig !== anchor.hmacSignature || !matchedEntry || matchedEntry.recordHash !== anchor.headRecordHash) {
+    if (!sigMatches || !matchedEntry || matchedEntry.recordHash !== anchor.headRecordHash) {
       anchorStatus = 'TAMPERED';
       chainTampered = true;
       firstTamperReason =
