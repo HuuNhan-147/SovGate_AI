@@ -12,12 +12,23 @@ import AuditLogService from './AuditLogService.js';
 
 export const SOVEREIGN_GENESIS_PREFIX = 'SOVGATE_GENESIS_V1::';
 
+function sanitizeJsonValue(val) {
+  if (val === undefined || val === null) return null;
+  return JSON.parse(JSON.stringify(val));
+}
+
 function getAnchorSecret() {
-  return (process.env.AUDIT_ANCHOR_SECRET || 'dev_local_anchor_secret_change_in_prod').trim();
+  const configured = (process.env.AUDIT_ANCHOR_SECRET || '').trim();
+  if (configured) return configured;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('AUDIT_ANCHOR_SECRET bắt buộc phải được cấu hình trên môi trường production.');
+  }
+  return 'dev_local_anchor_secret_change_in_prod';
 }
 
 export function computeLayer1PiiHash(piiPayload, randomSalt) {
-  const canonical = AuditLogService.canonicalStringify(piiPayload ?? {});
+  const safePayload = sanitizeJsonValue(piiPayload ?? {});
+  const canonical = AuditLogService.canonicalStringify(safePayload ?? {});
   return crypto.createHash('sha256').update(`${canonical}|${randomSalt}`).digest('hex');
 }
 
@@ -28,6 +39,8 @@ export function computeLayer2RecordHash({
   actorId,
   action,
   policyVersion,
+  beforeState = null,
+  afterState = null,
   piiPayloadHash,
   retentionPolicyId,
   targetAuditId,
@@ -41,6 +54,8 @@ export function computeLayer2RecordHash({
     actorId: actorId || null,
     action: String(action || ''),
     policyVersion: String(policyVersion || 'v1.0'),
+    beforeState: sanitizeJsonValue(beforeState),
+    afterState: sanitizeJsonValue(afterState),
     piiPayloadHash: String(piiPayloadHash || ''),
     retentionPolicyId: String(retentionPolicyId || 'ND13_7D'),
     targetAuditId: targetAuditId || null,
@@ -61,8 +76,9 @@ export function verifyTwoLayerChainPure({ tenantCode = 'hutech', entries = [], a
   const sorted = [...entries].sort((a, b) => Number(a.sequence) - Number(b.sequence));
   const genesis = `${SOVEREIGN_GENESIS_PREFIX}${tenantCode}`;
 
-  // Thu thập tất cả targetAuditId đã có block PII_PURGED_BY_RETENTION_JOB hợp lệ trong chuỗi
-  const validPurgeTargetIds = new Set();
+  // Thu thập tất cả targetAuditId -> sequence của block PII_PURGED_BY_RETENTION_JOB hợp lệ trong chuỗi
+  const validPurgeTargetSeq = new Map();
+  const pass1Results = new Map();
   const entryResults = [];
   let expectedPrevHash = genesis;
   let expectedSeq = 1;
@@ -78,6 +94,8 @@ export function verifyTwoLayerChainPure({ tenantCode = 'hutech', entries = [], a
       actorId: entry.actorId,
       action: entry.action,
       policyVersion: entry.policyVersion,
+      beforeState: entry.beforeState ?? null,
+      afterState: entry.afterState ?? null,
       piiPayloadHash: entry.piiPayloadHash,
       retentionPolicyId: entry.retentionPolicyId,
       targetAuditId: entry.targetAuditId,
@@ -87,9 +105,10 @@ export function verifyTwoLayerChainPure({ tenantCode = 'hutech', entries = [], a
     const seqOk = Number(entry.sequence) === expectedSeq;
     const linkOk = entry.previousHash === expectedPrevHash;
     const hashOk = recalcRecordHash === entry.recordHash;
+    pass1Results.set(entry.id, { seqOk, linkOk, hashOk });
 
     if (seqOk && linkOk && hashOk && entry.action === 'PII_PURGED_BY_RETENTION_JOB' && entry.targetAuditId) {
-      validPurgeTargetIds.add(entry.targetAuditId);
+      validPurgeTargetSeq.set(entry.targetAuditId, Number(entry.sequence));
     }
 
     if (!seqOk || !linkOk || !hashOk) {
@@ -107,41 +126,46 @@ export function verifyTwoLayerChainPure({ tenantCode = 'hutech', entries = [], a
     expectedSeq = Number(entry.sequence) + 1;
   }
 
-  // Vòng 2: kiểm chứng Layer 1 (PII Retention) cho từng bản ghi -> VALID | EXPIRED | TAMPERED
+  // Vòng 2: kiểm chứng từng bản ghi (Layer 2 link/seq/hash + Layer 1 PII Retention) -> VALID | EXPIRED | TAMPERED
   let validCount = 0;
   let expiredCount = 0;
   let tamperedCount = 0;
 
   for (const entry of sorted) {
-    const recalcRecordHash = computeLayer2RecordHash({
-      tenantCode: entry.tenantCode,
-      previousHash: entry.previousHash,
-      sequence: entry.sequence,
-      actorId: entry.actorId,
-      action: entry.action,
-      policyVersion: entry.policyVersion,
-      piiPayloadHash: entry.piiPayloadHash,
-      retentionPolicyId: entry.retentionPolicyId,
-      targetAuditId: entry.targetAuditId,
-      occurredAt: entry.occurredAt,
-    });
+    const p1 = pass1Results.get(entry.id) || { seqOk: false, linkOk: false, hashOk: false };
+    const purgeSeq = validPurgeTargetSeq.get(entry.id);
+    const hasValidPurgeBlock = Number.isFinite(purgeSeq) && purgeSeq > Number(entry.sequence);
 
     let status = 'VALID';
     let detail = 'Chuỗi băm 2 lớp khớp 100% và dữ liệu PII gốc còn nguyên vẹn.';
 
-    if (recalcRecordHash !== entry.recordHash) {
+    if (!p1.seqOk) {
       status = 'TAMPERED';
-      detail = 'Cảnh báo: recordHash (Lớp 2) không khớp nội dung bản ghi.';
-    } else if (entry.piiRetention) {
+      detail = `Cảnh báo: Sai thứ tự sequence tại bản ghi #${entry.sequence}.`;
+    } else if (!p1.linkOk) {
+      status = 'TAMPERED';
+      detail = `Cảnh báo: Đứt gãy liên kết previousHash tại bản ghi #${entry.sequence}.`;
+    } else if (!p1.hashOk) {
+      status = 'TAMPERED';
+      detail = 'Cảnh báo: recordHash (Lớp 2) không khớp nội dung bản ghi (bao gồm beforeState/afterState).';
+    } else if (entry.action !== 'PII_PURGED_BY_RETENTION_JOB') {
       const ret = entry.piiRetention;
-      if (ret.retentionStatus === 'PURGED_BY_POLICY' || (ret.piiPayload === null && ret.randomSalt === null)) {
-        // Phải có block PII_PURGED_BY_RETENTION_JOB hợp lệ trong chuỗi mới được công nhận EXPIRED!
-        if (validPurgeTargetIds.has(entry.id)) {
+      if (!ret) {
+        // P0: Chặn kịch bản DBA chạy DELETE xóa hẳn dòng PiiRetentionStore không có block purge hợp lệ
+        if (hasValidPurgeBlock) {
+          status = 'EXPIRED';
+          detail = 'Đã xóa bản ghi PII đúng hạn theo Nghị định 13 (có block PII_PURGED_BY_RETENTION_JOB hợp lệ).';
+        } else {
+          status = 'TAMPERED';
+          detail = 'Cảnh báo: Bản ghi PiiRetentionStore bị xóa lén mà KHÔNG có block PII_PURGED_BY_RETENTION_JOB hợp lệ!';
+        }
+      } else if (ret.retentionStatus === 'PURGED_BY_POLICY' || (ret.piiPayload === null && ret.randomSalt === null)) {
+        if (hasValidPurgeBlock) {
           status = 'EXPIRED';
           detail = 'Đã xóa PII đúng hạn theo Nghị định 13 (có block PII_PURGED_BY_RETENTION_JOB hợp lệ, chuỗi hash nguyên vẹn).';
         } else {
           status = 'TAMPERED';
-          detail = 'Cảnh báo: PII đã bị xóa lén mà KHÔNG có block PII_PURGED_BY_RETENTION_JOB trong chuỗi!';
+          detail = 'Cảnh báo: PII đã bị xóa lén mà KHÔNG có block PII_PURGED_BY_RETENTION_JOB hợp lệ trong chuỗi!';
         }
       } else {
         const recalcPiiHash = computeLayer1PiiHash(ret.piiPayload, ret.randomSalt);
@@ -150,6 +174,8 @@ export function verifyTwoLayerChainPure({ tenantCode = 'hutech', entries = [], a
           detail = 'Cảnh báo: piiPayload gốc đã bị sửa đổi trái phép (sai lệch piiPayloadHash Lớp 1)!';
         }
       }
+    } else {
+      detail = `Block hệ thống ghi nhận xóa PII đúng hạn cho bản ghi đích ${entry.targetAuditId || 'N/A'}.`;
     }
 
     if (status === 'VALID') validCount++;
@@ -165,9 +191,10 @@ export function verifyTwoLayerChainPure({ tenantCode = 'hutech', entries = [], a
       sequence: entry.sequence,
       action: entry.action,
       policyVersion: entry.policyVersion,
+      targetAuditId: entry.targetAuditId || null,
       recordHash: entry.recordHash,
       piiPayloadHash: entry.piiPayloadHash,
-      retentionStatus: entry.piiRetention?.retentionStatus || 'NONE',
+      retentionStatus: entry.piiRetention?.retentionStatus || (entry.action === 'PII_PURGED_BY_RETENTION_JOB' ? 'SYSTEM' : 'MISSING'),
       status,
       detail,
       occurredAt: entry.occurredAt,
@@ -226,10 +253,14 @@ export class SovereignAuditService {
         orderBy: { sequence: 'desc' },
       });
 
+      const safeBefore = sanitizeJsonValue(beforeState);
+      const safeAfter = sanitizeJsonValue(afterState);
+      const safePii = sanitizeJsonValue(piiPayload ?? {});
+
       const sequence = last ? last.sequence + 1 : 1;
       const previousHash = last ? last.recordHash : `${SOVEREIGN_GENESIS_PREFIX}${code}`;
       const randomSalt = crypto.randomBytes(16).toString('hex');
-      const piiPayloadHash = computeLayer1PiiHash(piiPayload, randomSalt);
+      const piiPayloadHash = computeLayer1PiiHash(safePii, randomSalt);
       const occurredAt = new Date();
 
       const recordHash = computeLayer2RecordHash({
@@ -239,6 +270,8 @@ export class SovereignAuditService {
         actorId,
         action,
         policyVersion,
+        beforeState: safeBefore,
+        afterState: safeAfter,
         piiPayloadHash,
         retentionPolicyId,
         targetAuditId,
@@ -253,8 +286,8 @@ export class SovereignAuditService {
           actorId,
           action,
           policyVersion,
-          beforeState,
-          afterState,
+          beforeState: safeBefore,
+          afterState: safeAfter,
           piiPayloadHash,
           retentionPolicyId,
           targetAuditId,
@@ -265,7 +298,7 @@ export class SovereignAuditService {
               ? undefined
               : {
                   create: {
-                    piiPayload,
+                    piiPayload: safePii,
                     randomSalt,
                     retentionStatus: 'ACTIVE',
                   },
@@ -331,6 +364,8 @@ export class SovereignAuditService {
         actorId,
         action: 'PII_PURGED_BY_RETENTION_JOB',
         policyVersion: target.policyVersion,
+        beforeState: null,
+        afterState: null,
         piiPayloadHash,
         retentionPolicyId: target.retentionPolicyId,
         targetAuditId: target.id,

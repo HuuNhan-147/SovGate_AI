@@ -520,8 +520,8 @@ router.post('/:tenantCode/submit', authenticateToken, requireTenantAccess, runti
       return { ...record, sha256Proof: auditLog.sha256Hash };
     });
 
-    // Phase 5: Ghi Append-only CaseCheck #1 & Two-Layer Sovereign Audit Entry (non-blocking)
-    Promise.allSettled([
+    // Phase 5: Ghi Append-only CaseCheck #1, Two-Layer Sovereign Audit Entry và gom Incident nếu WAITING_SOURCE
+    const phase5Tasks = [
       IncidentRecoveryService.recordCaseCheck({
         tenantCode: tenant.code,
         requestId: created.id,
@@ -538,7 +538,24 @@ router.post('/:tenantCode/submit', authenticateToken, requireTenantAccess, runti
         afterState: { requestCode, decision: evalResult.decision },
         piiPayload: cleaned,
       }),
-    ]).catch(() => {});
+    ];
+    if (evalResult.decision === 'WAITING_SOURCE') {
+      phase5Tasks.push(
+        IncidentRecoveryService.openOrGroupIncident({
+          tenantCode: tenant.code,
+          sourceKey: 'ERP_ADAPTER',
+          errorSignature: 'WAITING_SOURCE',
+          requestId: created.id,
+          summary: evalResult.message,
+        })
+      );
+    }
+    const phase5Results = await Promise.allSettled(phase5Tasks);
+    for (const r of phase5Results) {
+      if (r.status === 'rejected') {
+        console.error('[Phase5][/submit] Lỗi ghi CaseCheck/SovereignAudit/Incident:', r.reason?.message || r.reason);
+      }
+    }
 
     res.status(201).json({
       success: true,
@@ -803,6 +820,43 @@ router.post('/:tenantCode/cases/direct-action', authenticateToken, requireTenant
 
         return { ...record, sha256Proof: auditLog.sha256Hash };
       });
+
+      // Phase 5: Đồng bộ ghi Append-only CaseCheck #1, Two-Layer Audit & gom Incident cho luồng Direct Action
+      const directPhase5Tasks = [
+        IncidentRecoveryService.recordCaseCheck({
+          tenantCode: tenant.code,
+          requestId: created.id,
+          policyVersion: activeVersion.version,
+          factSource: `DIRECT_ACTION:${actionType}`,
+          evaluatedNodes: evalResult.trace || [],
+          resultDecision: created.decision,
+        }),
+        SovereignAuditService.appendEntry({
+          tenantCode: tenant.code,
+          actorId: req.user?.id || null,
+          action: `DIRECT_ACTION_${actionType}`,
+          policyVersion: activeVersion.version,
+          afterState: { requestCode, decision: created.decision, bypassedLlm: true },
+          piiPayload: cleaned,
+        }),
+      ];
+      if (evalResult.decision === 'WAITING_SOURCE') {
+        directPhase5Tasks.push(
+          IncidentRecoveryService.openOrGroupIncident({
+            tenantCode: tenant.code,
+            sourceKey: 'ERP_ADAPTER',
+            errorSignature: 'WAITING_SOURCE',
+            requestId: created.id,
+            summary: evalResult.message,
+          })
+        );
+      }
+      const directPhase5Res = await Promise.allSettled(directPhase5Tasks);
+      for (const r of directPhase5Res) {
+        if (r.status === 'rejected') {
+          console.error('[Phase5][/direct-action] Lỗi ghi CaseCheck/SovereignAudit/Incident:', r.reason?.message || r.reason);
+        }
+      }
 
       return res.status(201).json({
         success: true,

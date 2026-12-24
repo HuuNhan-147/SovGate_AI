@@ -5,6 +5,37 @@
 import { useState, useEffect } from 'react';
 import api from '../../services/api';
 
+const DECISION_STYLE = {
+  PRECHECK_PASSED: { label: 'Đủ điều kiện tiền kiểm', cls: 'bg-emerald-100 text-emerald-900 border-emerald-200' },
+  WAITING_SOURCE: { label: 'Đang chờ nguồn dữ liệu', cls: 'bg-amber-100 text-amber-900 border-amber-200' },
+  ASK_CLARIFICATION: { label: 'Cần bổ sung thông tin', cls: 'bg-sky-100 text-sky-900 border-sky-200' },
+  ESCALATE_TO_STAFF: { label: 'Chuyển cán bộ thẩm định', cls: 'bg-indigo-100 text-indigo-900 border-indigo-200' },
+  BLOCK_PRECHECK: { label: 'Không đủ điều kiện', cls: 'bg-rose-100 text-rose-900 border-rose-200' },
+};
+
+const SOURCE_LABEL = {
+  ERP_TUITION_GATEWAY: 'Cổng ERP Học phí',
+  ERP_ADAPTER: 'Kết nối dữ liệu ERP',
+  TIMEOUT: 'Hết thời gian phản hồi',
+  WAITING_SOURCE: 'Thiếu dữ liệu nguồn',
+};
+
+function formatDecisionBadge(code) {
+  return DECISION_STYLE[code] || { label: code || 'Không xác định', cls: 'bg-slate-100 text-slate-800 border-slate-200' };
+}
+
+function formatSourceText(key) {
+  if (!key) return 'Nguồn hệ thống';
+  if (key.startsWith('INCIDENT_RECOVERY:')) {
+    const src = key.slice('INCIDENT_RECOVERY:'.length);
+    return `Phục hồi nguồn (${SOURCE_LABEL[src] || src})`;
+  }
+  if (key.startsWith('DIRECT_ACTION:')) {
+    return `Xử lý trực tiếp (${key.slice('DIRECT_ACTION:'.length)})`;
+  }
+  return SOURCE_LABEL[key] || key;
+}
+
 export function CaseCheckTimeline({ tenantCode, requestId }) {
   const [checks, setChecks] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -32,32 +63,58 @@ export function CaseCheckTimeline({ tenantCode, requestId }) {
   return (
     <div className="space-y-2 pt-3 border-t border-slate-200">
       <div className="text-xs font-bold text-slate-900">
-        Lịch sử Kiểm tra Bất biến (Append-only CaseCheck Timeline)
+        Lịch sử Kiểm tra Quy chế Bất biến (chỉ ghi nối tiếp, không ghi đè)
       </div>
       {loading ? (
         <div className="text-xs text-slate-500">Đang tải lịch sử kiểm tra...</div>
       ) : checks.length === 0 ? (
         <div className="text-xs text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-          Chưa có bản ghi CaseCheck nào cho hồ sơ này.
+          Chưa có lượt kiểm tra nào được ghi nhận cho hồ sơ này.
         </div>
       ) : (
         <div className="space-y-2">
-          {checks.map((c) => (
-            <div key={c.id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-bold text-slate-900">
-                  Lần kiểm tra #{c.checkIndex} — Quy chế ghim: <span className="font-mono">{c.policyVersion}</span>
-                </span>
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-900">
-                  {c.resultDecision}
-                </span>
+          {checks.map((c) => {
+            const badge = formatDecisionBadge(c.resultDecision);
+            const nodes = Array.isArray(c.evaluatedNodes) ? c.evaluatedNodes : [];
+            return (
+              <div key={c.id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-bold text-slate-900">
+                    Lần kiểm tra #{c.checkIndex} — Phiên bản quy chế ghim:{' '}
+                    <span className="font-mono">{c.policyVersion}</span>
+                  </span>
+                  <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${badge.cls}`}>
+                    {badge.label}
+                  </span>
+                </div>
+                <div className="text-[11px] text-slate-600">
+                  Nguồn dữ liệu: <strong>{formatSourceText(c.factSource)}</strong> · Thời điểm:{' '}
+                  {new Date(c.fetchedAt).toLocaleString('vi-VN')}
+                </div>
+                {nodes.length > 0 && (
+                  <div className="pt-1.5 border-t border-slate-200/80 space-y-1">
+                    <div className="text-[11px] font-semibold text-slate-700">Các mốc điều kiện đã đối chiếu:</div>
+                    {nodes.map((node, idx) => (
+                      <div
+                        key={node.nodeId || idx}
+                        className="text-[11px] bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2"
+                      >
+                        <div>
+                          <span className="font-semibold text-slate-800">{node.label || node.nodeId || `Mốc #${idx + 1}`}</span>
+                          {node.sourceClause && (
+                            <span className="text-slate-500"> · Căn cứ: {node.sourceClause}</span>
+                          )}
+                        </div>
+                        <span className="font-mono text-[10px] font-bold text-slate-700">
+                          {node.status || node.decision || 'ĐÃ KIỂM TRA'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-              <div className="text-[11px] text-slate-600">
-                Nguồn dữ liệu: <span className="font-mono">{c.factSource}</span> · Thời điểm:{' '}
-                {new Date(c.fetchedAt).toLocaleString('vi-VN')}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
@@ -69,6 +126,7 @@ export default function IncidentRecoveryPanel({ tenantCode, isStaff, onRecovered
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState('');
   const [feedback, setFeedback] = useState(null);
+  const [recoveryResults, setRecoveryResults] = useState([]);
 
   const loadIncidents = async () => {
     if (!tenantCode) return;
@@ -110,10 +168,12 @@ export default function IncidentRecoveryPanel({ tenantCode, isStaff, onRecovered
   const handleRecover = async (incidentId) => {
     setBusyId(incidentId);
     setFeedback(null);
+    setRecoveryResults([]);
     try {
       const res = await api.post(`/sovereign-ops/${tenantCode}/incidents/${incidentId}/recover`);
       if (res.data?.success) {
         const d = res.data.data;
+        setRecoveryResults(Array.isArray(d.results) ? d.results : []);
         setFeedback({
           ok: true,
           text: `Đã phục hồi nguồn và kiểm tra lại ${d.recheckedCount} hồ sơ theo đúng phiên bản quy chế gốc (Version Pinning). Bỏ qua ${d.skippedManualCount} hồ sơ đã xử lý thủ công.`,
@@ -158,11 +218,39 @@ export default function IncidentRecoveryPanel({ tenantCode, isStaff, onRecovered
 
       {feedback && (
         <div
-          className={`p-3 rounded-xl text-xs border ${
+          className={`p-3 rounded-xl text-xs border space-y-2 ${
             feedback.ok ? 'bg-emerald-50 text-emerald-900 border-emerald-200' : 'bg-rose-50 text-rose-900 border-rose-200'
           }`}
         >
-          {feedback.text}
+          <div>{feedback.text}</div>
+          {recoveryResults.length > 0 && (
+            <div className="bg-white rounded-lg border border-emerald-200 overflow-x-auto">
+              <table className="w-full text-[11px] text-left">
+                <thead className="bg-emerald-50/70 text-emerald-950 font-semibold border-b border-emerald-200">
+                  <tr>
+                    <th className="px-2.5 py-1.5">Mã hồ sơ</th>
+                    <th className="px-2.5 py-1.5">Quy chế ghim</th>
+                    <th className="px-2.5 py-1.5">Lượt kiểm tra</th>
+                    <th className="px-2.5 py-1.5">Trước phục hồi</th>
+                    <th className="px-2.5 py-1.5">Sau phục hồi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {recoveryResults.map((row) => (
+                    <tr key={row.requestId}>
+                      <td className="px-2.5 py-1.5 font-mono font-bold text-slate-900">{row.requestCode}</td>
+                      <td className="px-2.5 py-1.5 font-mono text-blue-900">{row.usedPolicyVersion}</td>
+                      <td className="px-2.5 py-1.5">Lần #{row.checkIndex}</td>
+                      <td className="px-2.5 py-1.5 text-amber-800">{formatDecisionBadge(row.previousDecision).label}</td>
+                      <td className="px-2.5 py-1.5 font-semibold text-emerald-900">
+                        {formatDecisionBadge(row.decision).label}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
@@ -184,9 +272,9 @@ export default function IncidentRecoveryPanel({ tenantCode, isStaff, onRecovered
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="font-mono font-bold text-slate-900">{inc.sourceKey}</span>
+                    <span className="font-bold text-slate-900">{SOURCE_LABEL[inc.sourceKey] || inc.sourceKey}</span>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-900">
-                      {inc.errorSignature}
+                      {SOURCE_LABEL[inc.errorSignature] || inc.errorSignature}
                     </span>
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${

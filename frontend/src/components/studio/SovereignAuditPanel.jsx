@@ -17,11 +17,34 @@ const STATUS_TEXT = {
   TAMPERED: 'Cảnh báo bị can thiệp (TAMPERED)',
 };
 
+const ANCHOR_STATUS_TEXT = {
+  VERIFIED: 'Khớp mốc neo (Đã xác thực)',
+  NO_ANCHOR_YET: 'Chưa chốt mốc neo',
+  TAMPERED: 'Cảnh báo lệch mốc neo (TAMPERED)',
+};
+
+const RETENTION_STATUS_TEXT = {
+  ACTIVE: 'Đang lưu có kỳ hạn',
+  PURGED_BY_POLICY: 'Đã xóa theo chính sách NĐ 13',
+  SYSTEM: 'Bản ghi hệ thống (không chứa PII)',
+  MISSING: 'Thiếu dữ liệu PII bất thường',
+};
+
+const ACTION_LABEL = {
+  SOVEREIGN_CASE_VERIFIED: 'Ghi nhận thẩm định hồ sơ',
+  DYNAMIC_PETITION_SUBMITTED: 'Tiếp nhận hồ sơ trực tuyến',
+  DIRECT_ACTION_CONFIRM_SUBMIT: 'Xác nhận nộp trực tiếp',
+  DIRECT_ACTION_ESCALATE_WITH_REASON: 'Chuyển cán bộ kèm giải trình',
+  PII_PURGED_BY_RETENTION_JOB: 'Xóa PII đúng hạn Nghị định 13',
+  INCIDENT_GROUP_RECOVERED: 'Phục hồi nhóm sự cố nguồn',
+};
+
 export default function SovereignAuditPanel({ tenantCode, isStaff }) {
   const [entries, setEntries] = useState([]);
   const [anchors, setAnchors] = useState([]);
   const [verifyReport, setVerifyReport] = useState(null);
   const [busyAction, setBusyAction] = useState('');
+  const [confirmPurgeId, setConfirmPurgeId] = useState('');
   const [feedback, setFeedback] = useState(null);
 
   const loadLedger = async () => {
@@ -96,6 +119,7 @@ export default function SovereignAuditPanel({ tenantCode, isStaff }) {
 
   const handlePurgePii = async (entryId) => {
     setBusyAction(`purge:${entryId}`);
+    setConfirmPurgeId('');
     setFeedback(null);
     try {
       const res = await api.post(`/sovereign-ops/${tenantCode}/audit/${entryId}/purge-pii`);
@@ -139,7 +163,7 @@ export default function SovereignAuditPanel({ tenantCode, isStaff }) {
           </button>
           <button
             type="button"
-            disabled={!isStaff || busyAction === 'anchor'}
+            disabled={!isStaff || busyAction === 'anchor' || entries.length === 0}
             onClick={handleAnchor}
             className="px-3 py-1.5 rounded-lg border border-blue-300 bg-blue-50 hover:bg-blue-100 text-xs font-bold text-blue-900 disabled:opacity-40 cursor-pointer"
           >
@@ -179,8 +203,8 @@ export default function SovereignAuditPanel({ tenantCode, isStaff }) {
               Kết quả kiểm chứng chuỗi ({verifyReport.totalEntries} bản ghi):{' '}
               {verifyReport.chainValid ? 'TOÀN VẸN 100%' : 'PHÁT HIỆN CAN THIỆP (TAMPERED)'}
             </span>
-            <span className="font-mono text-[11px]">
-              Root Anchor: {verifyReport.anchorStatus}
+            <span className="text-[11px]">
+              Mốc neo Root Hash: <strong>{ANCHOR_STATUS_TEXT[verifyReport.anchorStatus] || verifyReport.anchorStatus}</strong>
             </span>
           </div>
           <div>
@@ -207,8 +231,9 @@ export default function SovereignAuditPanel({ tenantCode, isStaff }) {
         <div className="space-y-2">
           {entries.map((entry) => {
             const v = verifyMap.get(entry.id);
-            const retStatus = entry.piiRetention?.retentionStatus || 'SYSTEM';
+            const retStatus = entry.piiRetention?.retentionStatus || (entry.action === 'PII_PURGED_BY_RETENTION_JOB' ? 'SYSTEM' : 'MISSING');
             const canPurge = isStaff && retStatus === 'ACTIVE' && entry.action !== 'PII_PURGED_BY_RETENTION_JOB';
+            const isConfirming = confirmPurgeId === entry.id;
             return (
               <div
                 key={entry.id}
@@ -217,7 +242,7 @@ export default function SovereignAuditPanel({ tenantCode, isStaff }) {
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono font-bold text-slate-900">#{entry.sequence}</span>
-                    <span className="font-semibold text-blue-900">{entry.action}</span>
+                    <span className="font-semibold text-blue-900">{ACTION_LABEL[entry.action] || entry.action}</span>
                     <span className="font-mono text-[11px] text-slate-500">({entry.policyVersion})</span>
                     {v && (
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${STATUS_BADGE[v.status] || ''}`}>
@@ -226,22 +251,58 @@ export default function SovereignAuditPanel({ tenantCode, isStaff }) {
                     )}
                   </div>
                   <div className="text-[11px] font-mono text-slate-500 truncate">
-                    recordHash: {entry.recordHash}
+                    Mã băm (recordHash): {entry.recordHash}
                   </div>
                   <div className="text-[11px] text-slate-600">
-                    Trạng thái PII (Nghị định 13): <strong>{retStatus}</strong>
+                    Trạng thái PII (Nghị định 13): <strong>{RETENTION_STATUS_TEXT[retStatus] || retStatus}</strong>
+                    {entry.targetAuditId && (
+                      <span className="ml-2 text-slate-500">
+                        · Tham chiếu bản ghi xóa: <span className="font-mono">{entry.targetAuditId}</span>
+                      </span>
+                    )}
                   </div>
+                  {v?.detail && (
+                    <div
+                      className={`text-[11px] ${
+                        v.status === 'TAMPERED' ? 'text-rose-800 font-semibold' : 'text-slate-600'
+                      }`}
+                    >
+                      Chi tiết kiểm chứng: {v.detail}
+                    </div>
+                  )}
                 </div>
 
                 {canPurge && (
-                  <button
-                    type="button"
-                    disabled={busyAction === `purge:${entry.id}`}
-                    onClick={() => handlePurgePii(entry.id)}
-                    className="px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold shrink-0 cursor-pointer disabled:opacity-40"
-                  >
-                    {busyAction === `purge:${entry.id}` ? 'Đang xóa PII...' : 'Xóa PII theo hạn NĐ 13'}
-                  </button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {isConfirming ? (
+                      <>
+                        <button
+                          type="button"
+                          disabled={busyAction === `purge:${entry.id}`}
+                          onClick={() => handlePurgePii(entry.id)}
+                          className="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold cursor-pointer disabled:opacity-40"
+                        >
+                          {busyAction === `purge:${entry.id}` ? 'Đang xóa...' : 'Xác nhận xóa vĩnh viễn'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmPurgeId('')}
+                          className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer"
+                        >
+                          Hủy
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={busyAction === `purge:${entry.id}`}
+                        onClick={() => setConfirmPurgeId(entry.id)}
+                        className="px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold cursor-pointer disabled:opacity-40"
+                      >
+                        Xóa PII theo hạn NĐ 13
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
             );

@@ -16,8 +16,22 @@ import {
 } from '../services/SovereignAuditService.js';
 import { IncidentRecoveryService } from '../services/IncidentRecoveryService.js';
 import { DEFAULT_TENANTS } from '../prisma/seedTenants.js';
+import { requireStaffOrDean } from '../middlewares/authMiddleware.js';
 
-function buildEntry({ id, tenantCode, sequence, previousHash, action, policyVersion = 'v1.0', piiPayload = {}, randomSalt = 'salt123', targetAuditId = null, occurredAt = new Date('2026-12-24T01:00:00Z') }) {
+function buildEntry({
+  id,
+  tenantCode,
+  sequence,
+  previousHash,
+  action,
+  policyVersion = 'v1.0',
+  beforeState = null,
+  afterState = null,
+  piiPayload = {},
+  randomSalt = 'salt123',
+  targetAuditId = null,
+  occurredAt = new Date('2026-12-24T01:00:00Z'),
+}) {
   const piiPayloadHash = computeLayer1PiiHash(piiPayload, randomSalt);
   const recordHash = computeLayer2RecordHash({
     tenantCode,
@@ -26,6 +40,8 @@ function buildEntry({ id, tenantCode, sequence, previousHash, action, policyVers
     actorId: 'staff_1',
     action,
     policyVersion,
+    beforeState,
+    afterState,
     piiPayloadHash,
     retentionPolicyId: 'ND13_7D',
     targetAuditId,
@@ -39,6 +55,8 @@ function buildEntry({ id, tenantCode, sequence, previousHash, action, policyVers
     actorId: 'staff_1',
     action,
     policyVersion,
+    beforeState,
+    afterState,
     piiPayloadHash,
     retentionPolicyId: 'ND13_7D',
     targetAuditId,
@@ -208,4 +226,95 @@ test('Incident Recovery + Version Pinning: hồ sơ WAITING_SOURCE nộp ở v1.
 
   assert.equal(usedPolicyVersion, 'v1.0');
   assert.equal(evalResult.decision, 'PRECHECK_PASSED');
+});
+
+test('P0 Cryptographic Guards: bắt TAMPERED khi sửa afterState, xóa hẳn row PiiRetentionStore, hoặc đứt previousHash trên chính dòng lỗi', () => {
+  const tenantCode = 'hutech';
+  const genesis = `${SOVEREIGN_GENESIS_PREFIX}${tenantCode}`;
+
+  const e1 = buildEntry({
+    id: 'g1',
+    tenantCode,
+    sequence: 1,
+    previousHash: genesis,
+    action: 'STAFF_DECISION',
+    beforeState: { status: 'ESCALATED' },
+    afterState: { status: 'REJECTED' },
+    piiPayload: { student: 'SV01' },
+    randomSalt: 'salt_g1',
+  });
+  const e2 = buildEntry({
+    id: 'g2',
+    tenantCode,
+    sequence: 2,
+    previousHash: e1.recordHash,
+    action: 'STAFF_DECISION',
+    afterState: { status: 'APPROVED' },
+    piiPayload: { student: 'SV02' },
+    randomSalt: 'salt_g2',
+  });
+
+  // 1. Sửa afterState từ REJECTED -> APPROVED trong DB -> phải bắt TAMPERED!
+  const e1TamperedAfter = structuredClone(e1);
+  e1TamperedAfter.afterState = { status: 'APPROVED' };
+  const repAfter = verifyTwoLayerChainPure({ tenantCode, entries: [e1TamperedAfter, e2], anchors: [] });
+  assert.equal(repAfter.chainValid, false);
+  assert.equal(repAfter.entries[0].status, 'TAMPERED');
+  assert.equal(repAfter.summary.tamperedCount, 1);
+
+  // 2. DBA chạy DELETE xóa hẳn dòng PiiRetentionStore (piiRetention = null) không có block purge -> phải bắt TAMPERED!
+  const e1DeletedRow = structuredClone(e1);
+  e1DeletedRow.piiRetention = null;
+  const repRowDel = verifyTwoLayerChainPure({ tenantCode, entries: [e1DeletedRow, e2], anchors: [] });
+  assert.equal(repRowDel.chainValid, false);
+  assert.equal(repRowDel.entries[0].status, 'TAMPERED');
+  assert.equal(repRowDel.summary.tamperedCount, 1);
+
+  // 3. Sửa previousHash của e2 và tự tính lại recordHash riêng cho e2 -> chính dòng #2 phải hiện status = TAMPERED!
+  const e2BrokenLink = buildEntry({
+    id: 'g2',
+    tenantCode,
+    sequence: 2,
+    previousHash: 'FAKE_PREV_HASH_0000',
+    action: 'STAFF_DECISION',
+    afterState: { status: 'APPROVED' },
+    piiPayload: { student: 'SV02' },
+    randomSalt: 'salt_g2',
+  });
+  const repLink = verifyTwoLayerChainPure({ tenantCode, entries: [e1, e2BrokenLink], anchors: [] });
+  assert.equal(repLink.chainValid, false);
+  assert.equal(repLink.entries[1].status, 'TAMPERED');
+  assert.equal(repLink.summary.tamperedCount, 1);
+});
+
+test('P0 Version Pinning Fail-Closed & RBAC: giữ WAITING_SOURCE khi thiếu bản quy chế gốc và chặn STUDENT bằng 403', () => {
+  const hutechV1 = structuredClone(DEFAULT_TENANTS.find((t) => t.code === 'hutech').bundle);
+  const res = IncidentRecoveryService.evaluatePinnedPolicy({
+    policyVersions: [{ version: 'v1.1', status: 'ACTIVE', bundle: hutechV1 }],
+    pinnedVersion: 'v1.0',
+    procedureCode: 'XNSV_CHUNG',
+    serverFacts: {},
+    clientFormData: {},
+  });
+  assert.equal(res.missingPinnedVersion, true);
+  assert.equal(res.usedPolicyVersion, 'v1.0');
+  assert.equal(res.evalResult.decision, 'WAITING_SOURCE');
+
+  // Kiểm tra RBAC: STUDENT bị chặn 403 khi gọi endpoint yêu cầu STAFF/DEAN
+  let statusCode = 200;
+  let calledNext = false;
+  requireStaffOrDean(
+    { user: { id: 'stu1', role: 'STUDENT', tenantCode: 'hutech' } },
+    {
+      status(code) {
+        statusCode = code;
+        return { json() {} };
+      },
+    },
+    () => {
+      calledNext = true;
+    }
+  );
+  assert.equal(statusCode, 403);
+  assert.equal(calledNext, false);
 });
