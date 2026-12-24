@@ -16,7 +16,7 @@ dependencies: [1]
 1. **Số đo:** viết script chạy PII vault, executor, mô phỏng; commit bộ dữ liệu; thay số trong proposal bằng kết quả chạy thật. Không dựng dữ liệu để ra đúng số cũ. Số nào không chạy lại được thì xóa.
 2. **Sửa các câu chưa đúng với mã tại thời điểm nộp:**
    - Che họ tên và MSSV: chưa nối (sửa ở phase 6).
-   - Người bị chặn vẫn nộp được: route nộp đang trả 422.
+   - Người bị chặn vẫn nộp được: route nộp đang trả 422 (đội sẽ sửa ở đợt 2; nếu chưa sửa lúc nộp thì ghi là kế hoạch). <!-- Updated: Validation Session 1 - gửi được hết -->
    - Suy luận bằng VNPT: còn fallback Gemini/OpenAI.
    - Chính sách lưu và xóa ảnh OCR: server chưa nhận ảnh.
    - Chuyển ca nhạy cảm sang cán bộ: chưa có.
