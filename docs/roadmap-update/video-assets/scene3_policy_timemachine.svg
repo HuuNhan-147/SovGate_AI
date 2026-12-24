@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071E4A"/>
+      <stop offset="55%" stop-color="#0B3B82"/>
+      <stop offset="100%" stop-color="#0F4C9C"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="emerald" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <circle cx="240" cy="180" r="320" fill="#38BDF8" opacity="0.08"/>
+  <circle cx="1680" cy="880" r="380" fill="#10B981" opacity="0.08"/>
+
+  <!-- Header -->
+  <text x="110" y="110" fill="#7DD3FC" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700" letter-spacing="3">SOVGATE AI · PHASE 1 &amp; PHASE 7</text>
+  <text x="110" y="175" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="56" font-weight="800">PDF-to-Policy Copilot → Policy Time-Machine</text>
+
+  <!-- Step 1: PDF Input -->
+  <rect x="110" y="260" width="380" height="620" rx="28" fill="url(#card)" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="2"/>
+  <rect x="150" y="310" width="300" height="72" rx="14" fill="#38BDF8" fill-opacity="0.2"/>
+  <text x="300" y="356" text-anchor="middle" fill="#E0F2FE" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700">1. PDF QUY CHẾ MỚI</text>
+  <rect x="170" y="425" width="260" height="310" rx="18" fill="#FFFFFF" fill-opacity="0.95"/>
+  <rect x="200" y="465" width="140" height="18" rx="6" fill="#0B3B82"/>
+  <rect x="200" y="505" width="200" height="12" rx="6" fill="#94A3B8"/>
+  <rect x="200" y="532" width="180" height="12" rx="6" fill="#94A3B8"/>
+  <rect x="200" y="575" width="200" height="58" rx="10" fill="#DBEAFE" stroke="#3B82F6" stroke-width="2"/>
+  <text x="300" y="612" text-anchor="middle" fill="#1E3A8A" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700">VNPT SmartReader</text>
+  <rect x="200" y="652" width="200" height="58" rx="10" fill="#DCFCE7" stroke="#10B981" stroke-width="2"/>
+  <text x="300" y="689" text-anchor="middle" fill="#065F46" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700">VNPT GenAI (DRAFT)</text>
+  <text x="300" y="810" text-anchor="middle" fill="#BAE6FD" font-family="Segoe UI, Arial, sans-serif" font-size="22">Tự sinh RuleNodes (AND/OR)</text>
+  <text x="300" y="844" text-anchor="middle" fill="#BAE6FD" font-family="Segoe UI, Arial, sans-serif" font-size="22">kèm trích dẫn Điều/Khoản</text>
+
+  <!-- Arrow 1 -->
+  <path d="M510 570 L585 570" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
+  <polygon points="585,554 615,570 585,586" fill="#38BDF8"/>
+
+  <!-- Step 2: Policy Time-Machine -->
+  <rect x="630" y="260" width="660" height="620" rx="28" fill="url(#card)" stroke="#F59E0B" stroke-opacity="0.7" stroke-width="3"/>
+  <rect x="670" y="310" width="580" height="72" rx="14" fill="#F59E0B" fill-opacity="0.22"/>
+  <text x="960" y="356" text-anchor="middle" fill="#FEF3C7" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="800">2. POLICY TIME-MACHINE (&lt; 1 GIÂY)</text>
+
+  <!-- Impact KPI boxes -->
+  <rect x="670" y="415" width="275" height="145" rx="18" fill="#EF4444" fill-opacity="0.2" stroke="#F87171" stroke-width="2"/>
+  <text x="700" y="458" fill="#FECACA" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="600">Đạt → Chặn cứng</text>
+  <text x="700" y="520" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="48" font-weight="800">40% RỦI RO</text>
+
+  <rect x="975" y="415" width="275" height="145" rx="18" fill="#F59E0B" fill-opacity="0.2" stroke="#FBBF24" stroke-width="2"/>
+  <text x="1005" y="458" fill="#FDE68A" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="600">Biến động tải Cán bộ</text>
+  <text x="1005" y="520" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="48" font-weight="800">+165%</text>
+
+  <!-- Zero-PII RIA Box -->
+  <rect x="670" y="590" width="580" height="150" rx="18" fill="#FFFFFF" fill-opacity="0.1" stroke="#7DD3FC" stroke-width="1.5"/>
+  <text x="700" y="635" fill="#7DD3FC" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700">VNPT GenAI Tham mưu Chính sách (Zero-PII)</text>
+  <text x="700" y="678" fill="#E2E8F0" font-family="Segoe UI, Arial, sans-serif" font-size="21">• Tua lại hồ sơ lịch sử ẩn danh (Read-Only)</text>
+  <text x="700" y="714" fill="#E2E8F0" font-family="Segoe UI, Arial, sans-serif" font-size="21">• Đề xuất Chuyển tiếp An toàn cho mốc gây sốc</text>
+
+  <!-- 1-Click Mitigation CTA -->
+  <rect x="740" y="772" width="440" height="72" rx="16" fill="url(#emerald)"/>
+  <text x="960" y="818" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="800">1-CLICK CHUYỂN TIẾP AN TOÀN</text>
+
+  <!-- Arrow 2 -->
+  <path d="M1310 570 L1385 570" stroke="#10B981" stroke-width="6" stroke-linecap="round"/>
+  <polygon points="1385,554 1415,570 1385,586" fill="#10B981"/>
+
+  <!-- Step 3: Safe Publish -->
+  <rect x="1430" y="260" width="380" height="620" rx="28" fill="url(#card)" stroke="#10B981" stroke-opacity="0.7" stroke-width="2.5"/>
+  <rect x="1470" y="310" width="300" height="72" rx="14" fill="#10B981" fill-opacity="0.24"/>
+  <text x="1620" y="356" text-anchor="middle" fill="#D1FAE5" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700">3. XUẤT BẢN AN TOÀN</text>
+
+  <circle cx="1620" cy="510" r="90" fill="#10B981" fill-opacity="0.2" stroke="#34D399" stroke-width="4"/>
+  <text x="1620" y="528" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="56" font-weight="800">0%</text>
+  <text x="1620" y="640" text-anchor="middle" fill="#A7F3D0" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700">HỒ SƠ BỊ CHẶN OAN</text>
+
+  <rect x="1475" y="685" width="290" height="58" rx="12" fill="#FFFFFF" fill-opacity="0.12"/>
+  <text x="1620" y="722" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700">Policy Linter: 3/3 PASS</text>
+
+  <rect x="1475" y="762" width="290" height="58" rx="12" fill="#FFFFFF" fill-opacity="0.12"/>
+  <text x="1620" y="799" text-anchor="middle" fill="#7DD3FC" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700">Publish v1.1 · SHA-256</text>
+
+  <text x="110" y="990" fill="#94A3B8" font-family="Segoe UI, Arial, sans-serif" font-size="22">SovGate AI · Team AgentX Prime · VNPT AI Hackathon (Track 1: The Dreamer)</text>
+</svg>
