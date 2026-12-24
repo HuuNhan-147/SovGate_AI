@@ -318,3 +318,33 @@ test('P0 Version Pinning Fail-Closed & RBAC: giữ WAITING_SOURCE khi thiếu b�
   assert.equal(statusCode, 403);
   assert.equal(calledNext, false);
 });
+
+test('P0 IncidentRecovery DB Columns: đọc đúng student.status và student.tuitionDebt (KHÔNG chấm nhầm SV bảo lưu/nợ HP thành ACTIVE/PAID)', async () => {
+  const mockDb = {
+    student: {
+      async findUnique() {
+        return {
+          id: 'stu_reserved',
+          studentCode: '2280601234',
+          status: 'RESERVED',
+          tuitionDebt: 5500000,
+        };
+      },
+    },
+    studentRequest: {
+      async count() {
+        return 2;
+      },
+    },
+  };
+
+  const facts = await IncidentRecoveryService._buildRealStudentFactsForRecovery(mockDb, 'hutech', {
+    studentId: 'stu_reserved',
+    contextCapsule: {},
+  });
+
+  assert.equal(facts.student.academicStatus, 'RESERVED');
+  assert.equal(facts.finance.tuitionStatus, 'DEBT');
+  assert.equal(facts.finance.tuitionDebt, 5500000);
+  assert.equal(facts.history.approvedCount, 2);
+});

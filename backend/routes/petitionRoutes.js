@@ -106,7 +106,13 @@ router.get('/', authenticateToken, async (req, res) => {
       return res.status(400).json({ success: false, message: 'Trạng thái hồ sơ không hợp lệ.' });
     }
     if (status) where.status = status;
-    if (req.user?.role === 'STUDENT') where.studentId = req.user.id;
+    if (req.user?.role === 'STUDENT') {
+      where.studentId = req.user.id;
+    }
+    // P0 Strict Tenant Isolation: lọc cứng theo tenantCode (chỉ ADMIN mới được xem đa đơn vị)
+    if (req.user?.role !== 'ADMIN') {
+      where.tenantCode = String(req.user?.tenantCode || 'hutech').trim().toLowerCase();
+    }
     const query = String(q).trim().slice(0, 100);
     if (query) where.OR = [
       { requestCode: { contains: query, mode: 'insensitive' } },
@@ -357,6 +363,13 @@ router.get('/:id', authenticateToken, async (req, res) => {
     if (req.user?.role === 'STUDENT' && petition.studentId !== req.user.id) {
       return res.status(403).json({ success: false, message: 'Bạn không có quyền xem hồ sơ của sinh viên khác.' });
     }
+    if (req.user?.role !== 'ADMIN') {
+      const userTenant = String(req.user?.tenantCode || 'hutech').trim().toLowerCase();
+      const petTenant = String(petition.tenantCode || 'hutech').trim().toLowerCase();
+      if (userTenant !== petTenant) {
+        return res.status(403).json({ success: false, message: 'Không được phép truy cập chéo hồ sơ của đơn vị khác.' });
+      }
+    }
 
     res.json({ success: true, data: petition });
   } catch (error) {
@@ -450,6 +463,16 @@ router.post('/:id/reject', authenticateToken, requireStaffOrDean, async (req, re
       return res.status(400).json({ success: false, message: 'Bắt buộc phải cung cấp lý do từ chối đơn.' });
     }
 
+    if (req.user?.role !== 'ADMIN') {
+      const targetReq = await prisma.studentRequest.findFirst({
+        where: { OR: [{ id: req.params.id }, { requestCode: req.params.id }] },
+        select: { tenantCode: true },
+      });
+      if (targetReq && String(targetReq.tenantCode || 'hutech').toLowerCase() !== String(req.user?.tenantCode || 'hutech').toLowerCase()) {
+        return res.status(403).json({ success: false, message: 'Không được phép từ chối hồ sơ thuộc đơn vị khác.' });
+      }
+    }
+
     const { default: AcademicWorkflowService } = await import('../services/AcademicWorkflowService.js');
 
     const result = await AcademicWorkflowService.staffDecision({
@@ -482,6 +505,16 @@ router.post('/:id/rollback', authenticateToken, requireStaffOrDean, async (req, 
     const { reason = 'Can thiệp dừng và ghi đè bởi Quản trị viên' } = req.body;
     const actorType = req.user?.role || 'STAFF';
     const staffName = req.user?.fullName || req.body?.staffName || 'Giám khảo / Cán bộ Quản lý';
+
+    if (req.user?.role !== 'ADMIN') {
+      const targetReq = await prisma.studentRequest.findFirst({
+        where: { OR: [{ id: req.params.id }, { requestCode: req.params.id }] },
+        select: { tenantCode: true },
+      });
+      if (targetReq && String(targetReq.tenantCode || 'hutech').toLowerCase() !== String(req.user?.tenantCode || 'hutech').toLowerCase()) {
+        return res.status(403).json({ success: false, message: 'Không được phép hoàn tác hồ sơ thuộc đơn vị khác.' });
+      }
+    }
     const { default: AcademicWorkflowService } = await import('../services/AcademicWorkflowService.js');
 
     const result = await AcademicWorkflowService.rollbackRequest({

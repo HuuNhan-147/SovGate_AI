@@ -228,6 +228,9 @@ router.post('/:tenantCode/ocr/verify', authenticateToken, requireTenantAccess, a
     }
 
     const ocrKind = /cccd/i.test(String(fieldKey)) ? 'cccd' : 'receipt';
+    const isLiveVnptOcr = Boolean(process.env.VNPT_EKYC_OCR_ENDPOINT?.trim() && process.env.VNPT_EKYC_API_KEY?.trim());
+    const ocrMode = isLiveVnptOcr ? 'VNPT_EKYC_LIVE' : 'DEMO_OCR_SIMULATION';
+
     const verificationToken = issueOcrVerificationToken({
       tenantCode: req.tenantCode,
       userId: req.user?.id,
@@ -240,10 +243,13 @@ router.post('/:tenantCode/ocr/verify', authenticateToken, requireTenantAccess, a
       success: true,
       data: {
         ocrKind,
+        ocrMode,
         fieldKey: String(fieldKey),
         fileName: cleanFileName,
         verificationToken,
-        extractedSummary: `Đã xác thực tệp ${cleanFileName} qua máy chủ (ảnh gốc không lưu theo Nghị định 13)`,
+        extractedSummary: isLiveVnptOcr
+          ? `Đã đối chiếu tệp ${cleanFileName} qua VNPT eKYC OCR Live (Zero-Retention NĐ 13)`
+          : `[Chế độ Demo Sandbox] Đã cấp mã xác thực tệp ${cleanFileName} (sẵn sàng nối VNPT eKYC OCR Live, không lưu ảnh gốc)`,
       },
     });
   } catch (err) {

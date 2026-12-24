@@ -184,16 +184,19 @@ export class IncidentRecoveryService {
       if (Number.isFinite(diff) && diff >= 0 && diff <= 12) yearsEnrolled = diff;
     }
 
+    const debtAmount = Number(student?.tuitionDebt || 0);
+    const derivedTuitionStatus = debtAmount > 0 ? 'DEBT' : 'PAID';
+
     return {
       student: {
-        academicStatus: student?.academicStatus || 'ACTIVE',
+        academicStatus: student?.status || 'ACTIVE',
         yearsEnrolled,
         enrolledCredits: 18,
       },
       finance: {
-        tuitionStatus: student?.tuitionStatus || 'PAID',
-        hasValidExtension: student?.tuitionStatus === 'PAID',
-        tuitionDebt: student?.tuitionStatus === 'DEBT' ? 1 : 0,
+        tuitionStatus: derivedTuitionStatus,
+        hasValidExtension: derivedTuitionStatus === 'PAID',
+        tuitionDebt: debtAmount,
       },
       ocr: {
         receiptVerified: Boolean(reqRecord.contextCapsule?.ocrReceiptVerified),

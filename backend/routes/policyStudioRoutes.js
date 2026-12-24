@@ -2,7 +2,7 @@
 // API Routes cho SovGate AI — Dynamic Policy Studio (Phase 1)
 
 import express from 'express';
-import { authenticateToken, requireStaffOrDean } from '../middlewares/authMiddleware.js';
+import { authenticateToken, requireStaffOrDean, requireTenantAccess } from '../middlewares/authMiddleware.js';
 import { FACT_CATALOG, ALLOWED_OPERATORS, PRECHECK_DECISIONS } from '../services/FactCatalog.js';
 import { PolicyLinterService } from '../services/PolicyLinterService.js';
 import { PdfToPolicyService } from '../services/PdfToPolicyService.js';
@@ -45,7 +45,7 @@ router.get('/tenants', authenticateToken, async (req, res) => {
 });
 
 // 3. Lấy lịch sử phiên bản của 1 Tenant (ẩn DRAFT & lintReport nội bộ nếu là STUDENT)
-router.get('/tenants/:tenantCode/versions', authenticateToken, async (req, res) => {
+router.get('/tenants/:tenantCode/versions', authenticateToken, requireTenantAccess, async (req, res) => {
   try {
     const isStaff = ['STAFF', 'DEAN', 'ADMIN'].includes(req.user?.role);
     const tenant = await TenantPolicyService.getTenantWithVersions(req.params.tenantCode);
@@ -68,7 +68,7 @@ router.get('/tenants/:tenantCode/versions', authenticateToken, async (req, res) 
 });
 
 // 4. Cập nhật thông tin đơn vị (Tab 1)
-router.patch('/tenants/:tenantCode', authenticateToken, requireStaffOrDean, async (req, res) => {
+router.patch('/tenants/:tenantCode', authenticateToken, requireStaffOrDean, requireTenantAccess, async (req, res) => {
   try {
     const updated = await TenantPolicyService.updateTenantMetadata(req.params.tenantCode, {
       ...(req.body || {}),
@@ -97,7 +97,7 @@ function validateBundlePayloadLimits(bundle) {
 }
 
 // 5. Lưu bản nháp DRAFT (Tab 1 & Tab 2)
-router.post('/tenants/:tenantCode/draft', authenticateToken, requireStaffOrDean, async (req, res) => {
+router.post('/tenants/:tenantCode/draft', authenticateToken, requireStaffOrDean, requireTenantAccess, async (req, res) => {
   try {
     const { bundle, changeSummary } = req.body || {};
     const limitErr = validateBundlePayloadLimits(bundle);
@@ -119,7 +119,7 @@ router.post('/tenants/:tenantCode/draft', authenticateToken, requireStaffOrDean,
 });
 
 // 6. Chạy Policy Linter + 3 Ca Kiểm thử Đối kháng (Tab 2)
-router.post('/tenants/:tenantCode/lint', authenticateToken, async (req, res) => {
+router.post('/tenants/:tenantCode/lint', authenticateToken, requireTenantAccess, async (req, res) => {
   try {
     const tenant = await TenantPolicyService.getTenantWithVersions(req.params.tenantCode);
     const { bundle } = req.body || {};
@@ -141,7 +141,7 @@ router.post('/tenants/:tenantCode/lint', authenticateToken, async (req, res) => 
 });
 
 // 7. Chạy Dry-Run Simulator (Tab 2)
-router.post('/tenants/:tenantCode/dry-run', authenticateToken, async (req, res) => {
+router.post('/tenants/:tenantCode/dry-run', authenticateToken, requireTenantAccess, async (req, res) => {
   try {
     const { bundle, procedureCode, serverFacts, clientFormData } = req.body || {};
     if (bundle) {
@@ -165,7 +165,7 @@ router.post('/tenants/:tenantCode/dry-run', authenticateToken, async (req, res) 
 });
 
 // 8. PDF-to-Policy Copilot (VNPT SmartReader + VNPT GenAI)
-router.post('/tenants/:tenantCode/pdf-to-policy', authenticateToken, requireStaffOrDean, async (req, res) => {
+router.post('/tenants/:tenantCode/pdf-to-policy', authenticateToken, requireStaffOrDean, requireTenantAccess, async (req, res) => {
   try {
     const tenant = await TenantPolicyService.getTenantWithVersions(req.params.tenantCode);
     const { rawText, fileBase64, fileName } = req.body || {};
@@ -188,7 +188,7 @@ router.post('/tenants/:tenantCode/pdf-to-policy', authenticateToken, requireStaf
 });
 
 // 9. Publish phiên bản ACTIVE (Bắt buộc đạt Linter + Ghi Audit SHA-256)
-router.post('/tenants/:tenantCode/publish', authenticateToken, requireStaffOrDean, async (req, res) => {
+router.post('/tenants/:tenantCode/publish', authenticateToken, requireStaffOrDean, requireTenantAccess, async (req, res) => {
   try {
     const { bundle, changeSummary } = req.body || {};
     if (bundle) {
@@ -212,7 +212,7 @@ router.post('/tenants/:tenantCode/publish', authenticateToken, requireStaffOrDea
 });
 
 // 10. Rollback 1-Click về phiên bản cũ (Tab 4)
-router.post('/tenants/:tenantCode/rollback', authenticateToken, requireStaffOrDean, async (req, res) => {
+router.post('/tenants/:tenantCode/rollback', authenticateToken, requireStaffOrDean, requireTenantAccess, async (req, res) => {
   try {
     const { targetVersionId } = req.body || {};
     const restored = await TenantPolicyService.rollbackPolicy(req.params.tenantCode, {
@@ -230,7 +230,7 @@ router.post('/tenants/:tenantCode/rollback', authenticateToken, requireStaffOrDe
 });
 
 // 11. Gửi thử Email cấu hình SMTP (Phase 2 — Tab 1 Policy Studio)
-router.post('/tenants/:tenantCode/test-email', authenticateToken, requireStaffOrDean, testEmailLimiter, async (req, res) => {
+router.post('/tenants/:tenantCode/test-email', authenticateToken, requireStaffOrDean, requireTenantAccess, testEmailLimiter, async (req, res) => {
   try {
     const tenant = await TenantPolicyService.getTenantWithVersions(req.params.tenantCode);
     const { toEmail, sampleDecision = 'APPROVE' } = req.body || {};

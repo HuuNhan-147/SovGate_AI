@@ -51,11 +51,12 @@ const TOKEN_REGEX = /\[PII_[A-Z]+_\d+_[a-f0-9]{4}\]/g;
 const MAX_TOKEN_PREFIX_LEN = 32;
 
 export class ReversiblePiiVault {
-  constructor() {
+  constructor({ knownPii = null } = {}) {
     this._nonce = crypto.randomBytes(2).toString('hex');
     this._tokenToValue = new Map();
     this._valueToToken = new Map();
-    this._counters = { CCCD: 0, EMAIL: 0, PHONE: 0, ADDRESS: 0 };
+    this._counters = { CCCD: 0, EMAIL: 0, PHONE: 0, ADDRESS: 0, NAME: 0, IDCODE: 0 };
+    this._knownPii = knownPii && typeof knownPii === 'object' ? knownPii : null;
     this._destroyed = false;
   }
 
@@ -80,6 +81,22 @@ export class ReversiblePiiVault {
   maskText(inputText) {
     if (inputText == null) return '';
     let masked = String(inputText);
+
+    // Ẩn danh chính xác 100% dữ liệu cá nhân cơ bản đã biết (Họ tên, MSSV, Ngày sinh — Điều 2 NĐ 13)
+    if (this._knownPii) {
+      const pairs = [
+        ['NAME', this._knownPii.fullName],
+        ['IDCODE', this._knownPii.studentCode],
+        ['IDCODE', this._knownPii.birthDate],
+      ];
+      for (const [type, rawVal] of pairs) {
+        const clean = String(rawVal || '').trim();
+        if (clean.length >= 4) {
+          const escaped = clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          masked = masked.replace(new RegExp(escaped, 'gi'), (m) => this._register(type, m));
+        }
+      }
+    }
 
     for (const rule of PII_PATTERNS) {
       masked = masked.replace(rule.regex, (...args) => {

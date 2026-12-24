@@ -57,24 +57,36 @@ router.get('/models', (req, res) => {
     const formattedGemini = geminiList.map((id) => ({ id, ...formatGeminiMeta(id) }));
     const formattedOpenAI = openAiList.map((id) => ({ id, ...formatOpenAIMeta(id) }));
 
+    const exposeCloudFallback = String(process.env.EXPOSE_CLOUD_FALLBACK_MODELS || '').toLowerCase() === 'true';
+    const vnptModelId = process.env.VNPT_AI_MODEL || 'vnpt-genai-standard';
+
     const result = [
       {
         id: 'auto',
-        name: 'Tự Động (Auto Multi-Provider)',
-        shortName: 'Tự động',
-        badge: '🛡️ Chống sập 503',
-        speed: 'Thích ứng',
-        provider: 'auto',
-        description: 'Tự động kích hoạt mô hình nhanh nhất và tự đổi chéo giữa Gemini và OpenAI khi quá tải.',
+        name: 'VNPT GenAI (Sovereign-First)',
+        shortName: 'VNPT GenAI',
+        badge: 'Sovereign AI · Nghị định 13',
+        speed: 'Tối ưu nội địa',
+        recommended: true,
+        provider: 'vnpt',
+        description: 'Ưu tiên định tuyến qua hạ tầng VNPT AI kèm lớp ẩn danh Reversible PII Vault.',
       },
-      ...formattedOpenAI,
-      ...formattedGemini,
+      {
+        id: vnptModelId,
+        name: 'VNPT GenAI Standard',
+        shortName: 'VNPT Standard',
+        badge: 'Chuẩn Tiếng Việt',
+        speed: 'Ổn định',
+        provider: 'vnpt',
+        description: 'Mô hình ngôn ngữ Tiếng Việt chủ quyền trên nền tảng VNPT AI.',
+      },
+      ...(exposeCloudFallback ? [...formattedOpenAI, ...formattedGemini] : []),
     ];
 
     return res.json({
       success: true,
       models: result,
-      defaultModel: process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite',
+      defaultModel: 'auto',
     });
   } catch (error) {
     respondServerError(req, res, error);

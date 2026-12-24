@@ -24,44 +24,24 @@ import { CONFIRMATION_FORMS } from '../config/confirmationForms';
 export const AI_MODELS = [
   {
     id: 'auto',
-    name: 'Tự Động (Auto Multi-Provider)',
-    shortName: 'Tự động',
-    speed: 'Thích ứng',
-    badge: '🛡️ Chống sập 503',
-    badgeColor: 'bg-amber-50 text-amber-700 border-amber-200',
-    description: 'Tự động kích hoạt mô hình nhanh nhất và tự đổi chéo giữa Gemini và OpenAI khi quá tải.',
-    provider: 'auto',
-  },
-  {
-    id: 'gpt-4o-mini',
-    name: 'GPT-4o Mini',
-    shortName: '4o Mini',
-    speed: 'Đo theo lượt',
-    badge: '🚀 Siêu tốc & Kinh tế',
-    badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    description: 'Mô hình OpenAI siêu tốc ~1s, chi phí cực thấp, gọi Tool nghiệp vụ rất nhạy.',
-    provider: 'openai',
-  },
-  {
-    id: 'gpt-6.1-sol',
-    name: 'GPT-6.1 Sol',
-    shortName: '6.1 Sol',
-    speed: 'Đo theo lượt',
-    badge: '👑 Flagship Reasoning',
-    badgeColor: 'bg-purple-50 text-purple-700 border-purple-200',
-    description: 'Khả năng suy luận quy chế sâu nhất, gọi Tool qua Responses API chuẩn xác.',
-    provider: 'openai',
-  },
-  {
-    id: 'gemini-3.1-flash-lite',
-    name: 'Gemini 3.1 Flash Lite',
-    shortName: '3.1 Flash Lite',
-    speed: 'Đo theo lượt',
-    badge: '⚡ Mặc định',
-    badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    description: 'Thời gian phản hồi thực tế được hiển thị sau mỗi lượt xử lý.',
+    name: 'VNPT GenAI (Sovereign-First)',
+    shortName: 'VNPT GenAI',
+    speed: 'Tối ưu nội địa',
+    badge: 'Sovereign AI · NĐ 13',
+    badgeColor: 'bg-blue-50 text-blue-800 border-blue-200',
+    description: 'Ưu tiên định tuyến qua hạ tầng VNPT AI kèm lớp ẩn danh Reversible PII Vault.',
     recommended: true,
-    provider: 'gemini',
+    provider: 'vnpt',
+  },
+  {
+    id: 'vnpt-genai-standard',
+    name: 'VNPT GenAI Standard',
+    shortName: 'VNPT Standard',
+    speed: 'Ổn định',
+    badge: 'Chuẩn Tiếng Việt',
+    badgeColor: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    description: 'Mô hình ngôn ngữ Tiếng Việt chủ quyền trên nền tảng VNPT AI.',
+    provider: 'vnpt',
   },
 ];
 
@@ -80,8 +60,8 @@ export default function StudentWorkspacePage({
   const activeDraft = isOpenWorkflow(workflow.draft) ? workflow.draft : null;
   const workflowCardRef = useRef(null);
 
-  // Chế độ làm việc bên Cổng Sinh viên: 'CHAT' (Trợ lý trò chuyện) | 'DYNAMIC_FORM' (Nộp hồ sơ Quy chế động Đa đơn vị)
-  const [workspaceMode, setWorkspaceMode] = useState('CHAT');
+  // Chế độ làm việc bên Cổng Người dùng: mở mặc định DYNAMIC_FORM (SovGate Multi-Tenant + Action Card <100ms + Voice Kiosk)
+  const [workspaceMode, setWorkspaceMode] = useState('DYNAMIC_FORM');
   const [kioskVoiceMode, setKioskVoiceMode] = useState(false);
   const [lastVoiceTranscript, setLastVoiceTranscript] = useState('');
 
@@ -184,7 +164,7 @@ export default function StudentWorkspacePage({
       {
         id: 'welcome',
         sender: 'agent',
-        text: `Chào bạn **${currentAccount.name}** nhé! 👋\n\nMình là **EduRef AI** — Trợ lý học vụ số của trường.\n\nMình có thể hỗ trợ bạn cấp **Giấy xác nhận sinh viên** siêu tốc (để vay vốn ngân hàng, tạm hoãn NVQS, làm vé xe buýt, bổ sung hồ sơ học bổng, xin visa...) hoặc giải đáp các thắc mắc về quy chế đào tạo.\n\nHôm nay bạn cần mình hỗ trợ thủ tục gì nè?`,
+        text: `Xin chào **${currentAccount.name}**.\n\nTôi là **SovGate AI** — Trợ lý Tiền kiểm Quy chế & Hành chính số (tích hợp hệ sinh thái VNPT AI, tuân thủ Nghị định 13/2023/NĐ-CP).\n\nTôi có thể hỗ trợ bạn kiểm tra điều kiện quy chế tức thì, điền nhanh biểu mẫu theo đơn vị hoặc tra cứu trạng thái hồ sơ. Bạn cần hỗ trợ thủ tục nào hôm nay?`,
         timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
       },
     ];
@@ -207,9 +187,10 @@ export default function StudentWorkspacePage({
   const [modelsList, setModelsList] = useState(AI_MODELS);
   const [selectedModel, setSelectedModel] = useState(() => {
     try {
-      return localStorage.getItem('eduref_selected_model') || 'gemini-3.1-flash-lite';
+      const saved = localStorage.getItem('sovgate_selected_model');
+      return saved || 'auto';
     } catch (e) {
-      return 'gemini-3.1-flash-lite';
+      return 'auto';
     }
   });
   const [isModelDropdownOpen, setIsModelDropdownOpen] = useState(false);
@@ -231,7 +212,7 @@ export default function StudentWorkspacePage({
 
   useEffect(() => {
     try {
-      localStorage.setItem('eduref_selected_model', selectedModel);
+      localStorage.setItem('sovgate_selected_model', selectedModel);
     } catch (e) {}
   }, [selectedModel]);
 

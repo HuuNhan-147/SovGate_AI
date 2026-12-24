@@ -222,11 +222,11 @@ export const DEFAULT_TENANTS = [
       procedures: [
         {
           code: 'WARD_RESIDENCE_CERT',
-          name: 'Xác nhận Thông tin Cư trú / Bản sao Hộ tịch',
-          intentKeywords: ['cư trú', 'hộ tịch', 'phường', 'xác nhận cư trú', 'một cửa'],
+          name: 'Tiền kiểm Hồ sơ Một cửa (Chứng thực / Bảo trợ Xã hội)',
+          intentKeywords: ['chứng thực', 'bảo trợ xã hội', 'một cửa', 'phường', 'tiền kiểm hồ sơ', 'cư trú'],
           requiredFields: [
-            { key: 'citizenPurpose', label: 'Mục đích xin xác nhận', type: 'text', required: true },
-            { key: 'addressDetail', label: 'Địa chỉ cư trú (Chuẩn 3 cấp mới)', type: 'text', required: true },
+            { key: 'citizenPurpose', label: 'Loại hồ sơ / Nội dung đề nghị tiếp nhận', type: 'text', required: true },
+            { key: 'addressDetail', label: 'Địa chỉ liên hệ tại địa phương', type: 'text', required: true },
             { key: 'cccdImage', label: 'Ảnh CCCD gắn chip (VNPT eKYC OCR)', type: 'file_ocr', required: true },
           ],
           ruleNodes: [
@@ -261,16 +261,16 @@ export const DEFAULT_TENANTS = [
                 decision: 'ESCALATE_TO_STAFF',
                 nonBypassable: false,
                 messageTemplate:
-                  'Công dân đã yêu cầu cấp từ {{rule.value}} lần trong kỳ. Chuyển cán bộ Tư pháp - Hộ tịch kiểm tra xác minh.',
+                  'Công dân đã yêu cầu tiếp nhận từ {{rule.value}} lần trong kỳ. Chuyển cán bộ Một cửa kiểm tra xác minh trước khi đẩy lên VNPT-iGate.',
               },
             },
           ],
           defaultPassAction: {
             decision: 'PRECHECK_PASSED',
-            messageTemplate: 'Hồ sơ hành chính đạt tiền kiểm theo quy định {{policy.version}}. Bạn có thể bấm nộp hồ sơ!',
+            messageTemplate: 'Thành phần hồ sơ Một cửa đạt tiền kiểm theo quy định {{policy.version}}. Sẵn sàng chuyển tiếp lên VNPT-iGate!',
           },
           printTemplate:
-            '<h1>{{tenant.name}}</h1><p>GIẤY XÁC NHẬN HÀNH CHÍNH CÔNG — Mã hồ sơ: {{case.code}} ({{policy.version}})</p>{{qrCodeImg}}',
+            '<h1>{{tenant.name}}</h1><p>PHIẾU TIẾP NHẬN & KIỂM CHỨNG HỒ SƠ MỘT CỬA — Mã hồ sơ: {{case.code}} ({{policy.version}})</p>{{qrCodeImg}}',
         },
       ],
     },
