@@ -326,6 +326,7 @@ export class NotificationService {
     decisionReason = '',
     sourceClause = '',
     auditHash = '',
+    verifyUrl = '',
     tenant = null,
     recordAudit = true,
   }) {
@@ -378,6 +379,7 @@ export class NotificationService {
       decisionReason,
       sourceClause,
       auditHash,
+      verifyQrUrl: verifyUrl || undefined,
       pickupSchedule,
     });
 

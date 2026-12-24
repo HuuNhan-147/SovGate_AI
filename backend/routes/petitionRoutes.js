@@ -10,11 +10,19 @@ import { isDemoRoleSwitchEnabled } from '../controllers/authController.js';
 import { rateLimit } from '../middlewares/rateLimit.js';
 import Sprint2Service from '../services/Sprint2Service.js';
 import NotificationService from '../services/NotificationService.js';
+import CredentialService from '../services/CredentialService.js';
 
 /**
  * Kích hoạt gửi Email thông báo APPROVE / REJECT chạy nền (Non-Blocking — không ảnh hưởng response duyệt hồ sơ)
  */
-function triggerDecisionEmailNonBlocking({ requestId, decision, decisionReason = '', tenantCode = null }) {
+function triggerDecisionEmailNonBlocking({
+  requestId,
+  decision,
+  decisionReason = '',
+  tenantCode = null,
+  verifyUrl = '',
+  auditHash = '',
+}) {
   Promise.resolve()
     .then(async () => {
       // Khớp với AcademicWorkflowService.staffDecision: cho phép tra cứu bằng cả id lẫn requestCode
@@ -59,11 +67,12 @@ function triggerDecisionEmailNonBlocking({ requestId, decision, decisionReason =
         decision,
         recipientEmail: reqRecord.student.email,
         studentName: reqRecord.student.fullName,
-        procedureName: reqRecord.requestType?.name || 'Thủ tục hành chính số',
+        procedureName: reqRecord.inputData?.procedureName || reqRecord.requestType?.name || 'Thủ tục hành chính số',
         policyVersion: resolvedPolicyVersion,
         decisionReason,
         sourceClause: resolvedSourceClause,
-        auditHash: reqRecord.sha256Proof || '',
+        auditHash: auditHash || reqRecord.sha256Proof || '',
+        verifyUrl: verifyUrl || undefined,
         tenant,
       });
     })
@@ -363,6 +372,23 @@ router.post('/:id/approve', authenticateToken, requireStaffOrDean, async (req, r
     const { note } = req.body;
     const actorType = req.user?.role || 'STAFF';
     const staffName = req.user?.fullName || req.body?.staffName || 'Chuyên viên PĐT';
+
+    // P0: Chặn Cán bộ duyệt chéo đơn vị (trừ ADMIN quản trị đa đơn vị)
+    const targetReq = await prisma.studentRequest.findFirst({
+      where: { OR: [{ id: req.params.id }, { requestCode: req.params.id }] },
+      select: { id: true, tenantCode: true },
+    });
+    if (targetReq && req.user?.role !== 'ADMIN') {
+      const userTenant = String(req.user?.tenantCode || 'hutech').trim().toLowerCase();
+      const reqTenant = String(targetReq.tenantCode || 'hutech').trim().toLowerCase();
+      if (userTenant !== reqTenant) {
+        return res.status(403).json({
+          success: false,
+          message: `Không được phép phê duyệt hồ sơ thuộc đơn vị khác [${reqTenant}].`,
+        });
+      }
+    }
+
     const { default: AcademicWorkflowService } = await import('../services/AcademicWorkflowService.js');
 
     const result = await AcademicWorkflowService.staffDecision({
@@ -375,11 +401,35 @@ router.post('/:id/approve', authenticateToken, requireStaffOrDean, async (req, r
 
     if (result.success) {
       await publishPetitionStatus(req.params.id);
+
+      // Phase 6: Tự động cấp Giấy xác nhận số + QR xác thực công khai không lộ PII (non-fatal)
+      let issuedCredential = null;
+      try {
+        issuedCredential = await CredentialService.issueCredentialForApprovedRequest({
+          requestId: req.params.id,
+          actorName: staffName,
+          note: note || '',
+        });
+      } catch (credErr) {
+        console.warn('⚠️ [petitionRoutes] Cấp DigitalCredential thất bại (không chặn duyệt):', credErr.message);
+      }
+
       triggerDecisionEmailNonBlocking({
         requestId: req.params.id,
         decision: 'APPROVE',
         decisionReason: note || 'Hồ sơ đã được cán bộ phê duyệt.',
+        verifyUrl: issuedCredential?.verifyUrl || '',
+        auditHash: issuedCredential?.credential?.recordHash || '',
       });
+
+      if (issuedCredential) {
+        result.digitalCredential = {
+          id: issuedCredential.credential.id,
+          recordHash: issuedCredential.credential.recordHash,
+          verifyUrl: issuedCredential.verifyUrl,
+          qrCodeDataUrl: issuedCredential.qrCodeDataUrl,
+        };
+      }
     }
     res.json(result);
   } catch (error) {
@@ -441,7 +491,29 @@ router.post('/:id/rollback', authenticateToken, requireStaffOrDean, async (req, 
       staffName,
     });
 
-    if (result.success) await publishPetitionStatus(req.params.id);
+    if (result.success) {
+      await publishPetitionStatus(req.params.id);
+
+      // P0 Liên thông Phase 6: Hoàn tác hồ sơ đã duyệt -> tự động thu hồi DigitalCredential để mã QR báo REVOKED
+      try {
+        const linkedCred = await prisma.digitalCredential.findFirst({
+          where: {
+            OR: [{ requestId: req.params.id }, { caseCode: req.params.id }],
+            status: 'ACTIVE',
+          },
+        });
+        if (linkedCred) {
+          await CredentialService.revokeCredential({
+            tenantCode: linkedCred.tenantCode,
+            credentialId: linkedCred.id,
+            actorName: staffName,
+            reason: `Hoàn tác hồ sơ: ${reason}`,
+          });
+        }
+      } catch (revErr) {
+        console.warn('⚠️ [petitionRoutes] Thu hồi DigitalCredential khi rollback lỗi:', revErr.message);
+      }
+    }
     res.json(result);
   } catch (error) {
     respondServerError(req, res, error);

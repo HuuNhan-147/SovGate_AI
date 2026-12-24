@@ -8,12 +8,14 @@ import EscalationFeedbackForm from '../components/forms/EscalationFeedbackForm';
 import getSocket from '../services/socket';
 import MarkdownRenderer from '../components/common/MarkdownRenderer';
 import { displayLabel } from '../config/displayText';
+import CredentialPreviewModal from '../components/credentials/CredentialPreviewModal';
 
-export default function StaffEscalationPage() {
+export default function StaffEscalationPage({ onOpenVerifyHash }) {
   const [petitions, setPetitions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [selectedPetition, setSelectedPetition] = useState(null);
   const [previewImg, setPreviewImg] = useState(null);
+  const [credentialModalRequestId, setCredentialModalRequestId] = useState('');
 
   // Bộ lọc trạng thái & tìm kiếm nhanh để thanh danh sách không bị dài
   const [statusFilter, setStatusFilter] = useState('ESCALATED');
@@ -606,7 +608,7 @@ export default function StaffEscalationPage() {
               )}
               {selectedPetition.status !== 'CANCELLED' && (selectedPetition.status === 'APPROVED' || selectedPetition.status === 'REJECTED' || capsule?.reviewerNote) && (
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                       {selectedPetition.status === 'APPROVED' ? (
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
@@ -615,11 +617,22 @@ export default function StaffEscalationPage() {
                       )}
                       Ý kiến / Ghi chú của Người duyệt ({capsule?.reviewedBy || (selectedPetition.status === 'APPROVED' ? 'Trưởng khoa / Cán bộ đã duyệt' : 'Cán bộ từ chối')}):
                     </span>
-                    {capsule?.reviewedAt && (
-                      <span className="text-[10px] text-slate-400 font-mono">
-                        {new Date(capsule.reviewedAt).toLocaleString('vi-VN')}
-                      </span>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {selectedPetition.status === 'APPROVED' && (
+                        <button
+                          type="button"
+                          onClick={() => setCredentialModalRequestId(selectedPetition.id)}
+                          className="px-3 py-1 rounded-lg bg-[#0B3B82] hover:bg-blue-900 text-white text-xs font-bold cursor-pointer"
+                        >
+                          Xem / In Giấy xác nhận số (QR)
+                        </button>
+                      )}
+                      {capsule?.reviewedAt && (
+                        <span className="text-[10px] text-slate-400 font-mono">
+                          {new Date(capsule.reviewedAt).toLocaleString('vi-VN')}
+                        </span>
+                      )}
+                    </div>
                   </div>
                   <div className={`p-3 rounded-lg text-xs leading-relaxed border whitespace-pre-line font-medium ${
                     selectedPetition.status === 'APPROVED'
@@ -1451,6 +1464,18 @@ export default function StaffEscalationPage() {
             />
           </div>
         </div>
+      )}
+
+      {/* Phase 6: Modal Xem & In Giấy xác nhận số có mã QR ngay sau khi phê duyệt */}
+      {credentialModalRequestId && (
+        <CredentialPreviewModal
+          requestId={credentialModalRequestId}
+          onClose={() => setCredentialModalRequestId('')}
+          onOpenVerifyHash={(hash) => {
+            setCredentialModalRequestId('');
+            if (onOpenVerifyHash) onOpenVerifyHash(hash);
+          }}
+        />
       )}
 
     </div>

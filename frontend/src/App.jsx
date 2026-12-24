@@ -8,6 +8,7 @@ import AuditExplorerPage from './pages/AuditExplorerPage';
 import Sprint2Page from './pages/Sprint2Page';
 import MyPetitionsPage from './pages/MyPetitionsPage';
 import PolicyStudioPage from './pages/PolicyStudioPage';
+import VerifyCredentialPage from './pages/VerifyCredentialPage';
 import DynamicPetitionModal from './components/forms/DynamicPetitionModal';
 import WelcomeOnboardingModal from './components/common/WelcomeOnboardingModal';
 import CustomProfileModal from './components/forms/CustomProfileModal';
@@ -16,6 +17,41 @@ import getSocket from './services/socket';
 import MarkdownRenderer from './components/common/MarkdownRenderer';
 
 export default function App() {
+  // Phase 6: Hỗ trợ mở trực tiếp cổng xác thực QR công khai (/verify/:recordHash hoặc ?verify=<hash>) KHÔNG cần đăng nhập
+  const [publicVerifyHash, setPublicVerifyHash] = useState(() => {
+    try {
+      const pathMatch = window.location.pathname.match(/^\/verify\/([^/]+)$/);
+      if (pathMatch) return decodeURIComponent(pathMatch[1]);
+      const params = new URLSearchParams(window.location.search);
+      return params.get('verify') || '';
+    } catch {
+      return '';
+    }
+  });
+
+  const openPublicVerify = (recordHash) => {
+    const clean = String(recordHash || '').trim();
+    if (!clean) return;
+    setPublicVerifyHash(clean);
+    try {
+      window.history.pushState({}, '', `/verify/${encodeURIComponent(clean)}`);
+    } catch {
+      // Bỏ qua lỗi history trên môi trường hạn chế
+    }
+  };
+
+  const closePublicVerify = () => {
+    setPublicVerifyHash('');
+    try {
+      window.history.pushState({}, '', '/');
+    } catch {
+      // Bỏ qua
+    }
+    if (authStatus !== 'ready') {
+      initializeDemoSession();
+    }
+  };
+
   // Tài khoản hiện tại được chọn (mặc định sinh viên ACTIVE Cao Hữu Nhân)
   const [currentAccountKey, setCurrentAccountKey] = useState('STUDENT_ACTIVE');
   const [authStatus, setAuthStatus] = useState('loading');
@@ -84,10 +120,11 @@ export default function App() {
     setAuthStatus('ready');
   };
 
-  // Chỉ render ứng dụng sau khi phiên JWT demo đã sẵn sàng. Điều này ngăn
-  // các component con gọi API bằng một phiên chưa xác thực khi trang vừa mở.
+  // Chỉ khởi tạo phiên JWT demo khi KHÔNG mở cổng xác thực công khai /verify/:recordHash
   useEffect(() => {
-    initializeDemoSession();
+    if (!publicVerifyHash) {
+      initializeDemoSession();
+    }
   }, []);
 
   // Lắng nghe Socket.IO
@@ -186,6 +223,16 @@ export default function App() {
       }
     }
   };
+
+  // P0: Render trang xác thực QR công khai TRƯỚC khi kiểm tra authStatus (bên thứ 3 mở ẩn danh không bị chặn login)
+  if (publicVerifyHash) {
+    return (
+      <VerifyCredentialPage
+        initialRecordHash={publicVerifyHash}
+        onBackHome={closePublicVerify}
+      />
+    );
+  }
 
   if (authStatus !== 'ready') {
     return (
@@ -300,6 +347,7 @@ export default function App() {
               <MyPetitionsPage
                 currentAccountKey={currentAccountKey}
                 onContinueDraft={draft => handleSubmitToChat('Tiếp tục hồ sơ đã nộp.', { workflowDraft: draft })}
+                onOpenVerifyHash={openPublicVerify}
               />
             </div>
           )}
@@ -308,6 +356,7 @@ export default function App() {
             <div className="flex-1 h-full overflow-y-auto w-full">
               <StaffEscalationPage
                 currentAccountKey={currentAccountKey}
+                onOpenVerifyHash={openPublicVerify}
               />
             </div>
           )}
@@ -318,6 +367,7 @@ export default function App() {
                 currentAccountKey={currentAccountKey}
                 onSwitchTab={setActiveTab}
                 onSwitchRole={handleRoleChange}
+                onOpenVerifyHash={openPublicVerify}
               />
             </div>
           )}

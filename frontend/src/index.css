@@ -40,3 +40,24 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in, .animate-slide-in { animation: none; }
 }
+
+/* Phase 6: Chế độ In / Lưu PDF khổ A4 sạch cho Giấy xác nhận số (ẩn toàn bộ nền & thanh điều hướng) */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .sovgate-printable-credential,
+  .sovgate-printable-credential * {
+    visibility: visible;
+  }
+  .sovgate-printable-credential {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    margin: 0;
+    padding: 20px;
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
