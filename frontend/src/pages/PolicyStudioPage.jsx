@@ -23,6 +23,7 @@ import {
 import api from '../services/api';
 import IncidentRecoveryPanel, { CaseCheckTimeline } from '../components/studio/IncidentRecoveryPanel';
 import SovereignAuditPanel from '../components/studio/SovereignAuditPanel';
+import CredentialRegistryPanel from '../components/studio/CredentialRegistryPanel';
 
 const DECISION_STYLES = {
   PRECHECK_PASSED: {
@@ -145,7 +146,7 @@ const DRY_RUN_PRESETS = [
   },
 ];
 
-export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwitchRole }) {
+export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwitchRole, onOpenVerifyHash }) {
   const [studioTab, setStudioTab] = useState('PIPELINE'); // TENANT | PIPELINE | QUEUE | VERSIONS
   const [tenants, setTenants] = useState([]);
   const [selectedTenantCode, setSelectedTenantCode] = useState('hutech');
@@ -1593,6 +1594,11 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
       {/* ===================================================================== */}
       {studioTab === 'VERSIONS' && (
         <div className="space-y-4">
+        <CredentialRegistryPanel
+          tenantCode={selectedTenantCode}
+          isStaff={isStaff}
+          onOpenVerifyHash={onOpenVerifyHash}
+        />
         <SovereignAuditPanel tenantCode={selectedTenantCode} isStaff={isStaff} />
         <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">

@@ -18,6 +18,7 @@ import policyStudioRoutes from './routes/policyStudioRoutes.js';
 import tenantRuntimeRoutes from './routes/tenantRuntimeRoutes.js';
 import voiceRoutes from './routes/voiceRoutes.js';
 import sovereignOpsRoutes from './routes/sovereignOpsRoutes.js';
+import { publicVerifyRouter, credentialRouter } from './routes/credentialRoutes.js';
 import { runAgent } from './modules/ai-agent/index.js';
 import { agentTerminalLogger } from './modules/ai-agent/core/AgentTerminalLogger.js';
 import { scopeSessionId } from './modules/ai-agent/memory/sessionScope.js';
@@ -105,6 +106,8 @@ app.use('/api/policy-studio', policyStudioRoutes);
 app.use('/api/tenants', tenantRuntimeRoutes);
 app.use('/api/voice', voiceRoutes);
 app.use('/api/sovereign-ops', sovereignOpsRoutes);
+app.use('/api/verify', publicVerifyRouter);
+app.use('/api/credentials', credentialRouter);
 
 // Health check endpoint
 app.get('/health', async (req, res) => {

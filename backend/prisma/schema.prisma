@@ -441,3 +441,33 @@ model AuditRootAnchor {
   anchoredAt     DateTime @default(now())
   @@index([tenantCode, headSequence])
 }
+
+// =========================================================================
+// SOVGATE AI — PHASE 6: SOVEREIGN DIGITAL CREDENTIAL & PUBLIC QR VERIFICATION
+// =========================================================================
+
+model DigitalCredential {
+  id                String    @id @default(cuid())
+  tenantCode        String    @default("hutech")
+  requestId         String    @unique
+  caseCode          String    @unique
+  procedureCode     String
+  procedureName     String
+  policyVersion     String    @default("v1.0")
+  recordHash        String    @unique // Liên kết 1-1 tới SovereignAuditEntry.recordHash
+  displayNameMasked String    // Tuyệt đối không lưu họ tên đầy đủ / CCCD / SĐT thô (VD: "C** H** N***")
+  subjectMatchHash  String    // SHA256(normalizeName(fullName) + "|" + caseCode + "|" + subjectSalt)
+  subjectSalt       String
+  signatureProvider String    @default("SANDBOX_SEAL") // SANDBOX_SEAL | VNPT_SMARTCA
+  signatureReceipt  Json?     // Biên nhận ký số / Con dấu điện tử Sandbox hoặc VNPT SmartCA
+  status            String    @default("ACTIVE") // ACTIVE | REVOKED
+  approvedBy        String?
+  approvedAt        DateTime  @default(now())
+  revokedAt         DateTime?
+  revokedBy         String?
+  revokeReason      String?
+  revokedRecordHash String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  @@index([tenantCode, status, createdAt])
+}

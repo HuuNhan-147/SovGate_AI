@@ -7,13 +7,15 @@ import { FileText, RotateCcw, Search, QrCode } from "lucide-react";
 import api, { DEMO_ACCOUNTS } from '../services/api';
 import getSocket from '../services/socket';
 import { displayLabel } from '../config/displayText';
+import CredentialPreviewModal from '../components/credentials/CredentialPreviewModal';
 
-export default function MyPetitionsPage({ currentAccountKey = 'STUDENT_ACTIVE', onContinueDraft }) {
+export default function MyPetitionsPage({ currentAccountKey = 'STUDENT_ACTIVE', onContinueDraft, onOpenVerifyHash }) {
   const [petitions, setPetitions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedQrModal, setSelectedQrModal] = useState(null);
+  const [credentialRequestId, setCredentialRequestId] = useState('');
   const [continuing, setContinuing] = useState(null);
   const [continueError, setContinueError] = useState('');
   const continuePetition = async requestId => {
@@ -189,9 +191,18 @@ export default function MyPetitionsPage({ currentAccountKey = 'STUDENT_ACTIVE', 
                         </span>
                         {!isStaff && p.status === 'WAITING_STUDENT' && <button disabled={Boolean(continuing)} onClick={() => continuePetition(p.id)} className="mt-2 block rounded-lg bg-blue-800 px-3 py-1.5 text-xs text-white">{continuing === p.id ? 'Đang mở…' : 'Bổ sung hồ sơ'}</button>}
                       </td>
-                      <td className="py-3 px-4">
+                      <td className="py-3 px-4 space-y-1">
+                        {p.status === 'APPROVED' && (
+                          <button
+                            type="button"
+                            onClick={() => setCredentialRequestId(p.id)}
+                            className="block px-2.5 py-1 rounded-lg bg-[#0B3B82] hover:bg-blue-900 text-white text-[11px] font-bold cursor-pointer"
+                          >
+                            Xem Giấy xác nhận số (QR)
+                          </button>
+                        )}
                         {p.sha256Proof ? (
-                          <code className="text-[10px] text-slate-600" title={p.sha256Proof}>SHA-256: {p.sha256Proof.slice(0, 16)}…</code>
+                          <code className="block text-[10px] text-slate-600" title={p.sha256Proof}>SHA-256: {p.sha256Proof.slice(0, 16)}…</code>
                         ) : p.qrCodeUrl ? (
                           <button
                             onClick={() => setSelectedQrModal(p)}
@@ -245,6 +256,18 @@ export default function MyPetitionsPage({ currentAccountKey = 'STUDENT_ACTIVE', 
             </button>
           </div>
         </div>
+      )}
+
+      {/* Phase 6: Modal Xem & In Giấy xác nhận số có mã QR động */}
+      {credentialRequestId && (
+        <CredentialPreviewModal
+          requestId={credentialRequestId}
+          onClose={() => setCredentialRequestId('')}
+          onOpenVerifyHash={(hash) => {
+            setCredentialRequestId('');
+            if (onOpenVerifyHash) onOpenVerifyHash(hash);
+          }}
+        />
       )}
 
     </div>
