@@ -175,8 +175,9 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
   const [impactReport, setImpactReport] = useState(null);
   const [impactError, setImpactError] = useState('');
   const [applyingRuleId, setApplyingRuleId] = useState('');
+  const [includeSandbox, setIncludeSandbox] = useState(false);
 
-  const handleSimulateImpact = async () => {
+  const handleSimulateImpact = async (withSandbox = includeSandbox) => {
     if (!bundle) return;
     setImpactModalOpen(true);
     setImpactLoading(true);
@@ -185,6 +186,7 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
       const res = await api.post(`/policy-studio/tenants/${selectedTenantCode}/simulate-impact`, {
         bundle,
         procedureCode: currentProcedure?.code || null,
+        includeSandbox: withSandbox,
       });
       if (res.data?.success) {
         setImpactReport(res.data.data);
@@ -205,6 +207,7 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
         bundle,
         procedureCode: currentProcedure?.code || null,
         ruleId,
+        includeSandbox,
       });
       if (res.data?.success) {
         setBundle(res.data.data.updatedBundle);
@@ -1339,7 +1342,7 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={handleSimulateImpact}
+                    onClick={() => handleSimulateImpact()}
                     disabled={!isStaff || impactLoading}
                     className="px-2.5 py-1 rounded-lg border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-900 text-[11px] font-bold cursor-pointer disabled:opacity-40"
                   >
@@ -1858,6 +1861,11 @@ export default function PolicyStudioPage({ currentAccountKey, onSwitchTab, onSwi
         report={impactReport}
         error={impactError}
         onClose={() => setImpactModalOpen(false)}
+        includeSandbox={includeSandbox}
+        onToggleSandbox={(checked) => {
+          setIncludeSandbox(checked);
+          handleSimulateImpact(checked);
+        }}
         onApplyMitigation={handleApplySafeMitigation}
         onProceedPublish={handlePublish}
       />

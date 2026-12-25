@@ -265,7 +265,7 @@ router.post('/tenants/:tenantCode/test-email', authenticateToken, requireStaffOr
 // 12. Phase 7 — Policy Time-Machine: Mô phỏng Tác động Quy chế Dự thảo trên dữ liệu lịch sử (Read-Only, Zero-PII)
 router.post('/tenants/:tenantCode/simulate-impact', authenticateToken, requireStaffOrDean, requireTenantAccess, impactSimLimiter, async (req, res) => {
   try {
-    const { bundle, procedureCode = null } = req.body || {};
+    const { bundle, procedureCode = null, includeSandbox = false } = req.body || {};
     if (bundle) {
       const limitErr = validateBundlePayloadLimits(bundle);
       if (limitErr) return res.status(400).json({ success: false, message: limitErr });
@@ -274,13 +274,14 @@ router.post('/tenants/:tenantCode/simulate-impact', authenticateToken, requireSt
       tenantCode: req.tenantCode,
       draftBundle: bundle,
       procedureCode,
+      includeSandbox: includeSandbox === true,
     });
     res.json({ success: true, data: report });
   } catch (err) {
     const status = err.statusCode || 400;
     res.status(status).json({
       success: false,
-      message: status === 404 || status === 400 ? err.message : publicErrorMessage(err, 'POST /policy-studio/simulate-impact'),
+      message: [400, 404, 422].includes(status) ? err.message : publicErrorMessage(err, 'POST /policy-studio/simulate-impact'),
     });
   }
 });
@@ -288,7 +289,7 @@ router.post('/tenants/:tenantCode/simulate-impact', authenticateToken, requireSt
 // 13. Phase 7 — Áp dụng Chuyển tiếp An toàn (1-Click Mitigation) vào bản dự thảo & chạy lại mô phỏng tức thì
 router.post('/tenants/:tenantCode/apply-mitigation', authenticateToken, requireStaffOrDean, requireTenantAccess, impactSimLimiter, async (req, res) => {
   try {
-    const { bundle, procedureCode = null, ruleId } = req.body || {};
+    const { bundle, procedureCode = null, ruleId, includeSandbox = false } = req.body || {};
     const limitErr = validateBundlePayloadLimits(bundle);
     if (limitErr) return res.status(400).json({ success: false, message: limitErr });
     if (!ruleId) {
@@ -305,6 +306,7 @@ router.post('/tenants/:tenantCode/apply-mitigation', authenticateToken, requireS
       tenantCode: req.tenantCode,
       draftBundle: updatedBundle,
       procedureCode,
+      includeSandbox: includeSandbox === true,
     });
 
     res.json({
