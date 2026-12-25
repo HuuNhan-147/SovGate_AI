@@ -219,7 +219,7 @@ Thay vì bán dàn trải 2 thị trường cùng lúc, đội xác định lộ
 
 | Mức độ / Giai đoạn | Phạm vi thực hiện khả thi |
 |---|---|
-| **Đã xong — Demo Sandbox Vòng 1** | Bản mẫu 7 phân hệ chạy trên **100% dữ liệu tổng hợp** (Supabase + SMTP); 210/210 kiểm thử backend đạt, 62/64 kiểm thử frontend đạt; 0 lỗi build Frontend; adapter Copilot/OCR ở chế độ mô phỏng cục bộ (`DEMO_OCR_SIMULATION`); đo cục bộ cho PII Vault và Time-Machine. |
+| **Đã xong — Demo Sandbox Vòng 1** | Bản mẫu 7 phân hệ chạy trên **100% dữ liệu tổng hợp** (Supabase + SMTP); 210/210 kiểm thử backend đạt, 64/64 kiểm thử frontend đạt; 0 lỗi build Frontend; adapter Copilot/OCR ở chế độ mô phỏng cục bộ (`DEMO_OCR_SIMULATION`); đo cục bộ cho PII Vault và Time-Machine. |
 | **Vòng 2 — Must-have** *(30/12 – 02/01)* | Tích hợp trực tiếp API Key thật **`VNPT SmartReader` & `VNPT GenAI`** vào luồng MVP lõi: `PDF quy chế → Bản nháp có trích dẫn → Cán bộ duyệt → Policy Time-Machine & Executor chạy thật`. |
 | **Vòng 2 — Measurement** *(30/12 – 02/01)* | Hoàn tất bảng đo Mục 4.1B (F1 Điều/Khoản, Recall ngoại lệ, độ chính xác từng trường, Precision/Recall PII Vault, đối chiếu Time-Machine E2E trên 50 hồ sơ). |
 | **Vòng 2 — Stretch goal & Sau Vòng 2** | Triển khai trên VNPT Cloud (phụ thuộc tài nguyên BTC cấp), kết nối **VNPT SmartVoice**, **VNPT Mail**, **VNPT SmartCA** (PAdES), Cloud KMS/HSM, bổ sung **NER tiếng Việt** và `Pluggable Fact Connector` cho `vnEdu` / `VNPT-iGate`. |

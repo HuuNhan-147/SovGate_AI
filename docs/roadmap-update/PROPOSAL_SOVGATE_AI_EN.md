@@ -214,7 +214,7 @@ To reflect real university operations honestly (where external recipients such a
 
 | Tier / Phase | Concrete, Feasible Scope |
 |---|---|
-| **Completed — Round 1 Demo Sandbox** | 7-module prototype on **100% synthetic data** (Supabase + SMTP); 210/210 backend tests and 62/64 frontend tests pass; 0 frontend build errors; local simulation adapters (`DEMO_OCR_SIMULATION`); local measurements for PII Vault and Time-Machine. |
+| **Completed — Round 1 Demo Sandbox** | 7-module prototype on **100% synthetic data** (Supabase + SMTP); 210/210 backend tests and 64/64 frontend tests pass; 0 frontend build errors; local simulation adapters (`DEMO_OCR_SIMULATION`); local measurements for PII Vault and Time-Machine. |
 | **Round 2 — Must-have** *(Dec 30 – Jan 2)* | Integrate live **`VNPT SmartReader` & `VNPT GenAI`** keys into the core MVP flow: `Regulatory PDF → Cited Draft → Staff Review → Live Policy Time-Machine & Executor`. |
 | **Round 2 — Measurement** *(Dec 30 – Jan 2)* | Complete Section 4.1B evaluation benchmarks (Article F1, Exception Recall, Per-Slot Accuracy, PII Precision/Recall, 50-case E2E Time-Machine check). |
 | **Round 2 — Stretch Goals & Post-Round 2** | VNPT Cloud deployment (subject to organizer provisioning), **VNPT SmartVoice**, **VNPT Mail**, **VNPT SmartCA** (PAdES), Cloud KMS/HSM, **Vietnamese NER**, and `Pluggable Fact Connector` for `vnEdu` / `VNPT-iGate`. |

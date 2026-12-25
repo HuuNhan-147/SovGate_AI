@@ -45,5 +45,5 @@ Nếu 26/12 không kịp benchmark, xóa số thay vì để số chưa kiểm �
 
 ## Kết quả thực hiện (2026-12-25)
 Đã xong: script đo, proposal Việt/Anh, video, README, lint, tên thương hiệu.
-Còn lại: 2 test frontend. Nguyên nhân thật: tab chat không render danh sách tin nhắn, `WorkflowOutcome` và `ChatSuggestions` không được dùng ở đâu. Cần một việc riêng để dựng khung chat; không nới lỏng test.
+Đã xong: dựng danh sách tin nhắn và ô nhập cho tab chat (trước đó không có cả hai); frontend 64/64; đã gửi thử tin trên Chrome headless với backend giả.
 Còn chờ đội: cắt cam kết đo ở Mục 4.1B.
