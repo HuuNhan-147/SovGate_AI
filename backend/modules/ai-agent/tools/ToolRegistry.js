@@ -11,7 +11,7 @@ export class ToolRegistry {
           properties: {
             studentCode: {
               type: 'STRING',
-              description: 'Mã số sinh viên (ví dụ: 2280602154)',
+              description: 'Mã số sinh viên (ví dụ: 2280600999)',
             },
             formCode: {
               type: 'STRING',

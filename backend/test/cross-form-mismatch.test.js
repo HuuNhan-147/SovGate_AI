@@ -77,10 +77,10 @@ test('4. evaluateStudentConfirmation trả về ASK_CLARIFICATION kèm hướng 
 
 test('5. inferStudentConfirmationInput bóc tách chính xác địa chỉ, SĐT, CCCD, môn nợ từ chat', () => {
   const parsed = inferStudentConfirmationInput(
-    'Em xin tạm hoãn nghĩa vụ quân sự. Địa chỉ: 180 Ung Văn Khiêm, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh; SĐT: 0901234567; CCCD: 079202001234; nhận ở Trụ sở chính A-01.01'
+    'Em xin tạm hoãn nghĩa vụ quân sự. Địa chỉ: 1 Đường Mẫu, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh; SĐT: 0901234567; CCCD: 079202001234; nhận ở Trụ sở chính A-01.01'
   );
   assert.equal(parsed.formCode, 'MILITARY_DEFERMENT');
-  assert.equal(parsed.permanentAddress, '180 Ung Văn Khiêm, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh');
+  assert.equal(parsed.permanentAddress, '1 Đường Mẫu, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh');
   assert.equal(parsed.phone, '0901234567');
   assert.equal(parsed.idCard, '079202001234');
   assert.equal(parsed.pickupCampus, 'Sai Gon Campus — Phòng Công tác Sinh viên (A-01.01)');
@@ -139,7 +139,7 @@ test('7. Cấp lần 2 cùng biểu mẫu: chưa có lý do thì ASK_CLARIFICATI
 test('8. Multi-turn Mismatch: Lượt trước hỏi Tạm hoãn NVQS, lượt sau nộp Giảm thuế TNCN -> Bắt lệch và hỏi lại', () => {
   const mismatchResult = detectCrossFormMismatch({
     currentFormCode: 'TAX_DEDUCTION',
-    text: 'Em là Nguyễn Văn An (MSSV: 2380600001), xin cấp Đơn xác nhận giảm trừ gia cảnh thuế TNCN nộp Chi cục Thuế Quận Bình Thạnh. Địa chỉ: 180 Ung Văn Khiêm, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh.',
+    text: 'Em là Nguyễn Văn An (MSSV: 2380600001), xin cấp Đơn xác nhận giảm trừ gia cảnh thuế TNCN nộp Chi cục Thuế Quận Bình Thạnh. Địa chỉ: 1 Đường Mẫu, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh.',
     student: { studentCode: '2380600001', status: 'ACTIVE', admissionYear: 2023 },
     conversationHistory: [
       { role: 'user', parts: [{ text: 'Em muốn hỏi về đơn xin tạm hoãn nghĩa vụ quân sự cần những gì?' }] },

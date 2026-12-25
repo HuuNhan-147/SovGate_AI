@@ -60,7 +60,7 @@ try {
   for (const step of ['WORKFLOW_START', 'PROFILE_LOADED', 'DRAFT_SAVED', 'REQUIREMENTS_CHECK', 'POLICY_CHECK', 'DECISION_SAVED', 'WORKFLOW_CLOSED']) {
     assert.ok(runLogs.some(e => e.step === step), `missing real execution step: ${step}`);
   }
-  assert.ok(!otherLogs.some(e => e.ownerKey === '2280602154'), 'another student must not receive this workflow trace');
+  assert.ok(!otherLogs.some(e => e.ownerKey === '2280600999'), 'another student must not receive this workflow trace');
   const history = await api('/agent/terminal-logs?limit=300', overdueToken);
   assert.ok(history.data.some(e => e.id === completed.id), 'HTTP history must recover the socket trace on reload');
   const after = await api('/petitions?limit=200', overdueToken);

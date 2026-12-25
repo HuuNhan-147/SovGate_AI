@@ -226,7 +226,7 @@ export default function VerifyCredentialPage({ initialRecordHash = '', onBackHom
                       type="text"
                       value={subjectName}
                       onChange={(e) => setSubjectName(e.target.value)}
-                      placeholder="Ví dụ: Cao Hữu Nhân"
+                      placeholder="Ví dụ: Nguyễn Văn Mẫu"
                       className="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-blue-600"
                     />
                     <button

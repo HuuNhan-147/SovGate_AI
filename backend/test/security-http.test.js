@@ -101,7 +101,7 @@ test('verify-custom-prompt: sinh viên được chạy trên hồ sơ benchmark;
   try {
     const asStudent = await call('POST', '/api/agent/verify-custom-prompt', {
       auth: token({ id: 'v3', studentCode: '2380600001', role: 'STUDENT' }),
-      body: { prompt: 'x', studentCode: '2280602154' },
+      body: { prompt: 'x', studentCode: '2280600999' },
     });
     const asStaff = await call('POST', '/api/agent/verify-custom-prompt', {
       auth: token({ id: 'v4', username: 'staff_daotao', role: 'STAFF' }),
@@ -109,7 +109,7 @@ test('verify-custom-prompt: sinh viên được chạy trên hồ sơ benchmark;
     });
     assert.equal(asStudent.status, 200);
     assert.equal(asStaff.status, 200);
-    assert.deepEqual(seen, ['2280602154', '2399999999']);
+    assert.deepEqual(seen, ['2280600999', '2399999999']);
   } finally {
     verifyTools.run_custom_prompt = original;
   }
