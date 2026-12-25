@@ -29,6 +29,11 @@ dependencies: [1]
 8. Hai test frontend: trong test chọn tab trò chuyện rồi mới kiểm tra; không nới lỏng assertion.
 9. Gọi tên phỏng vấn viên trong repo public: chỉ giữ khi họ đã đồng ý.
 
+### Proposal v3.6 trên `develop` (25/12)
+- Chỉnh sửa phải làm trên bản v3.6; giữ nội dung mới, chỉ sửa số liệu và câu chưa đúng với mã.
+- Bản này còn `35/35`, `100/100`, `30/30`, `0,89 ms`, những số chưa chạy lại được từ repo.
+- Chốt khung thời gian đào tạo, xác nhận từng mốc và lọc theo khóa tuyển sinh chưa có trong mã (xem phase 4): ghi là kế hoạch cho đến khi làm xong.
+
 ## Todo
 - [ ] Script và dữ liệu benchmark
 - [ ] Sửa proposal Việt, Anh, video, README
