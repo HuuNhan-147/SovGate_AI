@@ -596,7 +596,7 @@ router.post('/:id/documents', authenticateToken, async (req, res) => {
  */
 router.post('/ocr-certificate', authenticateToken, ocrLimiter, async (req, res) => {
   try {
-    const { imageBase64, expectedType = 'B1', studentName = 'Cao Hữu Nhân' } = req.body;
+    const { imageBase64, expectedType = 'B1', studentName = 'Nguyễn Văn Mẫu' } = req.body;
     const { default: certificateVisionService } = await import('../services/CertificateVisionService.js');
 
     const result = await certificateVisionService.verifyCertificate({

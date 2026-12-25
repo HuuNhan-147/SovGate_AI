@@ -2,21 +2,21 @@
 // Danh bạ Hồ sơ Học vụ Chuẩn hóa Sinh viên HUTECH (Single Source of Truth)
 
 export const STUDENT_REGISTRY = Object.freeze({
-  // 1. Sinh viên Cao Hữu Nhân (Khóa 2022 - Chuẩn 10 số: 22 806 02154)
+  // 1. Sinh viên Nguyễn Văn Mẫu (Khóa 2022 - Chuẩn 10 số: 22 806 02154)
   // Thời gian chuẩn 4 năm: 30/08/2022 - 30/08/2026. Quá 4 năm sau 30/08/2026 -> Điều hướng sang Biểu mẫu nợ môn (COURSE_DEBT)
-  '2280602154': {
-    studentCode: '2280602154',
-    fullName: 'Cao Hữu Nhân',
-    birthDate: '26/07/2003',
+  '2280600999': {
+    studentCode: '2280600999',
+    fullName: 'Nguyễn Văn Mẫu',
+    birthDate: '01/01/2004',
     gender: 'Nam',
     studentClass: '22DTHE4',
     faculty: 'Khoa Công Nghệ Thông Tin',
     major: 'Công nghệ thông tin',
-    phone: '0377913722',
-    idCard: '079203001234',
+    phone: '0900000011',
+    idCard: '079000000011',
     idCardDate: '10/05/2021',
     idCardPlace: 'Cục Cảnh sát QLHC về TTXH',
-    permanentAddress: '180 Ung Văn Khiêm, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh',
+    permanentAddress: '1 Đường Mẫu, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh',
     status: 'ACTIVE',
     admissionYear: 2022,
     enrolledCredits: 15,

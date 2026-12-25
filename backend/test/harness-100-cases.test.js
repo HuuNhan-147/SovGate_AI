@@ -12,7 +12,7 @@ test('Policy examples: 10 nhóm minh họa từ tài liệu 100 tình huống', 
   // NHÓM 1: Chào hỏi, Giao tiếp xã giao & Lạc đề ngoài phạm vi (TC-001 -> TC-010)
   // =========================================================================
   await t.test('Nhóm 1: policy nhận diện isInquiry', () => {
-    const student = { studentCode: '2280602154', fullName: 'Cao Hữu Nhân', status: 'ACTIVE' };
+    const student = { studentCode: '2280600999', fullName: 'Nguyễn Văn Mẫu', status: 'ACTIVE' };
     
     // TC-001 & TC-002: Chào hỏi
     const tc1 = evaluateStudentConfirmation({ student, inputData: { isInquiry: true, purpose: 'Xin chào bạn' } });
@@ -109,7 +109,7 @@ test('Policy examples: 10 nhóm minh họa từ tài liệu 100 tình huống', 
     assert.equal(tc40.isTemporaryAddress, true);
 
     // Hợp lệ: Đủ 4 cấp Title Case
-    const validAddr = validatePermanentAddress('Số 180 Ung Văn Khiêm, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh');
+    const validAddr = validatePermanentAddress('Số 1 Đường Mẫu, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh');
     assert.equal(validAddr.isValid, true);
   });
 
@@ -200,7 +200,7 @@ test('Policy examples: 10 nhóm minh họa từ tài liệu 100 tình huống', 
   // NHÓM 7: Chốt chặn Thời khóa biểu học kỳ này (TC-061 -> TC-070)
   // =========================================================================
   await t.test('Nhóm 7 (TC-061 -> TC-070): Chốt kiểm tra TKB (Thường -> Reject vs Cần gấp -> Escalate)', () => {
-    const studentNoSched = { studentCode: '2280602154', fullName: 'Cao Hữu Nhân', status: 'ACTIVE', hasSchedule: false, enrolledCredits: 0 };
+    const studentNoSched = { studentCode: '2280600999', fullName: 'Nguyễn Văn Mẫu', status: 'ACTIVE', hasSchedule: false, enrolledCredits: 0 };
 
     // TC-061: Chưa có TKB thông thường -> AUTO_REJECT
     const tc61 = evaluateStudentConfirmation({
@@ -301,7 +301,7 @@ test('Policy examples: 10 nhóm minh họa từ tài liệu 100 tình huống', 
         purpose: 'Xin cấp lại giấy tạm hoãn NVQS',
         phone: '0901234567',
         pickupCampus: 'Sai Gon Campus (A-01.01)',
-        permanentAddress: '180 Ung Văn Khiêm, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh',
+        permanentAddress: '1 Đường Mẫu, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh',
         existingApprovedCount: 1,
         reissueReason: null, // Thiếu lý do
       }
@@ -315,7 +315,7 @@ test('Policy examples: 10 nhóm minh họa từ tài liệu 100 tình huống', 
       inputData: {
         formCode: 'MILITARY_DEFERMENT',
         purpose: 'Em bị mưa ướt rách nát bản cứng giấy tạm hoãn NVQS cấp tuần trước, xin cấp lại lần 2',
-        permanentAddress: '180 Ung Văn Khiêm, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh',
+        permanentAddress: '1 Đường Mẫu, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh',
         existingApprovedCount: 1,
         reissueReason: 'Bị mưa ướt rách nát bản cứng cấp tuần trước',
         phone: '0901234567',
@@ -339,7 +339,7 @@ test('Policy examples: 10 nhóm minh họa từ tài liệu 100 tình huống', 
         formCode: 'MILITARY_DEFERMENT',
         purpose: 'Tạm hoãn nghĩa vụ quân sự',
         permanentAddress: 'Ấp Châu Phú, Xã Hòa Bình, Huyện Hòa Bình, Tỉnh Bạc Liêu',
-        phone: '0377913722',
+        phone: '0900000011',
         pickupCampus: 'Sai Gon Campus (A-01.01)',
         isAddressConfirmed: false, // Chưa xác nhận
       }
@@ -355,7 +355,7 @@ test('Policy examples: 10 nhóm minh họa từ tài liệu 100 tình huống', 
         formCode: 'MILITARY_DEFERMENT',
         purpose: 'Tạm hoãn nghĩa vụ quân sự',
         permanentAddress: 'Ấp Châu Phú, Xã Hòa Bình, Huyện Hòa Bình, Tỉnh Bạc Liêu',
-        phone: '0377913722',
+        phone: '0900000011',
         pickupCampus: 'Sai Gon Campus (A-01.01)',
         isAddressConfirmed: true, // Đã xác nhận
       }
@@ -380,7 +380,7 @@ test('Policy examples: 10 nhóm minh họa từ tài liệu 100 tình huống', 
       inputData: {
         formCode: 'TAX_DEDUCTION',
         purpose: 'Giảm trừ gia cảnh thuế thu nhập cá nhân',
-        permanentAddress: 'Số 180 Ung Văn Khiêm, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh',
+        permanentAddress: 'Số 1 Đường Mẫu, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh',
         phone: '0912345678',
         pickupCampus: 'Sai Gon Campus (A-01.01)',
       }

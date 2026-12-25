@@ -52,7 +52,7 @@ export default function App() {
     }
   };
 
-  // Tài khoản hiện tại được chọn (mặc định sinh viên ACTIVE Cao Hữu Nhân)
+  // Tài khoản hiện tại được chọn (mặc định sinh viên ACTIVE Nguyễn Văn Mẫu)
   const [currentAccountKey, setCurrentAccountKey] = useState('STUDENT_ACTIVE');
   const [authStatus, setAuthStatus] = useState('loading');
   const [authError, setAuthError] = useState('');

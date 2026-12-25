@@ -22,7 +22,7 @@ const baseInput = {
 // Chặn client tự khai các khóa do máy chủ tính (né quy chế)
 // ---------------------------------------------------------------------------
 test('policy: baseline - khóa 2022 quá hạn KHÔNG tự duyệt, đã có 1 bản KHÔNG tự duyệt', () => {
-  const nhan = { studentCode: '2280602154', status: 'ACTIVE' };
+  const nhan = { studentCode: '2280600999', status: 'ACTIVE' };
   assert.notEqual(evaluateStudentConfirmation({ student: nhan, inputData: baseInput }).decision, 'AUTO_APPROVED');
 
   const an = { studentCode: '2380600001', status: 'ACTIVE' };
@@ -32,7 +32,7 @@ test('policy: baseline - khóa 2022 quá hạn KHÔNG tự duyệt, đã có 1 b
 });
 
 test('policy: submissionDate do client gửi bị loại nên không né được điều hướng nợ môn', () => {
-  const nhan = { studentCode: '2280602154', status: 'ACTIVE' };
+  const nhan = { studentCode: '2280600999', status: 'ACTIVE' };
   // Chứng minh mối đe dọa là có thật nếu không lọc...
   const unfiltered = evaluateStudentConfirmation({ student: nhan, inputData: { ...baseInput, submissionDate: '2025-01-01' } });
   assert.equal(unfiltered.decision, 'AUTO_APPROVED', 'hàm thuần tin submissionDate nên lớp lọc ở biên là bắt buộc');

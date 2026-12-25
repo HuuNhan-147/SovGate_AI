@@ -18,7 +18,7 @@ test('1. TC-1: Sinh viên ACTIVE, có TKB, đủ thông tin, không trùng -> AU
     formCode: 'MILITARY_DEFERMENT',
     purpose: 'Tạm hoãn nghĩa vụ quân sự năm 2026',
     pickupCampus: 'Trụ sở chính: phòng Công tác sinh viên (A-01.01)',
-    permanentAddress: '180 Ung Văn Khiêm, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh',
+    permanentAddress: '1 Đường Mẫu, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh',
     phone: '0901234567',
     isAddressConfirmed: true,
   };
@@ -137,10 +137,10 @@ test('5. TC-5: Sinh viên quá 4 năm VÀ CÒN NỢ TÍN CHỈ (< 150 tín chỉ
   assert.match(result.reason, /nợ môn/);
 });
 
-test('5B. TC-5B: Sinh viên Khóa 2022 (2280602154) sau ngày 30/08/2026 -> Quá 4 năm đào tạo chuẩn nợ môn -> Điều hướng COURSE_DEBT', () => {
+test('5B. TC-5B: Sinh viên Khóa 2022 (2280600999) sau ngày 30/08/2026 -> Quá 4 năm đào tạo chuẩn nợ môn -> Điều hướng COURSE_DEBT', () => {
   const studentK22 = {
-    studentCode: '2280602154',
-    fullName: 'Cao Hữu Nhân',
+    studentCode: '2280600999',
+    fullName: 'Nguyễn Văn Mẫu',
     status: 'ACTIVE',
     admissionYear: 2022,
     enrolledCredits: 15,
@@ -211,7 +211,7 @@ test('7. TC-7: Cấp trùng biểu mẫu lần 2 trong cùng học kỳ CÓ LÝ 
     formCode: 'MILITARY_DEFERMENT',
     purpose: 'Tạm hoãn nghĩa vụ quân sự',
     pickupCampus: 'Trụ sở chính: phòng Công tác sinh viên (A-01.01)',
-    permanentAddress: '180 Ung Văn Khiêm, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh',
+    permanentAddress: '1 Đường Mẫu, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh',
     existingApprovedCount: 1, // Đã được cấp 1 lần
     reissueReason: 'Bản cấp trước bị ướt rách do đi mưa, cần cấp lại để bổ sung Ban CHQS Phường',
   };

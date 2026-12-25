@@ -50,7 +50,7 @@ const QUICK_TEST_CHIPS = [
     badge: 'DEBT',
     color: 'border-purple-300 bg-purple-50 text-purple-900 hover:bg-purple-100',
     prompt: 'Em học Khóa 2022 nộp đơn xin giấy xác nhận sinh viên làm vé xe buýt',
-    studentCode: '2280602154',
+    studentCode: '2280600999',
     tip: 'COURSE_DEBT: Khóa 2022 quá 4 năm sau 30/08/2026 điều hướng Biểu mẫu nợ môn',
   },
   {

@@ -143,7 +143,7 @@ test('9. Context Guard: Lệch biểu mẫu giữa các lượt hội thoại (M
     purpose: 'Xin cấp giấy giảm trừ gia cảnh thuế TNCN',
     phone: '0901234567',
     pickupCampus: 'Sai Gon Campus — Phòng Công tác Sinh viên (A-01.01)',
-    permanentAddress: '180 Ung Văn Khiêm, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh',
+    permanentAddress: '1 Đường Mẫu, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh',
     conversationHistory: [
       { role: 'user', parts: [{ text: 'Em muốn xin giấy tạm hoãn nghĩa vụ quân sự thì cần những gì?' }] },
       { role: 'model', parts: [{ text: 'Để xin giấy tạm hoãn NVQS bạn cần cung cấp địa chỉ thường trú 4 cấp và số điện thoại nhé.' }] },
@@ -206,8 +206,8 @@ test('12. Smart Scheduler: Tính lịch hẹn nhận bản cứng chuẩn xác K
   assert.ok(apptE.earlyPickupTip.includes('Khu AB'));
 });
 
-test('13. Sinh viên Khóa 2022 (2280602154) quá 4 năm sau 30/08/2026 nợ môn -> Tự động điều hướng Biểu mẫu nợ môn (COURSE_DEBT)', async () => {
-  const studentCode = '2280602154';
+test('13. Sinh viên Khóa 2022 (2280600999) quá 4 năm sau 30/08/2026 nợ môn -> Tự động điều hướng Biểu mẫu nợ môn (COURSE_DEBT)', async () => {
+  const studentCode = '2280600999';
   const agentResult = await AcademicWorkflowService.processStudentConfirmation({
     studentCode,
     formCode: 'GENERAL_CONFIRMATION',

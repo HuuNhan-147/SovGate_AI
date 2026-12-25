@@ -9,6 +9,7 @@ import { TenantPolicyService } from './TenantPolicyService.js';
 import { DynamicPolicyExecutor } from './DynamicPolicyExecutor.js';
 import { VnptStreamClient } from '../modules/ai-agent/llm/VnptStreamClient.js';
 
+const MAX_HISTORICAL_CASES = 500;
 const STATUTORY_LOCKED_FACTS = new Set(['student.academicStatus', 'ocr.cccdVerified']);
 
 /**
@@ -210,7 +211,8 @@ export function simulatePolicyImpactPure({
   const passToBlockPct = baselinePassCount > 0 ? Math.round((passToBlock / baselinePassCount) * 100) : 0;
 
   let riskLevel = 'LOW';
-  if (passToBlock > 0 && passToBlockPct >= 20) riskLevel = 'CRITICAL';
+  if (sampleSize === 0) riskLevel = 'NO_DATA';
+  else if (passToBlock > 0 && passToBlockPct >= 20) riskLevel = 'CRITICAL';
   else if (passToBlock > 0 || escalateDeltaPct >= 50) riskLevel = 'HIGH';
   else if (flippedCount > 0) riskLevel = 'MEDIUM';
 
@@ -320,7 +322,9 @@ function buildDeterministicAdvisory({ tenantName, baselineVersion, simulation })
   const topRule = simulation.topBottleneckRules[0];
   const bullets = [];
 
-  if (s.flippedCount === 0) {
+  if (s.sampleSize === 0) {
+    bullets.push('Chưa có hồ sơ nào của thủ tục này để mô phỏng, nên chưa đánh giá được tác động.');
+  } else if (s.flippedCount === 0) {
     bullets.push(
       `Bản dự thảo mới không làm đảo chiều phán quyết của bất kỳ hồ sơ nào trong ${s.sampleSize} hồ sơ đối chiếu so với bản ${baselineVersion}.`
     );
@@ -353,16 +357,25 @@ function buildDeterministicAdvisory({ tenantName, baselineVersion, simulation })
 }
 
 export class PolicyImpactSimulatorService {
-  static async _loadHistoricalCases(tenantCode) {
+  static async _loadHistoricalCases(tenantCode, { procedureCode, includeSandbox = false } = {}) {
     const code = String(tenantCode || 'hutech').trim().toLowerCase();
-    const dbReqs = await prisma.studentRequest.findMany({
-      where: { tenantCode: code, verificationRunId: null },
-      orderBy: { createdAt: 'desc' },
-      take: 30,
-      include: {
-        student: { select: { studentCode: true, status: true, tuitionDebt: true } },
-      },
-    });
+    // Lọc theo thủ tục ngay trong truy vấn để giới hạn số lượng không làm sót hồ sơ cần so sánh.
+    const where = {
+      tenantCode: code,
+      verificationRunId: null,
+      inputData: { path: ['procedureCode'], equals: procedureCode },
+    };
+    const [dbReqs, matchingCount] = await Promise.all([
+      prisma.studentRequest.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        take: MAX_HISTORICAL_CASES,
+        include: {
+          student: { select: { studentCode: true, status: true, tuitionDebt: true } },
+        },
+      }),
+      prisma.studentRequest.count({ where }),
+    ]);
 
     const realCases = dbReqs.map((r, idx) => {
       const debt = Number(r.student?.tuitionDebt || 0);
@@ -377,8 +390,8 @@ export class PolicyImpactSimulatorService {
       // Tuyệt đối ẩn danh: không đưa họ tên, MSSV, CCCD, SĐT, địa chỉ vào tập replay
       return {
         caseRef: `DB-#${String(idx + 1).padStart(2, '0')}`,
-        sourceType: 'REAL_DB_ANONYMIZED',
-        profileSummary: `Hồ sơ thực tế đã ẩn danh · Quy chế gốc ${r.policyVersion || 'v1.0'} · Trạng thái SV: ${mappedStatus}`,
+        sourceType: 'DB_RECORD',
+        profileSummary: `Hồ sơ trong hệ thống, đã bỏ định danh · Quy chế gốc ${r.policyVersion || 'v1.0'} · Trạng thái SV: ${mappedStatus}`,
         serverFacts: {
           student: { academicStatus: mappedStatus, yearsEnrolled, enrolledCredits: 18 },
           finance: { tuitionStatus: debt > 0 ? 'UNPAID' : 'PAID', hasValidExtension: debt <= 0, tuitionDebt: debt },
@@ -404,15 +417,16 @@ export class PolicyImpactSimulatorService {
       };
     });
 
-    const sandboxCohort = buildSandboxCohortForTenant(code);
+    const sandboxCohort = includeSandbox ? buildSandboxCohortForTenant(code) : [];
     return {
       realDbCount: realCases.length,
       sandboxCohortCount: sandboxCohort.length,
+      truncatedCount: Math.max(0, matchingCount - realCases.length),
       cases: [...realCases, ...sandboxCohort],
     };
   }
 
-  static async simulateTenantDraft({ tenantCode, draftBundle, procedureCode = null }) {
+  static async simulateTenantDraft({ tenantCode, draftBundle, procedureCode = null, includeSandbox = false }) {
     const code = String(tenantCode || 'hutech').trim().toLowerCase();
     const tenant = await TenantPolicyService.getTenantWithVersions(code);
     const activeVer = tenant.policyVersions.find((v) => v.status === 'ACTIVE') || tenant.policyVersions[0];
@@ -422,13 +436,24 @@ export class PolicyImpactSimulatorService {
       throw err;
     }
 
-    const { realDbCount, sandboxCohortCount, cases } = await this._loadHistoricalCases(code);
+    const targetBundle = draftBundle || activeVer.bundle;
+    const targetCode = procedureCode || targetBundle.procedures?.[0]?.code || null;
+    if (!(activeVer.bundle.procedures || []).some((p) => p.code === targetCode)) {
+      const err = new Error('Đây là thủ tục mới, bản ACTIVE chưa có để so sánh.');
+      err.statusCode = 422;
+      throw err;
+    }
+
+    const { realDbCount, sandboxCohortCount, truncatedCount, cases } = await this._loadHistoricalCases(code, {
+      procedureCode: targetCode,
+      includeSandbox: includeSandbox === true,
+    });
     const simulation = simulatePolicyImpactPure({
       tenantCode: code,
       baselineVersion: activeVer.version,
       baselineBundle: activeVer.bundle,
-      draftBundle: draftBundle || activeVer.bundle,
-      procedureCode,
+      draftBundle: targetBundle,
+      procedureCode: targetCode,
       historicalCases: cases,
     });
 
@@ -439,32 +464,41 @@ export class PolicyImpactSimulatorService {
       simulation,
     });
 
-    if (VnptStreamClient.isConfigured()) {
+    const client = new VnptStreamClient();
+    if (simulation.summary.sampleSize > 0 && client.isConfigured()) {
       try {
         const prompt = `Bạn là Cố vấn Chính sách Hành chính (SovGate AI). Dựa trên số liệu mô phỏng tác động ĐÃ ẨN DANH 100% PII sau đây cho đơn vị "${tenant.name}", hãy viết đúng 3 gạch đầu dòng tham mưu ngắn gọn bằng tiếng Việt (không dùng emoji) cho Lãnh đạo trước khi ký ban hành quy chế mới. Trả về JSON { "bullets": ["...", "...", "..."] }.\nSố liệu: ${JSON.stringify({
           baselineVersion: simulation.baselineVersion,
           summary: simulation.summary,
           topBottleneckRules: simulation.topBottleneckRules.slice(0, 3),
         })}`;
-        const aiJson = await VnptStreamClient.generateStructuredJson({
-          systemInstruction: 'Chỉ trả về JSON hợp lệ { "bullets": string[] } bằng tiếng Việt hành chính chuẩn mực.',
+        const { data } = await client.generateStructuredJson({
+          systemPrompt: 'Chỉ trả về JSON hợp lệ { "bullets": string[] } bằng tiếng Việt hành chính chuẩn mực.',
           userPrompt: prompt,
         });
-        if (Array.isArray(aiJson?.bullets) && aiJson.bullets.length > 0) {
+        if (Array.isArray(data?.bullets) && data.bullets.length > 0) {
           advisory = {
             provider: 'VNPT_GENAI_ZERO_PII',
             zeroPiiGuaranteed: true,
-            bullets: aiJson.bullets.slice(0, 4).map((b) => String(b).trim()).filter(Boolean),
+            bullets: data.bullets.slice(0, 4).map((b) => String(b).trim()).filter(Boolean),
           };
         }
-      } catch {
-        // Giữ nguyên advisory xác định làm Graceful Fallback
+      } catch (err) {
+        console.warn('[PolicyImpactSimulator] Không lấy được tư vấn từ VNPT GenAI, giữ bản xác định:', err.message);
       }
     }
 
     return {
       ...simulation,
-      datasetMeta: { realDbCount, sandboxCohortCount },
+      datasetMeta: {
+        realDbCount,
+        sandboxCohortCount,
+        truncatedCount,
+        // Hồ sơ lưu trong hệ thống chưa có ảnh chụp dữ kiện lúc nộp, nên phải suy ra hoặc giả định.
+        assumptions: realDbCount > 0
+          ? 'Trạng thái và công nợ lấy theo hiện tại; số tín chỉ, số năm học và kết quả OCR thiếu thì dùng giá trị giả định.'
+          : null,
+      },
       advisory,
     };
   }
