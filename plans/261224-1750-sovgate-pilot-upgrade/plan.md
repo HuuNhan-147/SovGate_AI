@@ -65,6 +65,9 @@ Một cửa phường, SmartVoice, SmartCA, thêm đơn vị. Mã đã có giữ
 | Nộp khi bị chặn | Sửa mã, gửi được hết | Phase 2, 6 |
 | Fallback Gemini/OpenAI | Có cờ, mặc định tắt | Phase 6 |
 
+### Session 2 (2026-12-25)
+Proposal v3.6 được đưa lên `develop`. Không phase nào về mã bị mất hiệu lực. Phase 4 thêm ba chốt chặn mà proposal mô tả nhưng mã chưa có; phase 2 chỉnh lại trên bản v3.6.
+
 ### Còn mở
 - Viết lại lịch sử git hay không (cần trưởng nhóm và repo admin).
 - Cắt cam kết đo ở Mục 4.1B (cần cả đội).
