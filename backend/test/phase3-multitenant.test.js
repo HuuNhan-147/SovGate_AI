@@ -74,15 +74,15 @@ test('DynamicPromptCompiler: biên dịch prompt cho ĐH Y Dược (ump_hcm) và
 });
 
 test('scopeSessionId: cô lập RAM 3 lớp tenantCode::owner::sessionId giữa 2 đơn vị dù trùng MSSV và sessionId', () => {
-  const user = { studentCode: '2280602154' };
+  const user = { studentCode: '2280600999' };
   const sHutech = scopeSessionId(user, 'sess_01', 'hutech');
   const sUmp = scopeSessionId(user, 'sess_01', 'ump_hcm');
-  assert.equal(sHutech, 'hutech::2280602154::sess_01');
-  assert.equal(sUmp, 'ump_hcm::2280602154::sess_01');
+  assert.equal(sHutech, 'hutech::2280600999::sess_01');
+  assert.equal(sUmp, 'ump_hcm::2280600999::sess_01');
   assert.notEqual(sHutech, sUmp);
 
   // Tương thích ngược khi không truyền tenantCode
-  assert.equal(scopeSessionId(user, 'sess_01'), '2280602154::sess_01');
+  assert.equal(scopeSessionId(user, 'sess_01'), '2280600999::sess_01');
 });
 
 test('Immutable Schema Rendering: hồ sơ nộp ở v1.0 giữ nguyên requiredFields của v1.0 kể cả khi v1.1 đã xóa trường cũ', () => {

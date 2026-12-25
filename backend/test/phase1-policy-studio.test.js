@@ -48,7 +48,7 @@ test('ReversiblePiiVault: ẩn danh địa chỉ nông thôn tiếng Việt, CCC
 test('VnptStreamClient: SSE cắt ngang token có nonce, parse buffer cuối không có \\n, throw khi stream rỗng & không retry 401', async () => {
   const client = new VnptStreamClient();
   const vault = createPiiVault();
-  const maskedInput = vault.maskText('CCCD của em là 079203001234');
+  const maskedInput = vault.maskText('CCCD của em là 079000000011');
   const token = vault.getSummary().tokens[0];
   assert.ok(maskedInput.includes(token));
 
@@ -60,8 +60,8 @@ test('VnptStreamClient: SSE cắt ngang token có nonce, parse buffer cuối kh�
   ];
   const emitted = [];
   const { fullText } = await client._consumeSseStream(Readable.from(sseChunks), vault, (c) => emitted.push(c));
-  assert.equal(fullText, 'Đã ghi nhận 079203001234 xong.');
-  assert.equal(emitted.join(''), 'Đã ghi nhận 079203001234 xong.');
+  assert.equal(fullText, 'Đã ghi nhận 079000000011 xong.');
+  assert.equal(emitted.join(''), 'Đã ghi nhận 079000000011 xong.');
 
   // Stream trả rỗng (non-SSE) phải reject để kích hoạt fallback non-stream
   await assert.rejects(
@@ -107,16 +107,16 @@ test('LlmStreamRouter: bọc ReversiblePiiVault khi fallback sang Gemini để k
 
   const chunks = [];
   const res = await router.streamGenerateContent(
-    [{ role: 'user', parts: [{ text: 'CCCD tôi là 079203001234' }] }],
+    [{ role: 'user', parts: [{ text: 'CCCD tôi là 079000000011' }] }],
     [],
     'System',
     (c) => chunks.push(c),
     null,
     'auto'
   );
-  assert.ok(!capturedPromptToCloud.includes('079203001234'));
-  assert.equal(res.text, 'OK 079203001234');
-  assert.equal(chunks.join(''), 'OK 079203001234');
+  assert.ok(!capturedPromptToCloud.includes('079000000011'));
+  assert.equal(res.text, 'OK 079000000011');
+  assert.equal(chunks.join(''), 'OK 079000000011');
 });
 
 test('DynamicPolicyExecutor: OR thiếu nguồn -> WAITING_SOURCE, Fail-Closed Fact ngoài whitelist, ép kiểu & ASK_CLARIFICATION', () => {
@@ -309,9 +309,9 @@ test('P0 Guards: LlmStreamRouter không fallback khi Abort/Partial Stream, đị
 
   // 2. Địa chỉ đô thị đứng độc lập không cần từ khóa tiền tố
   const vUrban = createPiiVault();
-  const urbanRaw = 'Em ở 180 Ung Văn Khiêm, Phường 25, Quận Bình Thạnh, TP.HCM ạ';
+  const urbanRaw = 'Em ở 1 Đường Mẫu, Phường 25, Quận Bình Thạnh, TP.HCM ạ';
   const urbanMasked = vUrban.maskText(urbanRaw);
-  assert.ok(!urbanMasked.includes('180 Ung Văn Khiêm'));
+  assert.ok(!urbanMasked.includes('1 Đường Mẫu'));
   assert.equal(vUrban.unmask(urbanMasked), urbanRaw);
   vUrban.destroy();
 

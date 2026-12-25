@@ -16,7 +16,7 @@ function getJwtSecret() {
 
 export const DEMO_ACCOUNT_TARGETS = Object.freeze({
   STUDENT_ACTIVE: { type: 'STUDENT', code: '2380600001' },
-  STUDENT_OVERDUE_2022: { type: 'STUDENT', code: '2280602154' },
+  STUDENT_OVERDUE_2022: { type: 'STUDENT', code: '2280600999' },
   STUDENT_DROPPED: { type: 'STUDENT', code: '2150200002' },
   STUDENT_SUSPENDED: { type: 'STUDENT', code: '2280600004' },
   STUDENT_GRADUATED: { type: 'STUDENT', code: '2050200005' },
@@ -285,7 +285,7 @@ export const getMe = async (req, res) => {
  * Cho phép sinh viên tạo hồ sơ tùy biến để thử nghiệm hệ thống (lưu database và trả về JWT session)
  */
 export const RESERVED_BENCHMARK_STUDENT_CODES = Object.freeze([
-  '2280602154', // Cao Hữu Nhân (Khóa 2022 nợ môn sau 30/8/2026)
+  '2280600999', // Nguyễn Văn Mẫu (Khóa 2022 nợ môn sau 30/8/2026)
   '2380600001', // Nguyễn Văn An (Khóa 2023 chính quy)
   '2050200005', // Hoàng Thị Mai (Khóa 2020 cũ nợ môn)
   '2080600099', // Võ Minh Quân (Khóa 2020 tốt nghiệp)
@@ -337,7 +337,7 @@ export const registerCustomStudent = async (req, res) => {
     }
     const cleanName = String(fullName).trim();
     const cleanPhone = String(phone || '0901234567').trim();
-    const cleanBirthDate = birthDate ? String(birthDate).trim() : '26/07/2003';
+    const cleanBirthDate = birthDate ? String(birthDate).trim() : '01/01/2004';
     const cleanGender = gender ? String(gender).trim() : 'Nam';
     const cleanClass = studentClass ? String(studentClass).trim() : '22DTHE4';
     const debtNum = Math.max(0, Number(tuitionDebt) || 0);

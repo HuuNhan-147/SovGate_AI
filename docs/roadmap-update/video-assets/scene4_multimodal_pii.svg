@@ -51,7 +51,7 @@
 
   <rect x="1260" y="655" width="500" height="240" rx="20" fill="#FFFFFF" fill-opacity="0.12" stroke="#FBBF24" stroke-width="2"/>
   <text x="1295" y="715" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="800">3. Reversible PII Vault</text>
-  <text x="1295" y="765" fill="#FDE68A" font-family="Consolas, monospace" font-size="22">079203001234 → [PII_CCCD_1_a9f2]</text>
+  <text x="1295" y="765" fill="#FDE68A" font-family="Consolas, monospace" font-size="22">079000000011 → [PII_CCCD_1_a9f2]</text>
   <text x="1295" y="812" fill="#E0F2FE" font-family="Segoe UI, Arial, sans-serif" font-size="22">Ẩn danh CCCD, SĐT, Họ tên, MSSV</text>
   <text x="1295" y="855" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="20">Nonce chống Prompt Injection</text>
 </svg>

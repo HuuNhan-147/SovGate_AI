@@ -89,7 +89,7 @@ export class AgentOrchestrator {
             type: 'thought',
           });
 
-          const studentName = currentUser?.fullName || currentUser?.name || 'Cao Hữu Nhân';
+          const studentName = currentUser?.fullName || currentUser?.name || 'Nguyễn Văn Mẫu';
           const visionStart = Date.now();
           const visionResult = await certificateVisionService.verifyCertificate({
             imageBase64: cert.previewUrl,

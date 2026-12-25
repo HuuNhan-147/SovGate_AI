@@ -83,7 +83,7 @@ test('Two-Layer Salted SHA-256 (Nghị định 13): VALID -> EXPIRED khi purge c
     sequence: 1,
     previousHash: genesis,
     action: 'DYNAMIC_PETITION_SUBMITTED',
-    piiPayload: { cccd: '079203001234', fullName: 'Nguyễn Văn An' },
+    piiPayload: { cccd: '079000000011', fullName: 'Nguyễn Văn An' },
     randomSalt: 'salt_e1_secret',
   });
   const e2 = buildEntry({

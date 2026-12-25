@@ -13,7 +13,7 @@ const PII_PATTERNS = [
   },
   {
     type: 'CCCD',
-    // CCCD 12 số chuẩn VN: hỗ trợ liền (079203001234), 3-3-3-3, 4-4-4 (0792 0300 1234), 6-6 (079203 001234)
+    // CCCD 12 số chuẩn VN: hỗ trợ liền (079000000011), 3-3-3-3, 4-4-4 (0792 0300 1234), 6-6 (079203 001234)
     regex: /(?<!\d)0(?:[\s.-]?\d){11}(?!\d)/g,
   },
   {
@@ -35,7 +35,7 @@ const PII_PATTERNS = [
   },
   {
     type: 'ADDRESS',
-    // Địa chỉ đô thị đứng độc lập không cần từ khóa tiền tố (VD: "180 Ung Văn Khiêm, Phường 25, Quận Bình Thạnh, TP.HCM")
+    // Địa chỉ đô thị đứng độc lập không cần từ khóa tiền tố (VD: "1 Đường Mẫu, Phường 25, Quận Bình Thạnh, TP.HCM")
     regex: /(?<=^|[\s,.;:(\-])(\d+[A-Za-z0-9/\-]*\s+[^,.\n]{2,45},\s*(?:phường|xã|thị trấn)\s+[^,.\n]{1,35}(?:,\s*(?:quận|huyện|thành phố|tp\.?|tỉnh)\s*[^,.\n]{1,35}){1,2})/gi,
     groupIndex: 1,
   },
