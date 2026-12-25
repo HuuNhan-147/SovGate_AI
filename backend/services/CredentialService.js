@@ -7,7 +7,7 @@ import crypto from 'crypto';
 import QRCode from 'qrcode';
 import prisma from '../config/prisma.js';
 import { TenantPolicyService } from './TenantPolicyService.js';
-import { SovereignAuditService, verifyTwoLayerChainPure } from './SovereignAuditService.js';
+import { SovereignAuditService } from './SovereignAuditService.js';
 import { DigitalSignatureAdapter } from './DigitalSignatureAdapter.js';
 
 export function normalizeSubjectName(fullName = '') {

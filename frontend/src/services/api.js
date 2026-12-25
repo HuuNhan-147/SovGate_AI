@@ -1,5 +1,5 @@
 // src/services/api.js
-// Client giao tiếp HTTP REST API tới Backend EduRef AI.
+// Client giao tiếp HTTP REST API tới Backend SovGate AI.
 
 import axios from 'axios';
 

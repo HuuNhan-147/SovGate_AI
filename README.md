@@ -1,6 +1,6 @@
 # SovGate AI — *Sovereign Policy & Digital Credential Engine*
 
-> **Nền tảng Trợ lý Thủ tục Hành chính Giáo dục & Một Cửa có Chủ quyền (Sovereign AI) — Biến PDF Quy chế thành AI Tuân thủ Tuyệt đối & Giấy Xác nhận Số Xác thực QR trong 60 Giây trên Hệ sinh thái VNPT AI**  
+> **Mô phỏng tác động của quy chế mới trước khi ban hành, rồi tiền kiểm hồ sơ theo quy chế đã được cán bộ duyệt. Định hướng triển khai trên hệ sinh thái VNPT AI (bản hiện tại là Demo Sandbox, dữ liệu tổng hợp).**  
 > **Đội thi:** **AgentX Prime** · **Cuộc thi:** VNPT AI Hackathon — *Sovereign Intelligence, NOW!* (**Track 1: The Dreamer**)
 
 ---
@@ -9,17 +9,17 @@
 
 ```text
 SovGate_AI/
-├── backend/                  # Express + Prisma + PostgreSQL (Nền lõi đang nâng cấp lên 6 Phase)
+├── backend/                  # Express + Prisma + PostgreSQL (Nền lõi và 7 phân hệ)
 ├── frontend/                 # React + Vite + TailwindCSS (Cổng Người dùng & Admin Policy Studio)
 ├── docs/
-│   └── roadmap-update/       # Proposal Vòng 1 & Bản thiết kế chi tiết 6 Phase đồng bộ
+│   └── roadmap-update/       # Proposal Vòng 1 & Bản thiết kế chi tiết 7 Phase
 ├── .gitignore                # Chặn tuyệt đối .env, node_modules, dist, logs
 └── README.md
 ```
 
 ---
 
-## 2. Tài liệu Dự thi & Thiết kế Kiến trúc (6 Phase Đồng bộ)
+## 2. Tài liệu Dự thi & Thiết kế Kiến trúc (7 Phase)
 
 - [PROPOSAL_SOVGATE_AI.md](./docs/roadmap-update/PROPOSAL_SOVGATE_AI.md) — **Báo cáo Đề xuất Giải pháp (Proposal Vòng 1 — *Heat It Up*)** hoàn chỉnh của đội **AgentX Prime**.
 - [phase1-update.md](./docs/roadmap-update/phase1-update.md) — Kiến trúc 4 tầng, **PDF-to-Policy Copilot** (`⚠️ External Reference Detected`), **Policy Linter (3 ca đối kháng)**, `Reversible PII Token Vault`, `AND/OR` Rule Engine & UI **4 Tab Policy Studio**.
@@ -28,6 +28,7 @@ SovGate_AI/
 - [phase4-update.md](./docs/roadmap-update/phase4-update.md) — **Multi-Modal Interactive Chat**: 3 chế độ song song (Natural Chat + `Reversible PII Vault` · Inline Automation TextField & 1-Click Action Card `<100ms` · `VNPT SmartVoice` STT/TTS Kiosk kèm Fallback).
 - [phase5-update.md](./docs/roadmap-update/phase5-update.md) — 5 Năng lực Vận hành & Chủ quyền Dữ liệu: `Incident Recovery` (`Version Pinning`), `Append-only CaseCheck`, **Two-Layer Audit `sha256-jcs-salted-v1` + Periodic Root Hash Anchoring** (`VALID` / `EXPIRED` / `TAMPERED`), `DEMO/LIVE Mode Band` & Built-in Vietnam Rules.
 - [phase6-update.md](./docs/roadmap-update/phase6-update.md) — **Sovereign Digital Credential & QR Audit Verification (`VNPT SmartCA Ready`):** Sinh Giấy xác nhận số theo `procedure.printTemplate`, xác thực QR 4 trạng thái (`VALID / REVOKED / TAMPERED / NOT_FOUND`) với `displayNameMasked` + `subjectMatchHash` và cơ chế `REVOKE` tức thì.
+- [phase7-update.md](./docs/roadmap-update/phase7-update.md) — **Policy Time-Machine:** mô phỏng tác động bản dự thảo trên hồ sơ đã lưu của cùng thủ tục và phương án chuyển tiếp an toàn.
 
 ---
 

@@ -5,7 +5,7 @@
 > **Competition:** VNPT AI Hackathon 2026 — *Sovereign Intelligence, NOW!* (**Track 1: The Dreamer**)  
 > **Priority 1 Beachhead Market:** Higher Education (target plug-in for **`vnEdu`**) · **Priority 2 Architectural Expansion:** Commune/Ward One-Stop Intake Pre-Check (**`VNPT-iGate`**)  
 > **Team:** **AgentX Prime** (Ho Chi Minh City University of Technology — HUTECH · 3 members — Section 7.3)  
-> **Current Status:** Demo Sandbox running on **100% synthetic data** (35/35 automated tests PASS; local benchmarks measured on synthetic test sets for PII Vault, Policy Executor & Policy Time-Machine; ready to integrate live **VNPT AI** keys in Round 2)  
+> **Current Status:** Demo Sandbox running on **100% synthetic data** (210/210 backend tests pass; reproducible local measurements for the PII Vault and Policy Time-Machine speed; ready to integrate live **VNPT AI** keys in Round 2)  
 > **Document Version:** 3.4 — Final Round 1 Submission (Paired with Vietnamese version `PROPOSAL_SOVGATE_AI.md` · Round 1 *Heat It Up*, Dec 22–26, 2026)
 
 ---
@@ -101,11 +101,11 @@ flowchart TB
    - Parses regulatory PDFs via `VNPT SmartReader` and proposes `DRAFT` rules via `VNPT GenAI` with article citations and cross-reference/exception alerts for **mandatory human staff review and approval** (AI never auto-publishes).
    - **Policy Linter** scans rule-ordering conflicts and executes 3 adversarial tests prior to publishing.
 3. **Dynamic Policy Executor — 5 Human-in-the-Loop States & Formal Submission Rights:**
-   - Deterministic server-side routing across 5 states: `PRECHECK_PASSED` (ready for quick staff approval), `ASK_CLARIFICATION` (missing field/evidence), `BLOCK_PRECHECK` (pre-check warning with article citation — **applicants still retain full rights to submit a formal application to human staff** and receive an official intake receipt or written refusal; in one-stop contexts, SovGate acts strictly as a pre-check support layer before `VNPT-iGate`, never an independent rejection authority), `ESCALATE_TO_STAFF` (exceptions such as duration extensions), and `WAITING_SOURCE` (ERP outage hold).
+   - Deterministic server-side routing across 5 states: `PRECHECK_PASSED` (ready for quick staff approval), `ASK_CLARIFICATION` (missing field/evidence), `BLOCK_PRECHECK` (pre-check warning with article citation — **applicants still retain full rights to submit a formal application to human staff** and receive an official intake receipt or written refusal *(design; the Sandbox still refuses to submit such cases, to be fixed in Round 2)*; in one-stop contexts, SovGate acts strictly as a pre-check support layer before `VNPT-iGate`, never an independent rejection authority), `ESCALATE_TO_STAFF` (exceptions such as duration extensions), and `WAITING_SOURCE` (ERP outage hold).
 4. **RAM Pseudonymization (`Reversible PII Vault`):**
-   - Performs **reversible RAM pseudonymization** (distinct from irreversible anonymization) on structured PII (National ID, phone, email, address) and session-known identity (full name, student ID) using session nonces prior to LLM calls, destroying the map immediately afterward.
-   - **Boundary Defense:** When free-text input signals out-of-scope sensitive data (relatives' names, medical/disability notes), the workflow routes to human staff instead of defaulting to the LLM; a Vietnamese NER filter is planned post-Round 1.
-   - **OCR Image Handling:** Verified images are wiped from RAM immediately; unverified images routed to `ESCALATE_TO_STAFF` use short-TTL encrypted temporary storage for staff review and auto-delete upon resolution.
+   - Performs **reversible RAM pseudonymization** (distinct from irreversible anonymization) on structured PII (National ID, phone, email, address) using session nonces prior to LLM calls, destroying the map afterward. The vault also supports session-known identity (full name, student ID), but this is **not yet wired into the running flow** (Round 2).
+   - **Current limits:** Relatives' names, birth dates, medical notes and account numbers typed as free text are **not masked**. Routing suspected sensitive cases to staff and a Vietnamese NER filter are planned, not implemented.
+   - **OCR status:** The Sandbox does not read evidence images yet (simulated verification token, labelled `DEMO_OCR_SIMULATION`); deletion and short-retention rules are Pilot design. The inherited certificate check currently sends images to Google Gemini Vision and will be disabled by default in Round 2.
 5. **Incident Recovery (`Version Pinning`) & Two-Layer SHA-256 Audit Ledger:**
    - Batches `WAITING_SOURCE` outages into `Incident` groups and re-evaluates them against each case's original `policyVersion` (**Version Pinning**) with append-only `CaseCheck` history.
    - **Two-Layer Salted SHA-256** separates `piiPayloadHash` (Layer 1) from `recordHash` (Layer 2, storing internal `actorId` and business status codes only, zero raw PII) paired with HMAC **Root Hash Anchoring** (KMS-isolated in production). *Scope clarity:* This provides **tamper detection on audit logs (`VALID / EXPIRED / TAMPERED`) after deleting PII payloads** (in Sandbox, the signing key is not yet isolated outside the runtime); legal erasure across backups/copies remains governed by the data controller's operational retention policy.
@@ -128,10 +128,11 @@ flowchart TB
 
 | Local Component | Synthetic Test Set | Measured Result | Scope & Statistical Notes |
 |---|---|---|---|
-| **Reversible PII Vault** *(RAM Pseudonymization)* | 60 Vietnamese sentences (15 National IDs, 15 phones `+84/0/02x`, 10 emails, 10 addresses, 10 session identities) | **Recall 60/60** · 0 leaks · 60/60 lossless unmask · **19.8 ms** (~0.33 ms/turn) | Recall only on 60 structured samples; **Precision / False Positives** on free text and unseeded sensitive entities are not yet measured. |
-| **Dynamic Policy Executor** *(5 HITL States)* | 100 labeled cases across all 5 states | **100/100** match · 0 statutory leaks · **15.8 ms** (~0.16 ms/case) | By `3/n` approximation, 0/100 implies an approximate one-sided 95% upper bound of ~3% under independent-sample assumptions, not a universal guarantee. |
-| **Policy Time-Machine** *(Shadow Replay)* | 30 synthetic cases replayed (`v1.0` vs. `v1.1`) | **30/30** hand-verified match · **7/7** flipped cases detected · **8.35 ms** | Measures local replay speed & logic only; excludes real PDF extraction error. |
-| **Pre-Check & QR Pipeline** *(Local E2E)* | 50 iterations of full pre-check (`Vault + Validator + Executor + Widgets`), `Direct Action` & `QRCode.toDataURL` | Pre-check: **0.89 ms** (P95 `1.04 ms`) · Direct Action: **0.29 ms** · QR Gen: **14.80 ms** | Local Node.js v20 latency only; excludes network, production DB, and live VNPT AI API latency. |
+| **Reversible PII Vault** | 60 structured sentences (15 National IDs, 15 phones, 10 emails, 10 addresses, 10 names passed in), 10 sentences without PII, 4 out of scope | **60/60** masked and restored; **0/10** false positives; **0/4** out-of-scope masked | Small self-authored set; names are masked only when passed in. |
+| **Dynamic Policy Executor** | Automated tests | Part of the 210 passing backend tests | No independent labelled set yet, so no accuracy figure is claimed. |
+| **Policy Time-Machine** | 10 synthetic cases, 50 runs | Median **0.09 ms**, P95 **0.33 ms** | Computation speed only; excludes database and API. |
+
+Reproduce with `node backend/scripts/benchmark-local.mjs` (data: `docs/datasets/benchmark/`). Timings vary by machine.
 
 **B. Round 2 Live Evaluation Plan (Dec 30 – Jan 2 on Organizer-Issued VNPT AI Keys):**
 
@@ -150,6 +151,7 @@ flowchart TB
    - Round 1 Sandbox runs strictly on **100% synthetic data** on Supabase + SMTP. In production, the **University is the Data Controller** and **VNPT (when calling VNPT AI Cloud APIs) acts as a third-party Data Processor** requiring a Data Processing Agreement (DPA).
    - **Strict Third-Party Data Minimization:** `VNPT GenAI` **never reads the student database directly** (academic status and tuition debt execute solely inside the internal `Dynamic Policy Executor`); only public regulatory PDFs, aggregated Time-Machine counts, or RAM-pseudonymized chat text reach the LLM *(Dynamic Forms and `<100ms` Direct Action Cards bypass the LLM entirely)*.
    - **Two Deployment Modes via Adapter Pattern:** (a) **VNPT Cloud / VNPT Cloud Private in Vietnam** (with DPA and log/cache/backup controls), or (b) **On-Premise on University Infrastructure / VNPT AI On-Premise** for institutions requiring data never to leave their internal firewall.
+   - **Current Sandbox behaviour:** without a VNPT API key the system falls back to Gemini/OpenAI; Round 2 puts this behind a setting that is off by default.
 2. **Artificial Intelligence Law 134/2025/QH15, Decree 142/2026/ND-CP & Decision 33/2026/QD-TTg (Aug 15, 2026):** The team reviewed **Decision 33/2026/QD-TTg** (List of High-Risk AI Systems); based on preliminary assessment, student form pre-checking **does not fall under the 3 high-risk education categories** (uncontrolled self-learning content, automated student grading/ranking, behavioral monitoring). The team will complete **formal self-classification under Decree 142/2026/ND-CP** prior to production deployment, while **voluntarily adopting strict governance safeguards**: mandatory human-in-the-loop & override authority, model/policy version logging with article citations, explicit AI-output labeling, and complaint/bias-testing procedures during Pilot.
 3. **Circular 56/2026/TT-BGDDT (Jul 7, 2026, replacing Circular 08/2021/TT-BGDDT):** Standard and maximum program durations are configured per institution and curriculum (the 4-year / 6-year values in demo scenarios are **configurable sample parameters**, not universal statutory defaults).
 4. **Decree 118/2025/ND-CP & Decree 309/2026/ND-CP (Aug 5, 2026) on Two-Tier One-Stop Centers:** Positions SovGate as a **pre-check support layer before `VNPT-iGate`**, respecting the once-only digital-data principle (OCR is a paper fallback only); **VNPT SmartVoice Kiosk** is an optional accessibility design choice aligned with Decree 309/2026's Smart Kiosk direction.
@@ -182,14 +184,14 @@ flowchart TB
 
 ### 6.2. Two-Part SLA Benchmark (Manual vs. SovGate AI) & Proposed 12-Week Pilot Plan
 
-To reflect real university operations honestly (where external recipients such as local Military Commands still require **wet-signed, red-stamped paper certificates**), the SLA comparison below **separates two distinct stages** and labels three data tiers transparently: *(1) Real HUTECH field-interview baseline*, *(2) Local Sandbox backend latency (50 runs, Node.js v20, synthetic data — excluding live VNPT AI API latency)*, and *(3) Target Pilot estimates*:
+To reflect real university operations honestly (where external recipients such as local Military Commands still require **wet-signed, red-stamped paper certificates**), the SLA comparison below **separates two distinct stages** and labels three data tiers transparently: *(1) HUTECH baseline from 2 independent interviews and 1 team member*, *(2) behaviour observed in the Sandbox on synthetic data*, and *(3) Target Pilot estimates*:
 
 | Stage / SLA Metric | Manual Process *(HUTECH Field-Interview Baseline)* | With **SovGate AI** *(Local 50-Run Engine Benchmark + Target Pilot Estimate)* | Real Operational Impact |
 |---|---|---|---|
 | **PART 1: Intake, Pre-Checking & Electronic Approval** | | | |
-| • Student form entry & submission on web portal | **~1–2 minutes** form entry *(if incomplete/wrong, returned days later requiring re-submission)* | **~1–2 minutes** form entry / chat; upon submission, missing/wrong fields *(~30% of returns — Mr. Lê Trung Hiếu)* are flagged **immediately** *(local core: **0.89 ms**; Direct Action: **0.29 ms**)* | Eliminates waiting 24h–5 days just to learn a form is incomplete |
-| • Staff cross-checking time per routine case *(M.Sc. Đỗ Trần Thành)* | **3–5 minutes/case** (across 3 systems: Academic, Finance, Registry) | Local pre-check **0.89 ms** + **1-Click Staff `APPROVE`** *(target Pilot estimate: ~1.5 min/case incl. exception review)* | ~50–70% less repetitive checking; staff focus on `ESCALATE` exceptions |
-| • Electronic approval turnaround *(after student submits)* | **24 hours** (normal) → **3–5 days** (peak / weekends) | **Instant pre-check feedback** upon submission; official approval follows staff review cadence *(local QR gen: **14.80 ms**)* | Real-time status transparency with article citations |
+| • Student form entry & submission on web portal | **~1–2 minutes** form entry *(if incomplete/wrong, returned days later requiring re-submission)* | **~1–2 minutes** form entry / chat; upon submission, missing/wrong fields *(~30% of returns — Mr. Lê Trung Hiếu)* are flagged **immediately** | Eliminates waiting 24h–5 days just to learn a form is incomplete |
+| • Staff cross-checking time per routine case *(M.Sc. Đỗ Trần Thành)* | **3–5 minutes/case** (across 3 systems: Academic, Finance, Registry) | Automated pre-check + **1-Click Staff `APPROVE`** *(target Pilot estimate: ~1.5 min/case incl. exception review)* | ~50–70% less repetitive checking; staff focus on `ESCALATE` exceptions |
+| • Electronic approval turnaround *(after student submits)* | **24 hours** (normal) → **3–5 days** (peak / weekends) | **Instant pre-check feedback** upon submission; official approval follows staff review cadence | Real-time status transparency with article citations |
 | **PART 2: Printing, Red-Stamp Signing & Physical Office Pickup** | | | |
 | • Student visiting Student Affairs office for wet-signed, red-stamped hard copy | Extra post-approval wait + wasted trips due to unclear schedules or returns | **Physical office pickup by scheduled Email appointment remains required** *(assumed **0.5–1 working day**, auto-excluding weekends & holidays — to be aligned with office SLA in Pilot)* | Eliminates wasted trips; for recipients accepting QR lookup *(or post-**VNPT SmartCA** integration)*, Part 2 can drop to **0 days** |
 
@@ -212,7 +214,7 @@ To reflect real university operations honestly (where external recipients such a
 
 | Tier / Phase | Concrete, Feasible Scope |
 |---|---|
-| **Completed — Round 1 Demo Sandbox** | 7-module prototype on **100% synthetic data** (Supabase + SMTP); 35/35 automated tests PASS; 0 frontend build errors; local simulation adapters (`DEMO_OCR_SIMULATION`); local benchmarks measured for PII Vault, Executor & Time-Machine. |
+| **Completed — Round 1 Demo Sandbox** | 7-module prototype on **100% synthetic data** (Supabase + SMTP); 210/210 backend tests and 62/64 frontend tests pass; 0 frontend build errors; local simulation adapters (`DEMO_OCR_SIMULATION`); local measurements for PII Vault and Time-Machine. |
 | **Round 2 — Must-have** *(Dec 30 – Jan 2)* | Integrate live **`VNPT SmartReader` & `VNPT GenAI`** keys into the core MVP flow: `Regulatory PDF → Cited Draft → Staff Review → Live Policy Time-Machine & Executor`. |
 | **Round 2 — Measurement** *(Dec 30 – Jan 2)* | Complete Section 4.1B evaluation benchmarks (Article F1, Exception Recall, Per-Slot Accuracy, PII Precision/Recall, 50-case E2E Time-Machine check). |
 | **Round 2 — Stretch Goals & Post-Round 2** | VNPT Cloud deployment (subject to organizer provisioning), **VNPT SmartVoice**, **VNPT Mail**, **VNPT SmartCA** (PAdES), Cloud KMS/HSM, **Vietnamese NER**, and `Pluggable Fact Connector` for `vnEdu` / `VNPT-iGate`. |
@@ -223,7 +225,7 @@ To reflect real university operations honestly (where external recipients such a
 |---|---|---|
 | **PDF extraction error / Prompt injection in PDF** | `DRAFT` misses exceptions or inserts invalid rules | AI produces `DRAFT` only (never auto-publishes); mandatory human article-by-article review + **Policy Linter (3 adversarial tests)** & **Policy Time-Machine** before publishing. |
 | **VNPT AI API latency, timeout, or outage** | Disrupted chat or PDF parsing | Submission prioritizes **Dynamic Forms & `<100ms` Direct Action Cards (no LLM dependency)**; ERP/OCR outages route safely to `WAITING_SOURCE` (zero wrongful denials). |
-| **Free-text sensitive PII outside regex scope** | Relatives' names or medical notes sent to third-party API | Route suspected sensitive free-text to human staff instead of defaulting to LLM; support **On-Premise** deployment on university servers and add Vietnamese NER post-Round 1. |
+| **Free-text sensitive PII outside regex scope** | Relatives' names or medical notes sent to third-party API | Planned: route suspected sensitive free text to staff; support **On-Premise** deployment on university servers and add Vietnamese NER post-Round 1. |
 | **University delays granting live DB (`vnEdu`/ERP) access** | Delayed pilot kickoff | Run standalone Shadow Pilot on institution-approved exports or synthetic data first, decoupling pilot validation from core API provisioning. |
 
 ### 7.3. Team `AgentX Prime` (HUTECH University)
