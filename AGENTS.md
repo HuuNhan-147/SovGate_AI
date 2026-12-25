@@ -43,7 +43,7 @@ Ngoại lệ: `release/x.y.z` và `hotfix/<mô-tả>`. `develop-<tên>` là nhá
 ## Khi tạo issue hoặc PR (bắt buộc với mọi agent)
 
 - Issue: mỗi PR gắn với một issue. Chưa có thì tạo issue, rồi tạo nhánh bằng `gh issue develop <số> --base develop --name <nhánh>` để mục Development có liên kết. `Closes #N` không liên kết được PR vào `develop`.
-- Assignee: người đang giao việc (`--assignee @me`).
+- Assignee: người thực hiện việc. Mặc định là người đang giao việc cho agent (`--assignee @me`), trừ khi họ giao cho thành viên khác.
 - Label: đúng một `type:*`, một `priority:*` và một `status:*`. Chưa biết độ ưu tiên thì hỏi.
 - Project: thêm vào `SovGate_AI Delivery` và đặt Status đúng tiến độ.
 - Milestone: gắn mốc đang mở. Chưa có mốc hoặc không rõ mốc nào thì để trống và ghi trong PR là cần Nhân (@HuuNhan-147) cập nhật.
