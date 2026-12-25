@@ -22,12 +22,24 @@ dependencies: [1]
 7. **Áp nháp:** UI cho chọn "cập nhật thủ tục đang có" (giữ `code`) hoặc "tạo thủ tục mới".
 8. Bộ phân tích bằng regex gắn nhãn rõ "không dùng AI".
 
+### Bổ sung theo proposal v3.6 (25/12)
+Proposal mô tả các chốt chặn sau nhưng mã chưa có:
+
+9. **Khung thời gian đào tạo:** linter chặn publish khi cấu hình vượt trần `2×` hoặc dưới sàn `2/3` thời gian chuẩn. Đối chiếu văn bản Thông tư 56/2026 trước khi viết mã (`PolicyLinterService.js`).
+10. **Xác nhận từng mốc:** publish yêu cầu danh sách mốc mới hoặc đã sửa mà cán bộ đã tick; máy chủ từ chối nếu thiếu (`policyStudioRoutes.js`, `PolicyStudioPage.jsx`).
+11. **Phạm vi khóa tuyển sinh:** bản quy chế gắn khoảng khóa áp dụng; executor và mô phỏng lọc theo `admissionYear` (`DynamicPolicyExecutor.js`, `PolicyImpactSimulatorService.js`). Proposal hẹn xong ở Vòng 2.
+
+Ba việc này làm phase rộng hơn đáng kể so với đợt 2 ban đầu. Nếu không kịp, proposal phải ghi là kế hoạch.
+
 ## Todo
 - [ ] Test đỏ cho bốn lỗi
 - [ ] Mốc chưa hỗ trợ và linter
 - [ ] Đối chiếu trích dẫn
 - [ ] Lỗi PDF, chia đoạn
 - [ ] UI cập nhật thủ tục
+- [ ] Chốt khung thời gian đào tạo
+- [ ] Xác nhận từng mốc trước khi publish
+- [ ] Lọc theo khóa tuyển sinh
 
 ## Kiểm chứng
 - `cd backend && npm test`
