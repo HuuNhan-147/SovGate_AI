@@ -27,9 +27,9 @@ Một cửa phường, SmartVoice, SmartCA, thêm đơn vị. Mã đã có giữ
 
 | # | Phase | Đợt | Phụ trách đề xuất | Phụ thuộc | Status |
 |---|-------|-----|-------------------|-----------|--------|
-| 1 | [Sửa mô phỏng tác động](./phase-01-time-machine-fix.md) | 1 (đến 26/12) | Nhân | không | Pending |
-| 2 | [Hồ sơ dự thi đúng sự thật](./phase-02-truthful-submission.md) | 1 | Đạt | 1 | Pending |
-| 3 | [Dữ liệu cá nhân trong repo](./phase-03-public-repo-personal-data.md) | 1, **làm đầu tiên** | Tài | không | Pending |
+| 1 | [Sửa mô phỏng tác động](./phase-01-time-machine-fix.md) | 1 (đến 26/12) | Nhân | không | Completed |
+| 2 | [Hồ sơ dự thi đúng sự thật](./phase-02-truthful-submission.md) | 1 | Đạt | 1 | In progress |
+| 3 | [Dữ liệu cá nhân trong repo](./phase-03-public-repo-personal-data.md) | 1, **làm đầu tiên** | Tài | không | In progress |
 | 4 | [Bản nháp quy chế đúng](./phase-04-policy-draft-correctness.md) | 2 (27–29/12) | Nhân | 1 | Pending |
 | 5 | [Migration cơ sở dữ liệu](./phase-05-database-migrations.md) | 2 | Tài | không | Pending |
 | 6 | [Bảo vệ dữ liệu và quyết định](./phase-06-privacy-and-decision-guards.md) | 2 | Tài | không | Pending |

@@ -1,6 +1,6 @@
 ---
 title: "Dữ liệu cá nhân trong repo"
-status: todo
+status: in-progress
 priority: P0
 dependencies: []
 ---
@@ -36,3 +36,7 @@ Repo public có tệp danh bạ sinh viên viết cứng trong `backend/config/`
 ## Kiểm chứng
 - `cd backend && npm test`
 - Không còn giá trị thật nào trong cây làm việc.
+
+## Kết quả thực hiện (2026-12-25)
+Đã xong trên nhánh làm việc: thay hồ sơ và ảnh chứng chỉ bằng dữ liệu tổng hợp.
+Còn lại: đưa lên `develop` và `main`, quyết định viết lại lịch sử git.

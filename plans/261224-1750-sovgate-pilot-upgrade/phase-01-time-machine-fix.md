@@ -1,6 +1,6 @@
 ---
 title: "Sửa mô phỏng tác động"
-status: todo
+status: completed
 priority: P1
 dependencies: []
 ---
@@ -40,3 +40,6 @@ dependencies: []
 
 ## Rủi ro
 Bỏ trộn mẫu làm demo có thể ra 0 ca. Phải chuẩn bị dữ liệu demo hoặc bật ô mẫu trước khi quay video.
+
+## Kết quả thực hiện (2026-12-25)
+Đã sửa và thêm 5 test; backend 210/210. Chưa bấm thử trên giao diện vì máy không có database.

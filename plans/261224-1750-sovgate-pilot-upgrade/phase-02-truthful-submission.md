@@ -1,6 +1,6 @@
 ---
 title: "Hồ sơ dự thi đúng sự thật"
-status: todo
+status: in-progress
 priority: P1
 dependencies: [1]
 ---
@@ -42,3 +42,8 @@ dependencies: [1]
 
 ## Rủi ro
 Nếu 26/12 không kịp benchmark, xóa số thay vì để số chưa kiểm được.
+
+## Kết quả thực hiện (2026-12-25)
+Đã xong: script đo, proposal Việt/Anh, video, README, lint, tên thương hiệu.
+Còn lại: 2 test frontend. Nguyên nhân thật: tab chat không render danh sách tin nhắn, `WorkflowOutcome` và `ChatSuggestions` không được dùng ở đâu. Cần một việc riêng để dựng khung chat; không nới lỏng test.
+Còn chờ đội: cắt cam kết đo ở Mục 4.1B.
