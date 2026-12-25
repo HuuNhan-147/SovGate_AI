@@ -16,6 +16,7 @@ import getSocket from '../services/socket';
 import PetitionSupplementForm from '../components/forms/PetitionSupplementForm';
 import DynamicProcedureForm from '../components/forms/DynamicProcedureForm';
 import VoiceControlBar from '../components/chat/VoiceControlBar';
+import { ChatMessageList, ChatComposer } from '../components/chat/ChatTranscript';
 import { supplementDecisionState } from '../config/petitionSupplement';
 import { completeAgentMessage, agentDecisionState, matchesAgentResponse } from '../config/agentOutcome';
 
@@ -46,6 +47,7 @@ export const AI_MODELS = [
 ];
 
 export default function StudentWorkspacePage({
+  initialWorkspaceMode = 'DYNAMIC_FORM',
   currentAccountKey,
   customProfile = null,
   onOpenDynamicForm,
@@ -61,7 +63,7 @@ export default function StudentWorkspacePage({
   const workflowCardRef = useRef(null);
 
   // Chế độ làm việc bên Cổng Người dùng: mở mặc định DYNAMIC_FORM (SovGate Multi-Tenant + Action Card <100ms + Voice Kiosk)
-  const [workspaceMode, setWorkspaceMode] = useState('DYNAMIC_FORM');
+  const [workspaceMode, setWorkspaceMode] = useState(initialWorkspaceMode);
   const [kioskVoiceMode, setKioskVoiceMode] = useState(false);
   const [lastVoiceTranscript, setLastVoiceTranscript] = useState('');
 
@@ -830,7 +832,7 @@ export default function StudentWorkspacePage({
               onClick={() => handleTriggerScenario({
                 formCode: 'POLICY_BANK_LOAN_01',
                 inputData: {
-                  idCard: '079203001234',
+                  idCard: '079000000011',
                   pickupCampus: 'Cơ sở E1-01.05',
                   bankLocation: 'NHCSXH Quận Bình Thạnh',
                   tuitionFee: '15000000',
@@ -1098,13 +1100,8 @@ export default function StudentWorkspacePage({
             }}
           />
           {lastVoiceTranscript && (
-            <div className="p-3 rounded-xl border border-blue-200 bg-blue-50/70 text-xs text-slate-800 space-y-1">
-              <div className="font-semibold text-blue-900">Nội dung vừa nói: "{lastVoiceTranscript}"</div>
-              {[...messages].reverse().find((m) => m.sender === 'agent' && m.text)?.text && (
-                <div className="text-slate-700">
-                  Phản hồi mới nhất: {[...messages].reverse().find((m) => m.sender === 'agent' && m.text).text}
-                </div>
-              )}
+            <div className="p-3 rounded-xl border border-blue-200 bg-blue-50/70 text-xs font-semibold text-blue-900">
+              Nội dung vừa nói: "{lastVoiceTranscript}"
             </div>
           )}
           
@@ -1142,17 +1139,6 @@ export default function StudentWorkspacePage({
               <span>Xác thực từ Hệ thống Trường</span>
             </div>
           </div>
-
-          {/* Tiến trình ReAct đếm mili-giây thời gian thực của Agent */}
-          {(isProcessing || workflow.busy) && (
-            <AgentProgress
-              isActive={true}
-              durationMs={elapsedMs}
-              activeStep={activeStep}
-              checks={activeDecision}
-              onStop={handleStopGeneration}
-            />
-          )}
 
           {/* PHÂN VÙNG 2: Màn hình khi chưa chọn thủ tục nào -> Catalog Chọn Mẫu Nhanh */}
           {!activeDraft && (
@@ -1199,13 +1185,40 @@ export default function StudentWorkspacePage({
             />
           )}
 
+          <ChatMessageList
+            messages={messages}
+            currentDraft={workflow.draft}
+            disabled={isProcessing || workflow.busy}
+            onSuggestion={handleSuggestion}
+            onViewPetitions={() => onSwitchTab?.('MY_PETITIONS')}
+          />
+
+          {/* Tiến trình ReAct đếm mili-giây thời gian thực của Agent */}
+          {(isProcessing || workflow.busy) && (
+            <AgentProgress
+              isActive={true}
+              durationMs={elapsedMs}
+              activeStep={activeStep}
+              checks={activeDecision}
+              onStop={handleStopGeneration}
+            />
+          )}
+
           {/* PHÂN VÙNG 3: Khung Biểu Mẫu Nhập Liệu Nghiệp Vụ & Nút Hành Động Tác Tử */}
           {activeDraft && (
             <div ref={workflowCardRef} className="space-y-4">
               <PetitionWorkflowCard workflow={{ ...workflow, draft: activeDraft }} />
             </div>
           )}
+          <div ref={chatEndRef} />
         </div>
+
+        <ChatComposer
+          value={inputMessage}
+          onChange={setInputMessage}
+          onSend={() => handleSendMessage()}
+          disabled={isProcessing || workflow.busy}
+        />
 
       </div>
 

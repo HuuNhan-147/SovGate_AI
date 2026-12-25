@@ -26,10 +26,10 @@ test('calculatePickupSchedule: chuẩn giờ Việt Nam UTC+7, trừ Thứ 7, Ch
 
 test('PII Minimization & Injection Defense: che mọi định dạng tiền tệ VN (12 triệu, 5,5tr, 500k, 12500000đ), chống CRLF/XSS/javascript: URL', () => {
   const dirtyReason =
-    'SV CCCD 079203001234, SĐT 0377 913 722, nợ 12 triệu, đợt 2 thiếu 5,5tr, lệ phí 500k và tổng 12500000đ <script>alert(1)</script>';
+    'SV CCCD 079000000011, SĐT 0377 913 722, nợ 12 triệu, đợt 2 thiếu 5,5tr, lệ phí 500k và tổng 12500000đ <script>alert(1)</script>';
   const cleaned = sanitizeEmailFreeText(dirtyReason);
 
-  assert.ok(!cleaned.includes('079203001234'));
+  assert.ok(!cleaned.includes('079000000011'));
   assert.ok(!cleaned.includes('0377 913 722'));
   assert.ok(!cleaned.includes('12 triệu'));
   assert.ok(!cleaned.includes('5,5tr'));

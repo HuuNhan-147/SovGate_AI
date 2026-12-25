@@ -171,7 +171,7 @@ export default function StaffEscalationPage({ onOpenVerifyHash }) {
   };
 
   const handleResetTestData = async () => {
-    const studentCodeToReset = selectedPetition?.student?.studentCode || '2280602154';
+    const studentCodeToReset = selectedPetition?.student?.studentCode || '2280600999';
     if (!window.confirm(`Bạn có chắc muốn xóa sạch toàn bộ đơn thử nghiệm của sinh viên [${studentCodeToReset}] để test lại từ đầu không?`)) {
       return;
     }
@@ -729,18 +729,18 @@ export default function StaffEscalationPage({ onOpenVerifyHash }) {
 
                 // Danh bạ chuẩn hóa nhân thân HUTECH làm Single Source of Truth cho màn hình Cán bộ
                 const STUDENT_REGISTRY_MAP = {
-                  '2280602154': {
-                    fullName: 'Cao Hữu Nhân',
-                    birthDate: '26/07/2003',
+                  '2280600999': {
+                    fullName: 'Nguyễn Văn Mẫu',
+                    birthDate: '01/01/2004',
                     gender: 'Nam',
                     studentClass: '22DTHE4',
                     faculty: 'Khoa Công Nghệ Thông Tin',
                     major: 'Công nghệ thông tin',
-                    phone: '0377913722',
-                    idCard: '079203001234',
+                    phone: '0900000011',
+                    idCard: '079000000011',
                     idCardDate: '10/05/2021',
                     idCardPlace: 'Cục Cảnh sát QLHC về TTXH',
-                    permanentAddress: '180 Ung Văn Khiêm, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh',
+                    permanentAddress: '1 Đường Mẫu, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh',
                   },
                   '2380600001': {
                     fullName: 'Nguyễn Văn An',
@@ -888,24 +888,24 @@ export default function StaffEscalationPage({ onOpenVerifyHash }) {
                   },
                 };
 
-                const stdCode = input.studentCode || student.studentCode || '2280602154';
-                const fallbackProfile = STUDENT_REGISTRY_MAP[stdCode] || STUDENT_REGISTRY_MAP['2280602154'] || {};
+                const stdCode = input.studentCode || student.studentCode || '2280600999';
+                const fallbackProfile = STUDENT_REGISTRY_MAP[stdCode] || STUDENT_REGISTRY_MAP['2280600999'] || {};
 
                 // Dữ liệu ánh xạ 3 tầng bảo toàn: Form Input -> Database Student -> Registry Fallback
                 const fullName = input.fullName || student.fullName || fallbackProfile.fullName || '(Chưa có họ tên)';
                 const studentCode = stdCode || '(Chưa có MSSV)';
-                const birthDate = input.birthDate || student.birthDate || fallbackProfile.birthDate || '26/07/2003';
+                const birthDate = input.birthDate || student.birthDate || fallbackProfile.birthDate || '01/01/2004';
                 const gender = input.gender || student.gender || fallbackProfile.gender || 'Nam';
                 const studentClass = input.studentClass || student.studentClass || fallbackProfile.studentClass || '22DTHE4';
                 const rawFaculty = input.faculty || student.department?.name || fallbackProfile.faculty || 'Khoa Công Nghệ Thông Tin';
                 const faculty = typeof rawFaculty === 'string' ? rawFaculty : (rawFaculty?.name || 'Khoa Công Nghệ Thông Tin');
                 const major = input.major || student.major || fallbackProfile.major || 'Công nghệ thông tin';
-                const phone = input.phone || student.phone || fallbackProfile.phone || '0377913722';
-                const idCard = input.idCard || input.idCardNumber || input.citizenId || student.idCard || fallbackProfile.idCard || '079203001234';
+                const phone = input.phone || student.phone || fallbackProfile.phone || '0900000011';
+                const idCard = input.idCard || input.idCardNumber || input.citizenId || student.idCard || fallbackProfile.idCard || '079000000011';
                 const idCardDate = input.idCardDate || input.issueDate || student.idCardDate || fallbackProfile.idCardDate || '10/05/2021';
                 const idCardPlace = input.idCardPlace || input.issuePlace || student.idCardPlace || fallbackProfile.idCardPlace || 'Cục Cảnh sát QLHC về TTXH';
                 const recipientAgency = input.recipientAgency || meta.agencyPlaceholder || 'Ban Chỉ huy Quân sự Phường/Xã / Cơ quan nhà nước';
-                const permanentAddress = input.permanentAddress || student.permanentAddress || fallbackProfile.permanentAddress || '180 Ung Văn Khiêm, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh';
+                const permanentAddress = input.permanentAddress || student.permanentAddress || fallbackProfile.permanentAddress || '1 Đường Mẫu, Phường 25, Quận Bình Thạnh, TP. Hồ Chí Minh';
                 const pickupCampus = input.pickupCampus || 'Sai Gon Campus — Phòng Công tác Sinh viên (A-01.01)';
                 const purpose = input.purpose || input.reason || '(Chưa cập nhật)';
                 const debtCourses = input.debtCourses || '(Chưa cập nhật)';

@@ -1,0 +1,323 @@
+{
+ "note": "Dữ liệu tổng hợp do đội tự soạn. KNOWN_IDENTITY được che nhờ truyền knownPii; luồng đang chạy chưa truyền.",
+ "positives": [
+  {
+   "category": "CCCD",
+   "text": "CCCD của em là 079000000101",
+   "secret": "079000000101"
+  },
+  {
+   "category": "CCCD",
+   "text": "Căn cước số 079 000 000 102 ạ",
+   "secret": "079 000 000 102"
+  },
+  {
+   "category": "CCCD",
+   "text": "Em gửi số 0790 0000 0103 để đối chiếu",
+   "secret": "0790 0000 0103"
+  },
+  {
+   "category": "CCCD",
+   "text": "CCCD của em là 079000-000104",
+   "secret": "079000-000104"
+  },
+  {
+   "category": "CCCD",
+   "text": "Căn cước số 079.000.000.105 ạ",
+   "secret": "079.000.000.105"
+  },
+  {
+   "category": "CCCD",
+   "text": "Em gửi số 079000000101 để đối chiếu",
+   "secret": "079000000101"
+  },
+  {
+   "category": "CCCD",
+   "text": "CCCD của em là 079 000 000 102",
+   "secret": "079 000 000 102"
+  },
+  {
+   "category": "CCCD",
+   "text": "Căn cước số 0790 0000 0103 ạ",
+   "secret": "0790 0000 0103"
+  },
+  {
+   "category": "CCCD",
+   "text": "Em gửi số 079000-000104 để đối chiếu",
+   "secret": "079000-000104"
+  },
+  {
+   "category": "CCCD",
+   "text": "CCCD của em là 079.000.000.105",
+   "secret": "079.000.000.105"
+  },
+  {
+   "category": "CCCD",
+   "text": "Căn cước số 079000000101 ạ",
+   "secret": "079000000101"
+  },
+  {
+   "category": "CCCD",
+   "text": "Em gửi số 079 000 000 102 để đối chiếu",
+   "secret": "079 000 000 102"
+  },
+  {
+   "category": "CCCD",
+   "text": "CCCD của em là 0790 0000 0103",
+   "secret": "0790 0000 0103"
+  },
+  {
+   "category": "CCCD",
+   "text": "Căn cước số 079000-000104 ạ",
+   "secret": "079000-000104"
+  },
+  {
+   "category": "CCCD",
+   "text": "Em gửi số 079.000.000.105 để đối chiếu",
+   "secret": "079.000.000.105"
+  },
+  {
+   "category": "PHONE",
+   "text": "SĐT của em là 0900000101",
+   "secret": "0900000101"
+  },
+  {
+   "category": "PHONE",
+   "text": "Liên hệ em qua 090 000 0102 nhé",
+   "secret": "090 000 0102"
+  },
+  {
+   "category": "PHONE",
+   "text": "Số máy +84 900 000 103 ạ",
+   "secret": "+84 900 000 103"
+  },
+  {
+   "category": "PHONE",
+   "text": "SĐT của em là 84900000104",
+   "secret": "84900000104"
+  },
+  {
+   "category": "PHONE",
+   "text": "Liên hệ em qua 028 3000 0105 nhé",
+   "secret": "028 3000 0105"
+  },
+  {
+   "category": "PHONE",
+   "text": "Số máy 0900000101 ạ",
+   "secret": "0900000101"
+  },
+  {
+   "category": "PHONE",
+   "text": "SĐT của em là 090 000 0102",
+   "secret": "090 000 0102"
+  },
+  {
+   "category": "PHONE",
+   "text": "Liên hệ em qua +84 900 000 103 nhé",
+   "secret": "+84 900 000 103"
+  },
+  {
+   "category": "PHONE",
+   "text": "Số máy 84900000104 ạ",
+   "secret": "84900000104"
+  },
+  {
+   "category": "PHONE",
+   "text": "SĐT của em là 028 3000 0105",
+   "secret": "028 3000 0105"
+  },
+  {
+   "category": "PHONE",
+   "text": "Liên hệ em qua 0900000101 nhé",
+   "secret": "0900000101"
+  },
+  {
+   "category": "PHONE",
+   "text": "Số máy 090 000 0102 ạ",
+   "secret": "090 000 0102"
+  },
+  {
+   "category": "PHONE",
+   "text": "SĐT của em là +84 900 000 103",
+   "secret": "+84 900 000 103"
+  },
+  {
+   "category": "PHONE",
+   "text": "Liên hệ em qua 84900000104 nhé",
+   "secret": "84900000104"
+  },
+  {
+   "category": "PHONE",
+   "text": "Số máy 028 3000 0105 ạ",
+   "secret": "028 3000 0105"
+  },
+  {
+   "category": "EMAIL",
+   "text": "Email em là sv00@example.edu.vn",
+   "secret": "sv00@example.edu.vn"
+  },
+  {
+   "category": "EMAIL",
+   "text": "Gửi kết quả về sv01@example.edu.vn giúp em",
+   "secret": "sv01@example.edu.vn"
+  },
+  {
+   "category": "EMAIL",
+   "text": "Email em là sv02@example.edu.vn",
+   "secret": "sv02@example.edu.vn"
+  },
+  {
+   "category": "EMAIL",
+   "text": "Gửi kết quả về sv03@example.edu.vn giúp em",
+   "secret": "sv03@example.edu.vn"
+  },
+  {
+   "category": "EMAIL",
+   "text": "Email em là sv04@example.edu.vn",
+   "secret": "sv04@example.edu.vn"
+  },
+  {
+   "category": "EMAIL",
+   "text": "Gửi kết quả về sv05@example.edu.vn giúp em",
+   "secret": "sv05@example.edu.vn"
+  },
+  {
+   "category": "EMAIL",
+   "text": "Email em là sv06@example.edu.vn",
+   "secret": "sv06@example.edu.vn"
+  },
+  {
+   "category": "EMAIL",
+   "text": "Gửi kết quả về sv07@example.edu.vn giúp em",
+   "secret": "sv07@example.edu.vn"
+  },
+  {
+   "category": "EMAIL",
+   "text": "Email em là sv08@example.edu.vn",
+   "secret": "sv08@example.edu.vn"
+  },
+  {
+   "category": "EMAIL",
+   "text": "Gửi kết quả về sv09@example.edu.vn giúp em",
+   "secret": "sv09@example.edu.vn"
+  },
+  {
+   "category": "ADDRESS",
+   "text": "Địa chỉ: 1 Đường Số 2, Phường 3, Quận Bình Thạnh, TP. Hồ Chí Minh",
+   "secret": "1 Đường Số 2, Phường 3, Quận Bình Thạnh, TP. Hồ Chí Minh"
+  },
+  {
+   "category": "ADDRESS",
+   "text": "Em thường trú 2 Đường Số 3, Phường 4, Quận Bình Thạnh, TP. Hồ Chí Minh",
+   "secret": "2 Đường Số 3, Phường 4, Quận Bình Thạnh, TP. Hồ Chí Minh"
+  },
+  {
+   "category": "ADDRESS",
+   "text": "Địa chỉ: 3 Đường Số 4, Phường 5, Quận Bình Thạnh, TP. Hồ Chí Minh",
+   "secret": "3 Đường Số 4, Phường 5, Quận Bình Thạnh, TP. Hồ Chí Minh"
+  },
+  {
+   "category": "ADDRESS",
+   "text": "Em thường trú 4 Đường Số 5, Phường 6, Quận Bình Thạnh, TP. Hồ Chí Minh",
+   "secret": "4 Đường Số 5, Phường 6, Quận Bình Thạnh, TP. Hồ Chí Minh"
+  },
+  {
+   "category": "ADDRESS",
+   "text": "Địa chỉ: 5 Đường Số 6, Phường 7, Quận Bình Thạnh, TP. Hồ Chí Minh",
+   "secret": "5 Đường Số 6, Phường 7, Quận Bình Thạnh, TP. Hồ Chí Minh"
+  },
+  {
+   "category": "ADDRESS",
+   "text": "Em thường trú 6 Đường Số 7, Phường 8, Quận Bình Thạnh, TP. Hồ Chí Minh",
+   "secret": "6 Đường Số 7, Phường 8, Quận Bình Thạnh, TP. Hồ Chí Minh"
+  },
+  {
+   "category": "ADDRESS",
+   "text": "Địa chỉ: 7 Đường Số 8, Phường 9, Quận Bình Thạnh, TP. Hồ Chí Minh",
+   "secret": "7 Đường Số 8, Phường 9, Quận Bình Thạnh, TP. Hồ Chí Minh"
+  },
+  {
+   "category": "ADDRESS",
+   "text": "Em thường trú 8 Đường Số 9, Phường 10, Quận Bình Thạnh, TP. Hồ Chí Minh",
+   "secret": "8 Đường Số 9, Phường 10, Quận Bình Thạnh, TP. Hồ Chí Minh"
+  },
+  {
+   "category": "ADDRESS",
+   "text": "Địa chỉ: 9 Đường Số 10, Phường 11, Quận Bình Thạnh, TP. Hồ Chí Minh",
+   "secret": "9 Đường Số 10, Phường 11, Quận Bình Thạnh, TP. Hồ Chí Minh"
+  },
+  {
+   "category": "ADDRESS",
+   "text": "Em thường trú 10 Đường Số 11, Phường 12, Quận Bình Thạnh, TP. Hồ Chí Minh",
+   "secret": "10 Đường Số 11, Phường 12, Quận Bình Thạnh, TP. Hồ Chí Minh"
+  },
+  {
+   "category": "KNOWN_IDENTITY",
+   "text": "Em là Người Mẫu 00, xin giấy xác nhận",
+   "secret": "Người Mẫu 00"
+  },
+  {
+   "category": "KNOWN_IDENTITY",
+   "text": "Em là Người Mẫu 01, xin giấy xác nhận",
+   "secret": "Người Mẫu 01"
+  },
+  {
+   "category": "KNOWN_IDENTITY",
+   "text": "Em là Người Mẫu 02, xin giấy xác nhận",
+   "secret": "Người Mẫu 02"
+  },
+  {
+   "category": "KNOWN_IDENTITY",
+   "text": "Em là Người Mẫu 03, xin giấy xác nhận",
+   "secret": "Người Mẫu 03"
+  },
+  {
+   "category": "KNOWN_IDENTITY",
+   "text": "Em là Người Mẫu 04, xin giấy xác nhận",
+   "secret": "Người Mẫu 04"
+  },
+  {
+   "category": "KNOWN_IDENTITY",
+   "text": "Em là Người Mẫu 05, xin giấy xác nhận",
+   "secret": "Người Mẫu 05"
+  },
+  {
+   "category": "KNOWN_IDENTITY",
+   "text": "Em là Người Mẫu 06, xin giấy xác nhận",
+   "secret": "Người Mẫu 06"
+  },
+  {
+   "category": "KNOWN_IDENTITY",
+   "text": "Em là Người Mẫu 07, xin giấy xác nhận",
+   "secret": "Người Mẫu 07"
+  },
+  {
+   "category": "KNOWN_IDENTITY",
+   "text": "Em là Người Mẫu 08, xin giấy xác nhận",
+   "secret": "Người Mẫu 08"
+  },
+  {
+   "category": "KNOWN_IDENTITY",
+   "text": "Em là Người Mẫu 09, xin giấy xác nhận",
+   "secret": "Người Mẫu 09"
+  }
+ ],
+ "negatives": [
+  "Em cần 2 bản giấy xác nhận",
+  "Học kỳ này em đăng ký 18 tín chỉ",
+  "Theo Thông tư 56/2026/TT-BGDĐT",
+  "Học phí còn nợ 8500000 đồng",
+  "Em nhập học năm 2023",
+  "Mã hồ sơ HUTE-123456-ABCDEF",
+  "Phòng làm việc từ 07:30 đến 16:30",
+  "Em cần nộp trước ngày 30/12/2026",
+  "Quy chế quy định tối đa 6 năm",
+  "Lớp em có 45 sinh viên"
+ ],
+ "outOfScope": [
+  "Mẹ em là Trần Thị Ví Dụ",
+  "Em sinh ngày 12/03/2004",
+  "Em đang điều trị bệnh hen phế quản",
+  "Số tài khoản 0071000000001"
+ ]
+}

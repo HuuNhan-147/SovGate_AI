@@ -9,7 +9,7 @@ console.log('===================================================================
 
 // 1. TC-01: Chào hỏi / Tư vấn thủ tục (Inquiry Gate)
 test('TC-01: Chào hỏi / Tư vấn thủ tục không tạo đơn', () => {
-  const student = { studentCode: '2280602154', fullName: 'Cao Hữu Nhân', status: 'ACTIVE' };
+  const student = { studentCode: '2280600999', fullName: 'Nguyễn Văn Mẫu', status: 'ACTIVE' };
   const res = evaluateStudentConfirmation({
     student,
     inputData: { isInquiry: true, purpose: 'Hỏi thủ tục làm giấy' },
@@ -213,11 +213,11 @@ test('TC-10: Khóa > 4 năm còn nợ môn -> Điều hướng sang Biểu mẫu
   console.log('  ✅ TC-10: Quá 4 năm nợ môn điều hướng chuẩn xác sang Mẫu nợ môn [PASS]');
 });
 
-// 10B. TC-10B: Sinh viên Khóa 2022 (2280602154) quá 4 năm sau 30/08/2026 nợ môn
-test('TC-10B: Sinh viên Khóa 2022 (2280602154) quá 4 năm sau 30/08/2026 nợ môn -> Điều hướng Biểu mẫu nợ môn (COURSE_DEBT)', () => {
+// 10B. TC-10B: Sinh viên Khóa 2022 (2280600999) quá 4 năm sau 30/08/2026 nợ môn
+test('TC-10B: Sinh viên Khóa 2022 (2280600999) quá 4 năm sau 30/08/2026 nợ môn -> Điều hướng Biểu mẫu nợ môn (COURSE_DEBT)', () => {
   const student2022Debt = {
-    studentCode: '2280602154',
-    fullName: 'Cao Hữu Nhân',
+    studentCode: '2280600999',
+    fullName: 'Nguyễn Văn Mẫu',
     status: 'ACTIVE',
     admissionYear: 2022,
     completedCredits: 135,
@@ -323,8 +323,8 @@ test('TC-14: StudentConfirmationHandler validateRequirements không default cơ 
   const validation = await studentConfirmationHandler.validateRequirements(
     {},
     {
-      studentCode: '2280602154',
-      fullName: 'Cao Hữu Nhân',
+      studentCode: '2280600999',
+      fullName: 'Nguyễn Văn Mẫu',
       birthDate: '01/01/2004',
       gender: 'Nam',
       studentClass: '22DTHB1',

@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('@babel/parser');
 const traverse = require('@babel/traverse').default;
-const root = path.resolve(__dirname, '../../..');
+const root = path.resolve(__dirname, '../..');
 const ignored = new Set(['node_modules', 'dist', '.git', '.npm-cache', 'scratch']);
 let files = 0;
 let errors = 0;
@@ -31,9 +31,9 @@ function visit(directory) {
     }
   }
 }
-visit(path.join(root, 'EDUREF_AI/backend'));
-visit(path.join(root, 'EDUREF_AI/frontend/src'));
-visit(path.join(root, 'EDUREF_AI/frontend/scripts'));
-visit(path.join(root, 'EDUREF_AI/frontend/test'));
+visit(path.join(root, 'backend'));
+visit(path.join(root, 'frontend/src'));
+visit(path.join(root, 'frontend/scripts'));
+visit(path.join(root, 'frontend/test'));
 console.log(`Checked ${files} JS/JSX files; ${errors} syntax/unused-import errors.`);
 process.exitCode = errors ? 1 : 0;

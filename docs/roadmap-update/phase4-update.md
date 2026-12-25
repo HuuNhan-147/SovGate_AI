@@ -42,7 +42,7 @@ flowchart LR
 ## 2. Chi tiết 3 Chế độ Tương tác
 
 ### 2.1. Chế độ 1 — Nhập Text tự nhiên (`Natural Chat` + `Reversible PII Token Vault`)
-- Người dùng gõ nhu cầu tự do bằng tiếng Việt (*"em muốn xin giấy đi thực tập bệnh viện Chợ Rẫy đợt 1, CCCD 079203001234"*).
+- Người dùng gõ nhu cầu tự do bằng tiếng Việt (*"em muốn xin giấy đi thực tập bệnh viện Chợ Rẫy đợt 1, CCCD 079000000011"*).
 - **Reversible PII Token Vault (RAM):** Trước khi gửi sang **VNPT GenAI**, Backend tự động thay thế các chuỗi PII (CCCD, SĐT, địa chỉ chi tiết) bằng token tạm (`[PII_CCCD_1]`); LLM trích xuất `procedureCode` và gán đúng token đó vào JSON slot $\rightarrow$ Backend giải mã ngược lại giá trị thật để lưu vào **Bản nháp chung** rồi **xóa sạch Vault ngay lập tức**, sau đó kích hoạt `DynamicPolicyExecutor`.
 
 ### 2.2. Chế độ 2 — Automation TextField + Action Card ngay trong khung Chat (`Generative UI Widgets`)

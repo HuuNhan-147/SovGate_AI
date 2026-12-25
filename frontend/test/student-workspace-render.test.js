@@ -24,7 +24,7 @@ function render(draft, messages) {
     sessionStorage: { getItem: key => key.startsWith('eduref_messages_') ? JSON.stringify(messages) : null },
     localStorage: { getItem: () => null } };
   vm.runInNewContext(bundled.outputFiles[0].text, context);
-  return renderToStaticMarkup(React.createElement(module.exports.default, { currentAccountKey: 'STUDENT_ACTIVE' }));
+  return renderToStaticMarkup(React.createElement(module.exports.default, { currentAccountKey: 'STUDENT_ACTIVE', initialWorkspaceMode: 'CHAT' }));
 }
 const draft = { id: 'd1', revision: 1, formCode: 'GENERAL_CONFIRMATION', formName: 'Giấy xác nhận', state: 'READY',
   data: { fullName: 'Sinh viên kiểm thử', studentCode: '2380600001' }, fieldSources: {}, fields: [], missingFields: [] };

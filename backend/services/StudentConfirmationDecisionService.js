@@ -277,7 +277,7 @@ export function validatePermanentAddress(address = '') {
 
 /**
  * Bóc tách năm nhập học từ 2 số đầu MSSV HUTECH (chuẩn hóa 10 số: YY + ngành + STT)
- * Ví dụ: 2280602154 -> Khóa 22 (Năm 2022), 2050200005 -> Khóa 20 (Năm 2020)
+ * Ví dụ: 2280600999 -> Khóa 22 (Năm 2022), 2050200005 -> Khóa 20 (Năm 2020)
  */
 export function parseHutechAdmissionYear(studentCode, fallbackYear = null) {
   const codeStr = String(studentCode || '').trim();

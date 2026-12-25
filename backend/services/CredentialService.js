@@ -7,7 +7,7 @@ import crypto from 'crypto';
 import QRCode from 'qrcode';
 import prisma from '../config/prisma.js';
 import { TenantPolicyService } from './TenantPolicyService.js';
-import { SovereignAuditService, verifyTwoLayerChainPure } from './SovereignAuditService.js';
+import { SovereignAuditService } from './SovereignAuditService.js';
 import { DigitalSignatureAdapter } from './DigitalSignatureAdapter.js';
 
 export function normalizeSubjectName(fullName = '') {
@@ -19,7 +19,7 @@ export function normalizeSubjectName(fullName = '') {
 }
 
 /**
- * Che mờ họ tên theo Nghị định 13 (VD: "Cao Hữu Nhân" -> "C** H** N***")
+ * Che mờ họ tên theo Nghị định 13 (VD: "Nguyễn Văn Mẫu" -> "C** H** N***")
  */
 export function maskVietnameseName(fullName = '') {
   const cleaned = String(fullName || '').normalize('NFC').trim().replace(/\s+/g, ' ');

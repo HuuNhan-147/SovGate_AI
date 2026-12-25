@@ -62,16 +62,16 @@ function makeAuditEntry({ id, tenantCode, sequence, previousHash, action, target
 }
 
 test('maskVietnameseName & subjectMatchHash: che mờ chuẩn tiếng Việt & đối chiếu MATCH / NOT_MATCH không lộ PII', () => {
-  assert.equal(maskVietnameseName('Cao Hữu Nhân'), 'C** H** N***');
+  assert.equal(maskVietnameseName('Nguyễn Văn Mẫu'), 'N**** V** M**');
   assert.equal(maskVietnameseName('Nguyễn Thị Minh Anh'), 'N**** T** M*** A**');
 
   const salt = 'a1b2c3d4e5f60708';
-  const expectedHash = computeSubjectMatchHash('Cao Hữu Nhân', 'HUTE-2026-001', salt);
+  const expectedHash = computeSubjectMatchHash('Nguyễn Văn Mẫu', 'HUTE-2026-001', salt);
 
   // Khớp dù khác hoa/thường hoặc dư khoảng trắng
   assert.equal(
     verifySubjectNameMatch({
-      candidateName: '  cao   hữu   nhân ',
+      candidateName: '  nguyễn   văn   mẫu ',
       caseCode: 'HUTE-2026-001',
       subjectSalt: salt,
       expectedHash,
@@ -102,7 +102,7 @@ test('Public Verify 4 trạng thái chuẩn: VALID -> VALID (EXPIRED PII Purged)
     sequence: 1,
     previousHash: genesis,
     action: 'CREDENTIAL_ISSUED',
-    piiPayload: { cccd: '079203001234', fullName: 'Cao Hữu Nhân', phone: '0377913722' },
+    piiPayload: { cccd: '079000000011', fullName: 'Nguyễn Văn Mẫu', phone: '0900000011' },
     randomSalt: 'salt_cred_1',
   });
 
@@ -115,8 +115,8 @@ test('Public Verify 4 trạng thái chuẩn: VALID -> VALID (EXPIRED PII Purged)
     procedureName: 'Giấy xác nhận sinh viên',
     policyVersion: 'v1.0',
     recordHash: e1.recordHash,
-    displayNameMasked: maskVietnameseName('Cao Hữu Nhân'),
-    subjectMatchHash: computeSubjectMatchHash('Cao Hữu Nhân', 'HUTE-999001', subjectSalt),
+    displayNameMasked: maskVietnameseName('Nguyễn Văn Mẫu'),
+    subjectMatchHash: computeSubjectMatchHash('Nguyễn Văn Mẫu', 'HUTE-999001', subjectSalt),
     subjectSalt,
     signatureProvider: 'SANDBOX_SEAL',
     signatureReceipt: { sealCode: 'SOVSEAL-HUTE-ABC1234567' },
@@ -134,16 +134,16 @@ test('Public Verify 4 trạng thái chuẩn: VALID -> VALID (EXPIRED PII Purged)
     credential,
     tenant,
     auditChainReport: validChain,
-    subjectNameQuery: 'Cao Hữu Nhân',
+    subjectNameQuery: 'Nguyễn Văn Mẫu',
   });
   assert.equal(validRes.status, 'VALID');
   assert.equal(validRes.piiPurged, false);
   assert.equal(validRes.subjectMatch, 'MATCH');
   const serialized = JSON.stringify(validRes);
-  assert.equal(serialized.includes('079203001234'), false);
-  assert.equal(serialized.includes('0377913722'), false);
+  assert.equal(serialized.includes('079000000011'), false);
+  assert.equal(serialized.includes('0900000011'), false);
   assert.equal(serialized.includes(subjectSalt), false);
-  assert.equal(serialized.includes('Cao Hữu Nhân'), false);
+  assert.equal(serialized.includes('Nguyễn Văn Mẫu'), false);
 
   // 3. Sau khi xóa PII đúng hạn Nghị định 13 (EXPIRED) -> vẫn báo VALID + piiPurged=true + đối chiếu tên vẫn MATCH!
   const e1Purged = structuredClone(e1);
@@ -163,7 +163,7 @@ test('Public Verify 4 trạng thái chuẩn: VALID -> VALID (EXPIRED PII Purged)
     credential,
     tenant,
     auditChainReport: expiredChain,
-    subjectNameQuery: 'Cao Hữu Nhân',
+    subjectNameQuery: 'Nguyễn Văn Mẫu',
   });
   assert.equal(expiredRes.status, 'VALID');
   assert.equal(expiredRes.piiPurged, true);
@@ -180,7 +180,7 @@ test('Public Verify 4 trạng thái chuẩn: VALID -> VALID (EXPIRED PII Purged)
     credential: revokedCred,
     tenant,
     auditChainReport: expiredChain,
-    subjectNameQuery: 'Cao Hữu Nhân',
+    subjectNameQuery: 'Nguyễn Văn Mẫu',
   });
   assert.equal(revokedRes.status, 'REVOKED');
   assert.equal(revokedRes.subjectMatch, null);
@@ -194,7 +194,7 @@ test('Public Verify 4 trạng thái chuẩn: VALID -> VALID (EXPIRED PII Purged)
     credential,
     tenant,
     auditChainReport: tamperedChain,
-    subjectNameQuery: 'Cao Hữu Nhân',
+    subjectNameQuery: 'Nguyễn Văn Mẫu',
   });
   assert.equal(tamperedRes.status, 'TAMPERED');
   assert.equal(tamperedRes.subjectMatch, null);
