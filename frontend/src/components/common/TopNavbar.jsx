@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ShieldCheck, ChevronDown, Check, MessageSquare, FileText, AlertOctagon, CheckCircle, HelpCircle, UserPlus, Sliders } from "lucide-react";
+import { ShieldCheck, ChevronDown, Check, MessageSquare, FileText, AlertOctagon, HelpCircle, UserPlus, Sliders } from "lucide-react";
 import { DEMO_ACCOUNTS } from '../../services/api';
 import { toDisplayText } from '../../config/displayText';
 
@@ -79,9 +79,9 @@ export default function TopNavbar({
     <header className="bg-[#0B3B82] text-white border-b border-[#082C64] sticky top-0 z-40 shadow-sm select-none">
       <div className="w-full px-3 sm:px-5 lg:px-6 h-16 flex items-center justify-between gap-3">
         
-        {/* Khối Nhận Diện Thương Hiệu EduRef AI */}
+        {/* Khối Nhận Diện Thương Hiệu SovGate AI */}
         <div className="flex items-center gap-2.5 shrink-0">
-          {/* Logo Biểu Trưng EduRef AI */}
+          {/* Logo Biểu Trưng SovGate AI */}
           <div className="h-9 w-9 bg-white/10 hover:bg-white/15 rounded-xl flex items-center justify-center shadow-xs border border-white/20 shrink-0 text-amber-300">
             <ShieldCheck className="h-5 w-5" />
           </div>

@@ -27,9 +27,9 @@ export class CertificateVisionService {
    * @param {Object} params
    * @param {String} params.imageBase64 - Chuỗi Base64 của ảnh chứng chỉ
    * @param {String} params.expectedType - 'B1' hoặc 'TEAMWORK'
-   * @param {String} params.studentName - Tên sinh viên đăng ký (ví dụ: Cao Hữu Nhân)
+   * @param {String} params.studentName - Tên sinh viên đăng ký (ví dụ: Nguyễn Văn Mẫu)
    */
-  async verifyCertificate({ imageBase64, expectedType = 'B1', studentName = 'Cao Hữu Nhân' }) {
+  async verifyCertificate({ imageBase64, expectedType = 'B1', studentName = 'Nguyễn Văn Mẫu' }) {
     // 1. Nếu imageBase64 là đường dẫn tương đối (ví dụ /demo_certs/...), đọc từ file trên đĩa
     let cleanBase64 = imageBase64;
     let mimeType = 'image/png';
@@ -84,11 +84,11 @@ Quy chế thẩm định & Guardrails:
 1. imageQuality: Đánh giá độ rõ nét ("CLEAR", "BLURRY", "CROPPED"). Nếu ảnh quá mờ, chói sáng, hoặc mất góc không đọc được số hiệu/họ tên -> imageQuality = "BLURRY", isValid = false.
 2. detectedType: Xác định loại chứng chỉ ("B1_ENGLISH", "TEAMWORK_SKILLS", "OTHER").
 3. studentName: Đọc chính xác họ tên người nhận in trên chứng chỉ.
-4. studentNameMatch: So sánh họ tên trên chứng chỉ với "${studentName}". So sánh không phân biệt hoa thường và không phân biệt có dấu/không dấu (Ví dụ: "CAO HUU NHAN" trùng khớp 100% với "Cao Hữu Nhân"). Nếu họ tên người khác -> studentNameMatch = false, isValid = false.
+4. studentNameMatch: So sánh họ tên trên chứng chỉ với "${studentName}". So sánh không phân biệt hoa thường và không phân biệt có dấu/không dấu (Ví dụ: "NGUYEN VAN MAU" trùng khớp 100% với "Nguyễn Văn Mẫu"). Nếu họ tên người khác -> studentNameMatch = false, isValid = false.
 5. extractedData: Bóc tách chính xác các trường:
    - certType: Tên loại chuẩn đầu ra
-   - certNumber: Số hiệu / Serial number (thường in mực đỏ, ví dụ: 0042066 hoặc CC/ 0056999)
-   - bookNumber: Số vào sổ cấp chứng chỉ / Certificate number (ví dụ: DKC24B102677 hoặc DKC25KR07358)
+   - certNumber: Số hiệu / Serial number (thường in mực đỏ, ví dụ: 0000001 hoặc CC/ 0000002)
+   - bookNumber: Số vào sổ cấp chứng chỉ / Certificate number (ví dụ: MAU000001 hoặc MAU000002)
    - issueDate: Ngày cấp chứng chỉ (Định dạng DD/MM/YYYY)
    - issuePlace: Đơn vị cấp (Trường ĐH Công nghệ TP.HCM - HUTECH)
 6. feedback: Lời giải thích ngắn gọn, chuyên nghiệp bằng tiếng Việt cho sinh viên và Cán bộ PĐT.
@@ -99,11 +99,11 @@ BẮT BUỘC TRẢ VỀ DUY NHẤT ĐỊNH DẠNG JSON HỢP LỆ THEO SCHEMA SA
   "imageQuality": "CLEAR",
   "detectedType": "B1_ENGLISH",
   "studentNameMatch": true,
-  "extractedName": "CAO HUU NHAN",
+  "extractedName": "NGUYEN VAN MAU",
   "extractedData": {
     "certType": "Tiếng Anh (TOEIC / IELTS / B1)",
-    "certNumber": "0042066",
-    "bookNumber": "DKC24B102677",
+    "certNumber": "0000001",
+    "bookNumber": "MAU000001",
     "issueDate": "24/06/2024",
     "issuePlace": "Trường ĐH Công nghệ TP.HCM (HUTECH)"
   },

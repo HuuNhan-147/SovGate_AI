@@ -3,6 +3,7 @@
 // Giao diện sạch gọn, dễ hiểu cho Lãnh đạo/Cán bộ, KHÔNG dùng icon/emoji.
 
 const RISK_STYLE = {
+  NO_DATA: { label: 'CHƯA CÓ DỮ LIỆU', box: 'bg-slate-50 border-slate-300 text-slate-900', badge: 'bg-slate-600 text-white' },
   LOW: { label: 'AN TOÀN (THẤP)', box: 'bg-emerald-50 border-emerald-300 text-emerald-950', badge: 'bg-emerald-700 text-white' },
   MEDIUM: { label: 'TRUNG BÌNH', box: 'bg-sky-50 border-sky-300 text-sky-950', badge: 'bg-sky-700 text-white' },
   HIGH: { label: 'RỦI RO CAO', box: 'bg-amber-50 border-amber-400 text-amber-950', badge: 'bg-amber-700 text-white' },
@@ -26,6 +27,8 @@ export default function PolicyImpactModal({
   onClose,
   onApplyMitigation,
   onProceedPublish,
+  includeSandbox,
+  onToggleSandbox,
 }) {
   if (!isOpen) return null;
 
@@ -56,6 +59,15 @@ export default function PolicyImpactModal({
 
         {/* Body */}
         <div className="p-5 overflow-y-auto space-y-4 text-xs">
+          <label className="flex items-center gap-2 text-slate-700 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={includeSandbox}
+              disabled={loading}
+              onChange={(e) => onToggleSandbox(e.target.checked)}
+            />
+            <span>Thêm hồ sơ mẫu tổng hợp (không phải hồ sơ thật)</span>
+          </label>
           {loading ? (
             <div className="py-12 text-center text-slate-600 font-medium">
               Đang chạy mô phỏng song song Quy chế hiện tại và Dự thảo mới trên tập hồ sơ lịch sử đã ẩn danh...
@@ -74,9 +86,13 @@ export default function PolicyImpactModal({
                     </span>
                   </div>
                   <div className="text-[11px]">
-                    Đối chiếu trên <strong>{s.sampleSize} hồ sơ đã ẩn danh</strong> ({report.datasetMeta?.realDbCount || 0} hồ sơ thực tế +{' '}
-                    {report.datasetMeta?.sandboxCohortCount || 0} mẫu chuẩn đơn vị) · Thời gian mô phỏng: <strong>{report.durationMs}ms</strong>
+                    Đối chiếu trên <strong>{s.sampleSize} hồ sơ</strong> ({report.datasetMeta?.realDbCount || 0} trong hệ thống, đã bỏ định danh +{' '}
+                    {report.datasetMeta?.sandboxCohortCount || 0} mẫu tổng hợp) · Thời gian mô phỏng: <strong>{report.durationMs}ms</strong>
                   </div>
+                  {report.datasetMeta?.truncatedCount > 0 && (
+                    <div className="text-[11px]">Còn {report.datasetMeta.truncatedCount} hồ sơ cũ hơn chưa đưa vào mô phỏng.</div>
+                  )}
+                  {report.datasetMeta?.assumptions && <div className="text-[11px]">{report.datasetMeta.assumptions}</div>}
                 </div>
                 <div className="text-[10px] font-mono opacity-80">
                   Mã băm báo cáo: {String(report.reportHash).slice(0, 16)}...

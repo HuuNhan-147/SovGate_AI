@@ -14,7 +14,7 @@ test('Integration: kiểm tra 8 kịch bản diễn giải từ Điểm Bắt Đ
   // --------------------------------------------------------------------------
   console.log('▶ [LUỒNG 1] Chào hỏi / Tìm hiểu thông tin:');
   const inquiryRes = evaluateStudentConfirmation({
-    student: { studentCode: '2280602154', status: 'ACTIVE' },
+    student: { studentCode: '2280600999', status: 'ACTIVE' },
     inputData: { isInquiry: true },
   });
   assert.equal(inquiryRes.decision, 'ASK_CLARIFICATION');
@@ -26,7 +26,7 @@ test('Integration: kiểm tra 8 kịch bản diễn giải từ Điểm Bắt Đ
   // --------------------------------------------------------------------------
   console.log('▶ [LUỒNG 2] Check thiếu thông tin bắt buộc (Thiếu SĐT / Cơ sở / Địa chỉ viết thường):');
   const missingPhoneRes = await AcademicWorkflowService.processStudentConfirmation({
-    studentCode: '2280602154',
+    studentCode: '2280600999',
     purpose: 'Làm vé tháng xe buýt',
     pickupCampus: 'Sai Gon Campus (A-01.01)',
     phone: '', // Thiếu SĐT
@@ -34,7 +34,7 @@ test('Integration: kiểm tra 8 kịch bản diễn giải từ Điểm Bắt Đ
   assert.equal(missingPhoneRes.decision, 'ASK_CLARIFICATION');
 
   const badAddressRes = await AcademicWorkflowService.processStudentConfirmation({
-    studentCode: '2280602154',
+    studentCode: '2280600999',
     formCode: 'MILITARY_DEFERMENT',
     purpose: 'Tạm hoãn nghĩa vụ quân sự',
     phone: '0901234567',
@@ -107,7 +107,7 @@ test('Integration: kiểm tra 8 kịch bản diễn giải từ Điểm Bắt Đ
   // --------------------------------------------------------------------------
   console.log('▶ [LUỒNG 6] Chưa có TKB học kỳ này nhưng CẦN GẤP:');
   const urgentRes = evaluateStudentConfirmation({
-    student: { studentCode: '2280602154', status: 'ACTIVE', hasSchedule: false, enrolledCredits: 0, fullName: 'Cao Hữu Nhân' },
+    student: { studentCode: '2280600999', status: 'ACTIVE', hasSchedule: false, enrolledCredits: 0, fullName: 'Nguyễn Văn Mẫu' },
     inputData: { purpose: 'Làm visa du học', urgentReason: 'Cần nộp gấp cho Đại sứ quán trong tuần này', phone: '0901234567' },
   });
   assert.equal(urgentRes.decision, 'ESCALATE_TO_STAFF');

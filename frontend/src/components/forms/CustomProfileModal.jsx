@@ -82,7 +82,7 @@ export default function CustomProfileModal({
 
   const [phone, setPhone] = useState(source?.phone || '0901234567');
   const [departmentName, setDepartmentName] = useState(getDeptStr(source?.department || source?.faculty || source?.departmentName));
-  const [birthDate, setBirthDate] = useState(source?.birthDate || '26/07/2003');
+  const [birthDate, setBirthDate] = useState(source?.birthDate || '01/01/2004');
   const [gender, setGender] = useState(source?.gender || 'Nam');
   const [selectedScenario, setSelectedScenario] = useState('ACTIVE_ZERO_DEBT');
   const [loading, setLoading] = useState(false);
@@ -117,7 +117,7 @@ export default function CustomProfileModal({
 
     const cleanCode = studentCode.trim();
     const RESERVED_CODES = [
-      '2280602154', '2380600001', '2050200005', '2080600099', '2150200002', '2150200003', '2280600004',
+      '2280600999', '2380600001', '2050200005', '2080600099', '2150200002', '2150200003', '2280600004',
       '2110001', '2110002', '2110003', '2110004', '2110005',
     ];
     if (RESERVED_CODES.includes(cleanCode)) {
@@ -139,7 +139,7 @@ export default function CustomProfileModal({
         tuitionDebt: scenario.debt,
         phone: phone.trim() || '0901234567',
         studentClass: studentClass.trim() || '22DTHE4',
-        birthDate: birthDate.trim() || '26/07/2003',
+        birthDate: birthDate.trim() || '01/01/2004',
         gender: gender || 'Nam',
       });
 
@@ -160,7 +160,7 @@ export default function CustomProfileModal({
           class: studentClass.trim() || '22DTHE4',
           studentClass: studentClass.trim() || '22DTHE4',
           phone: phone.trim() || '0901234567',
-          birthDate: birthDate.trim() || '26/07/2003',
+          birthDate: birthDate.trim() || '01/01/2004',
           gender: gender || 'Nam',
           token: response.data.token,
         };
@@ -308,7 +308,7 @@ export default function CustomProfileModal({
                 type="text"
                 value={birthDate}
                 onChange={(e) => setBirthDate(e.target.value)}
-                placeholder="Ví dụ: 26/07/2003 hoặc 2003-07-26"
+                placeholder="Ví dụ: 01/01/2004 hoặc 2004-01-01"
                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
               />
             </div>

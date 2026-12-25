@@ -52,7 +52,7 @@ export default function App() {
     }
   };
 
-  // Tài khoản hiện tại được chọn (mặc định sinh viên ACTIVE Cao Hữu Nhân)
+  // Tài khoản hiện tại được chọn (mặc định sinh viên ACTIVE Nguyễn Văn Mẫu)
   const [currentAccountKey, setCurrentAccountKey] = useState('STUDENT_ACTIVE');
   const [authStatus, setAuthStatus] = useState('loading');
   const [authError, setAuthError] = useState('');
@@ -284,7 +284,7 @@ export default function App() {
   return (
     <div className="h-screen flex flex-col bg-[#F0F4F9] overflow-hidden font-sans select-none text-slate-800">
       
-      {/* 1. Header trên cùng: Brand EduRef AI + Top Navigation Tabs + 1-Click Role Switcher */}
+      {/* 1. Header trên cùng: Brand SovGate AI + Top Navigation Tabs + 1-Click Role Switcher */}
       <TopNavbar
         currentAccountKey={currentAccountKey}
         onRoleChange={handleRoleChange}

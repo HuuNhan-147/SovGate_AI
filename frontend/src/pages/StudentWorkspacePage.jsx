@@ -830,7 +830,7 @@ export default function StudentWorkspacePage({
               onClick={() => handleTriggerScenario({
                 formCode: 'POLICY_BANK_LOAN_01',
                 inputData: {
-                  idCard: '079203001234',
+                  idCard: '079000000011',
                   pickupCampus: 'Cơ sở E1-01.05',
                   bankLocation: 'NHCSXH Quận Bình Thạnh',
                   tuitionFee: '15000000',

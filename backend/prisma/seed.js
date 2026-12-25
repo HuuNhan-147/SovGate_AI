@@ -45,8 +45,8 @@ async function main() {
   // 3. Tạo Sinh viên mẫu chuẩn 10 số HUTECH
   await prisma.student.create({
     data: {
-      studentCode: '2280602154',
-      fullName: 'Cao Hữu Nhân',
+      studentCode: '2280600999',
+      fullName: 'Nguyễn Văn Mẫu',
       email: 'nhan.cao@edu.vn',
       phone: '0901234567',
       status: 'ACTIVE',
@@ -145,7 +145,7 @@ async function main() {
     ],
   });
 
-  console.log('✅ Đã tạo sinh viên mẫu chuẩn 10 số (2280602154: Cao Hữu Nhân [Khóa 22], 2380600001: Active [Khóa 23], 2050200005: Khóa cũ quá 4 năm nợ môn, 2150200002: Thôi học, 2150200003: Nợ phí, 2280600004: Bảo lưu).');
+  console.log('✅ Đã tạo sinh viên mẫu chuẩn 10 số (2280600999: Nguyễn Văn Mẫu [Khóa 22], 2380600001: Active [Khóa 23], 2050200005: Khóa cũ quá 4 năm nợ môn, 2150200002: Thôi học, 2150200003: Nợ phí, 2280600004: Bảo lưu).');
 
   // 4. Tạo Tài khoản Cán bộ & Lãnh đạo
   const defaultPassword = await bcrypt.hash('123456', 10);

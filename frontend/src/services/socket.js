@@ -1,5 +1,5 @@
 // src/services/socket.js
-// Client Socket.IO quản lý kết nối thời gian thực tới Backend EduRef AI
+// Client Socket.IO quản lý kết nối thời gian thực tới Backend SovGate AI
 
 import { io } from 'socket.io-client';
 
@@ -23,7 +23,7 @@ export const getSocket = () => {
     });
 
     socketInstance.on('connect', () => {
-      console.log('🟢 [Socket.IO] Đã kết nối EduRef Backend:', socketInstance.id);
+      console.log('🟢 [Socket.IO] Đã kết nối SovGate Backend:', socketInstance.id);
     });
 
     socketInstance.on('disconnect', (reason) => {
@@ -32,7 +32,7 @@ export const getSocket = () => {
       if (reason === 'io client disconnect') {
         console.info('🔄 [Socket.IO] Đang kết nối lại với phiên mới.');
       } else {
-        console.warn('🔴 [Socket.IO] Mất kết nối EduRef Backend:', reason);
+        console.warn('🔴 [Socket.IO] Mất kết nối SovGate Backend:', reason);
       }
     });
 

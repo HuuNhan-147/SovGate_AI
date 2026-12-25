@@ -51,7 +51,7 @@
 
 ---
 
-## 5. Bộ Tài liệu Kiến trúc & Hồ sơ Dự thi (Đồng bộ 7 Phase · 35/35 Tests PASS)
+## 5. Bộ Tài liệu Kiến trúc & Hồ sơ Dự thi (Đồng bộ 7 Phase · 210 kiểm thử backend đạt)
 
 - [PROPOSAL_SOVGATE_AI.md](./PROPOSAL_SOVGATE_AI.md) — **Báo cáo Đề xuất Giải pháp (Proposal Vòng 1 — *Heat It Up*)** hoàn chỉnh của đội **AgentX Prime** cho dự án **SovGate AI** (*Sovereign Policy & Digital Credential Engine*).
 - [phase1-update.md](./phase1-update.md) — Kiến trúc 4 tầng, **PDF-to-Policy Copilot** (`⚠️ External Reference Detected`), **Policy Linter (3 ca đối kháng)**, `Reversible PII Token Vault`, `AND/OR` Rule Engine & UI **4 Tab Policy Studio**.

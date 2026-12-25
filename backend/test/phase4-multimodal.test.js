@@ -136,12 +136,12 @@ test('VnptVoiceService (P0/P1): chạy VNPT_SMARTVOICE_LIVE (mock axios), fallba
     assert.equal(capturedSttPayload.mime_type, 'audio/webm', 'Mime lạ phải bị ép về whitelist audio/webm');
 
     const ttsLive = await VnptVoiceService.synthesizeSpeech({
-      text: 'Hồ sơ của CCCD 079203001234 và SĐT 0377 913 722 đã được tiếp nhận.',
+      text: 'Hồ sơ của CCCD 079000000011 và SĐT 0377 913 722 đã được tiếp nhận.',
       voice: 'hacker_voice',
     });
     assert.equal(ttsLive.mode, 'VNPT_SMARTVOICE_LIVE');
     assert.equal(capturedTtsPayload.voice, 'female_south', 'Voice ngoài whitelist phải ép về female_south');
-    assert.ok(!capturedTtsPayload.text.includes('079203001234'), 'TTS tuyệt đối không được gửi/đọc CCCD');
+    assert.ok(!capturedTtsPayload.text.includes('079000000011'), 'TTS tuyệt đối không được gửi/đọc CCCD');
     assert.ok(!capturedTtsPayload.text.includes('0377 913 722'), 'TTS tuyệt đối không được gửi/đọc SĐT');
 
     // 2. Mock VNPT Gateway trả 503 -> Fallback mượt sang Browser STT/TTS không crash

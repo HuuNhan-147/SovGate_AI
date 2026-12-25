@@ -32,7 +32,7 @@ export default function AgentProgress({
             <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
           )}
           <span className="font-semibold text-slate-900">
-            {isActive ? 'EduRef AI đang suy luận & thẩm định' : 'Quy trình thẩm định tác tử'}
+            {isActive ? 'SovGate AI đang suy luận & thẩm định' : 'Quy trình thẩm định tác tử'}
           </span>
           {durationMs !== null && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-mono text-[11px] font-bold bg-white text-[#0B3B82] border border-blue-200 shadow-2xs">

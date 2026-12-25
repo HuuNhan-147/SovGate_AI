@@ -93,8 +93,8 @@ test('missing academic records go to staff verification instead of asking the st
 });
 
 function overdue(s) {
-  s.students.push({ id: 'overdue-debt', studentCode: '2280602154', fullName: 'Sinh viên khóa 2022', status: 'ACTIVE', department: { name: 'Khoa kiểm thử' } });
-  return { studentCode: '2280602154', formCode: 'MILITARY_DEFERMENT' };
+  s.students.push({ id: 'overdue-debt', studentCode: '2280600999', fullName: 'Sinh viên khóa 2022', status: 'ACTIVE', department: { name: 'Khoa kiểm thử' } });
+  return { studentCode: '2280600999', formCode: 'MILITARY_DEFERMENT' };
 }
 test('overdue course debt is a final policy denial, never a ready NVQS consent or missing-data prompt', async t => {
   const s = setup(t); const request = overdue(s);
